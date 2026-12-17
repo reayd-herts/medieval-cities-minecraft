@@ -3,13 +3,16 @@
     python3 generator/judging/loop.py --city barcelona --generations 5 --pop 8 --seed 0
     python3 generator/judging/loop.py --city barcelona --map toy          # one plot on a flat 32 x 32 map, fast
 
+The plan comes from --plan-seed (default 0), so runs with different --seed evolve houses on the same plot.
+
 A population of house genomes is built one house at a time on the same plot and scored by the panel of
 judges (mean of the judges that return a score). The best `elites` go to the next generation unchanged;
 the rest are children from an Operator:
   RandomMutation   uniform crossover of two parents, then each gene changed with probability `rate`
   LLMOperator      LMX / OPRO prompt (parents worst to best, with scores and the judges' reasons);
                    needs an injected client(prompt) -> str, never called otherwise
-One row per generation is appended to results/elements_houses.csv.
+One row per generation is appended to results/elements_houses.csv, with the default genome's score
+(elements.default_genome) and each judge's score of the best house.
 """
 
 import argparse
@@ -25,10 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # run as a scri
 import citypack  # noqa: E402
 
 from judging.elements import (  # noqa: E402
-    TRIMS,
+    GENES,
+    bounds,
     build_house,
     clean,
-    floor_range,
+    default_genome,
     plot_context,
     random_genome,
     toy_state,
@@ -36,7 +40,8 @@ from judging.elements import (  # noqa: E402
 from judging.judges import mean_score, panel  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "results" / "elements_houses.csv"
-FIELDS = ["city", "map", "plot", "seed", "operator", "generation", "best", "mean", "genome", "reasons"]
+FIELDS = ["city", "map", "plan_seed", "plot", "seed", "operator", "generation", "best", "mean", "default",
+          "genome", "reasons", "scores"]
 
 
 class RandomMutation:
@@ -47,7 +52,6 @@ class RandomMutation:
 
     def propose(self, parents, n, rng, prof):
         """parents: [(genome, score, results)] best first. Returns n child genomes."""
-        lo, hi = floor_range(prof)
         top = parents[:max(2, len(parents) // 2)]
         out = []
         for _ in range(n):
@@ -56,15 +60,16 @@ class RandomMutation:
             for k in g:
                 if rng.random() >= self.rate:
                     continue
-                if k == "balcony":
+                kind = GENES[k][0]
+                if kind == "float":
                     g[k] = float(np.clip(g[k] + rng.normal(0, 0.2), 0, 1))
-                elif k == "floors":
-                    g[k] = g[k] + int(rng.choice([-1, 1]))
-                elif k == "trim":
-                    g[k] = int(rng.integers(len(TRIMS)))
-                else:
+                elif kind == "int":
+                    lo, hi = bounds(k, prof)
+                    g[k] = int(np.clip(g[k] + rng.choice([-1, 1]), lo, hi))
+                elif kind == "bool":
                     g[k] = not g[k]
-            g["floors"] = min(max(g["floors"], lo), hi)
+                else:
+                    g[k] = GENES[k][1][int(rng.integers(len(GENES[k][1])))]
             out.append(clean(g, prof))
         return out
 
@@ -100,31 +105,40 @@ class LLMOperator:
         raise RuntimeError(f"language model gave {len(out)} valid children of {n}")
 
 
-def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None):
-    """Returns the rows written. Each genome is built with the same seed, so its score is fixed and the
-    elites carried over mean the best score never falls."""
+def evaluate(ctx, g, judges=None, build_seed=0):
+    """(panel mean, {judge: result}) of the house g on ctx's plot."""
+    e = build_house(ctx, g, build_seed)
+    res = {j.name: j.score(e) for j in judges or panel()}
+    return mean_score(res), res
+
+
+def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None,
+        build_seed=0):
+    """Returns the rows written. `seed` drives the search; every house is built with `build_seed`, so a
+    genome's score is the same in every run and generation, and the elites carried over mean the best score
+    never falls."""
     rng = np.random.default_rng(seed)
+    base = evaluate(ctx, default_genome(ctx), judges, build_seed)[0]
     operator = operator or RandomMutation()
     judges = judges or panel()
     cache = {}
 
-    def evaluate(g):
+    def score(g):
         key = json.dumps(g, sort_keys=True)
         if key not in cache:
-            e = build_house(ctx, g, seed)
-            res = {j.name: j.score(e) for j in judges}
-            cache[key] = (mean_score(res), res)
+            cache[key] = evaluate(ctx, g, judges, build_seed)
         return cache[key]
 
     population = [random_genome(rng, ctx.profile) for _ in range(pop)]
     rows = []
     for gen in range(generations):
-        scored = sorted(((g, *evaluate(g)) for g in population), key=lambda t: -t[1])
+        scored = sorted(((g, *score(g)) for g in population), key=lambda t: -t[1])
         g, s, res = scored[0]
         rows.append({**(tags or {}), "plot": ctx.pid, "seed": seed, "operator": operator.name, "generation": gen,
-                     "best": s, "mean": round(float(np.mean([t[1] for t in scored])), 3),
+                     "best": s, "mean": round(float(np.mean([t[1] for t in scored])), 3), "default": base,
                      "genome": json.dumps(g, sort_keys=True),
-                     "reasons": json.dumps({k: r["reason"] for k, r in res.items()})})
+                     "reasons": json.dumps({k: r["reason"] for k, r in res.items()}),
+                     "scores": json.dumps({k: r["score"] for k, r in res.items()})})
         if gen < generations - 1:
             population = [t[0] for t in scored[:elites]] + operator.propose(scored, pop - elites, rng, ctx.profile)
     if out:
@@ -146,7 +160,8 @@ def main(argv=None):
     a.add_argument("--plot", type=int, help="plot id; default a plot with typical frontage (plot_context)")
     a.add_argument("--generations", type=int, default=5)
     a.add_argument("--pop", type=int, default=8)
-    a.add_argument("--seed", type=int, default=0)
+    a.add_argument("--seed", type=int, default=0, help="seed of the search")
+    a.add_argument("--plan-seed", type=int, default=0, help="seed of the city plan (so the plot is the same)")
     a.add_argument("--out", default=str(OUT))
     o = a.parse_args(argv)
     C = citypack.load(o.city, for_tuning=True)          # refuses the held-out city
@@ -155,16 +170,17 @@ def main(argv=None):
         st = toy_state()
     else:
         from city import plan
-        st = plan(o.map, o.seed, prof)["state"]
+        st = plan(o.map, o.plan_seed, prof)["state"]
     try:
         photos = C["photos"]("09")
     except OSError:
         photos = []                                      # photo folder not on this machine
-    ctx = plot_context(st, o.plot, prof, photos)
-    rows = run(ctx, o.generations, o.pop, o.seed, out=o.out, tags={"city": o.city, "map": o.map})
+    ctx = plot_context(st, o.plot, prof, photos, C.get("house_targets"))
+    rows = run(ctx, o.generations, o.pop, o.seed, out=o.out,
+               tags={"city": o.city, "map": o.map, "plan_seed": o.plan_seed})
     for r in rows:
         print(f"generation {r['generation']}: best {r['best']:.2f}, mean {r['mean']:.2f}  {r['genome']}")
-    print(f"best house's reasons: {rows[-1]['reasons']}")
+    print(f"default genome: {rows[0]['default']:.2f}; best house's reasons: {rows[-1]['reasons']}")
     print(f"-> {o.out}")
 
 
