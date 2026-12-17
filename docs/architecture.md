@@ -1,0 +1,386 @@
+# Architecture of the city generator
+
+This document describes the code in `generator/` as it is now: what each module does, what it reads and writes, and how the modules fit together. The last section lists the parts of the project aim that are planned but not yet in the code.
+
+References are `file.py:line` to the `def` in `generator/`. Imports were read from the code with Python's `ast` module, including imports inside functions.
+
+## 1. Overview
+
+The generator is a set of Python scripts, each with a command line and, for the core ones, a `--selftest`. There is no package or central entry point. The scripts pass data to each other in four forms:
+
+| Form | Where | Written by | Read by |
+|---|---|---|---|
+| Raw terrain scan | `layers/<map>/layers.npz` + `meta.json` | `export_layers.py` (Amulet), `new_maps.py` (cut from `full`) | `layers.load` |
+| Plan | in memory: `{"map", "seed", "method", "state"}`, where `state` is a `SimpleNamespace` of boolean and label rasters (`street`, `square`, `wall`, `plots`, `block`, `courtyard`, ...) and a `placed` list | `village.plan`, `gotic.plan`, `city.plan`, `landmarks.plan_v2` | build, statistics and figure modules |
+| Block model | `builds/<tag>/model.npz` + `build.json` | `build.save` | `write_world*.py`, `render.py`, photo scripts |
+| Minecraft world | `worlds/<name>/` | `write_world.py`, `write_world_v2.py` | Chunky (photo scripts), Minecraft |
+
+Statistics and results are JSON or CSV files in `results/`. Pictures go to `images/`. `builds/`, `images/` and `worlds/` are not in Git; they are rebuilt from the code.
+
+Two Python environments are used:
+
+- **Main (Python 3.11, `requirements.txt`):** numpy, matplotlib, pillow, pygame. Everything except reading and writing Minecraft worlds.
+- **Amulet (Python 3.8, `requirements-amulet.txt`):** amulet-core 1.9.19, amulet-nbt 2.1.1. Used only by `export_layers.py`, `gdmc_survey.py`, `write_world.py` and `write_world_v2.py`.
+
+Renders use **Chunky 2.4.6**, a Java path tracer, called as a subprocess by `photos.render` (`photos.py:37`). It needs Java 11+, the Chunky jars in `~/tools/chunky/lib` and Minecraft textures in `~/.chunky/resources/minecraft.jar`.
+
+Every planner takes a seed and uses one `numpy.random.default_rng(seed)`. The same map and seed give the same plan; the self-tests check this.
+
+### Three generations of planner
+
+The code grew in three steps, and all three are still used:
+
+1. **Village mode** (`village.py`, `build.py`): an English medieval village; the first experiment (P0 to P5).
+2. **Gothic mode** (`gotic.py`, `gotic_build.py`, `gotic_furniture.py`, `landmarks.py`): a district like Barcelona's Barri Gòtic on one map. `gotic.py` is frozen (section 7).
+3. **City mode** (`city.py`, `city_stats.py`, `city_build.py`, `city_runs.py`): a copy of `gotic.plan` driven by a town profile (`profiles/*.json`), so that other towns and other maps can be used. With `profiles/barcelona.json` and a full-size core it gives the same plan as `gotic.plan`.
+
+## 2. Pipeline
+
+```mermaid
+flowchart TD
+    subgraph IN["Inputs"]
+        W[("Minecraft world<br/>(M1Original 1.12.2, GDMC 1.16-1.20)")]
+        OSM[("OpenStreetMap extract<br/>style_reference/.../osm.json")]
+    end
+
+    subgraph TER["Terrain (Amulet env, then numpy)"]
+        EX["export_layers.py<br/>scan one box"]
+        SURV["gdmc_survey.py + gdmc_windows.py<br/>choose 256 x 256 windows"]
+        NPZ[["layers/&lt;map&gt;/layers.npz + meta.json"]]
+        LAY["layers.compute / load<br/>height, water, river, ford, slope,<br/>steep, flood, buildable, flat_k"]
+    end
+
+    subgraph STAT["Real-town statistics"]
+        GS["gotic_stats.real<br/>seven statistics of the Barri Gotic"]
+        CS["city_stats.real / derive<br/>other towns; profile = Barcelona x ratio of medians"]
+        PROF[["profiles/&lt;town&gt;.json"]]
+        REAL[["results/gotic_real.json<br/>results/city_real.json"]]
+    end
+
+    subgraph PLAN["Plan (numpy only)"]
+        CORE["place_core<br/>score sites on relief + distance to centre"]
+        RC["roman_core<br/>cardo, decumanus, forum, grid, wall, gates, towers"]
+        MC["market_core (city.py, roman: false)<br/>market square + street stubs"]
+        GL["gate_lanes<br/>multi-source Dijkstra from the map edge"]
+        SUB["subdivide<br/>recursive cuts until block area &lt;= T"]
+        CON["connect<br/>Dijkstra from the largest network"]
+        SQ["squares<br/>at junctions, one per 4 blocks"]
+        PL["plots<br/>building band by BFS depth, plots by nearest frontage seed"]
+        HT["heights<br/>floors from the real distribution, smoothed"]
+        LM["landmarks.landmarks (v2)<br/>plaza with arcade, church, pocket parks"]
+    end
+
+    subgraph BUILD["Build (numpy only)"]
+        GB["gotic_build.build<br/>paving, bridges, facades, roofs, courtyards, Roman wall"]
+        LB["landmarks.build_arcade / build_church"]
+        FUR["gotic_furniture.furnish<br/>lanterns, fanals, benches, trees, fountains"]
+        MOD[["builds/&lt;tag&gt;/model.npz + build.json"]]
+    end
+
+    subgraph OUT["World and pictures"]
+        WW["write_world.py (1.12.2)<br/>write_world_v2.py (1.20)"]
+        WORLD[("worlds/&lt;name&gt;/")]
+        CH["photos.render (Chunky)<br/>photos_v2, street_photos, angle_photos*, furniture_photos"]
+        RD["render.py<br/>isometric and top-down, no Minecraft"]
+        IMG[["images/*.png"]]
+    end
+
+    subgraph EVAL["Evaluation"]
+        MEAS["gotic_stats.measure<br/>same seven statistics on a plan"]
+        HO["holdout.py<br/>seeds 10-19 against pre-registered criteria"]
+        RUNS["city_runs.py<br/>6 profiles x every map x seeds"]
+        CHK["check() functions<br/>connectivity, frontage, palette"]
+        RES[["results/holdout.json<br/>results/maps_runs.json"]]
+    end
+
+    W --> EX --> NPZ
+    W --> SURV --> EX
+    NPZ --> LAY
+    OSM --> GS --> REAL
+    OSM --> CS --> PROF
+    CS --> REAL
+    LAY --> CORE
+    PROF --> CORE
+    CORE --> RC --> GL
+    CORE --> MC --> GL
+    GL --> SUB --> CON --> SQ --> PL --> HT
+    HT --> LM
+    HT --> GB
+    LM --> GB
+    GB --> LB --> FUR --> MOD
+    GB --> MOD
+    MOD --> WW --> WORLD --> CH --> IMG
+    MOD --> RD --> IMG
+    HT --> MEAS
+    REAL --> MEAS
+    MEAS --> HO --> RES
+    MEAS --> RUNS --> RES
+    HT --> CHK
+```
+
+In words:
+
+1. **Terrain.** `export_layers.py` reads one box of a Minecraft world with Amulet and saves five raw rasters. From then on no Minecraft code is needed. `layers.load` (`layers.py:144`) turns the raw scan into about twenty derived layers, all `(W, D)` arrays indexed `[x, z]`.
+2. **Statistics.** `gotic_stats.real` (`gotic_stats.py:87`) measures the real Barri Gòtic from OpenStreetMap: block area, plot frontage and depth, floors, square area, street share and street direction entropy. `city_stats.py` does the same for other towns and derives a profile for each.
+3. **Plan.** `gotic.plan` (`gotic.py:365`) or `city.plan` (`city.py:259`) lays out the town on the layers: core, gate lanes, blocks, squares, plots and floor counts. `landmarks.landmarks` (`landmarks.py:72`) optionally adds a plaza, a church and parks to a copy of the plan.
+4. **Build.** `gotic_build.build` (`gotic_build.py:385`) turns the plan into a block model: a dictionary from `(x, y, z)` to `(block name, data value)`. `build.save` (`build.py:399`) writes it to `builds/<tag>/`.
+5. **World.** `write_world.py` or `write_world_v2.py` copies the source world and writes the model into the copy (Amulet env).
+6. **Pictures.** Chunky renders the written world from cameras computed from the build (no hand placing). `render.py` draws a quick picture without Minecraft.
+7. **Evaluation.** `gotic_stats.measure` (`gotic_stats.py:144`) computes the same seven statistics on a generated plan, so plans can be compared with the real town. `holdout.py` and `city_runs.py` run this over many seeds and maps.
+
+## 3. Algorithms
+
+### Terrain layers (`layers.py`)
+
+- **Distances:** `layers.bfs` (`layers.py:58`) is a 4-connected multi-source breadth-first search. It returns the distance and the nearest source for every cell, optionally limited to allowed cells. It is used for distance to water, river width, the building band in plots and nearest-seed plot assignment.
+- **Water:** `TerrainFeatures.detectWaterBodies` labels water bodies; those classed as river become `river`, the rest `lake`. River width at a cell is `2 x (distance to land) - 1`; a **ford** is a river centreline cell within 2 blocks of that river's narrowest width.
+- **Slope:** `TerrainFeatures.computeSlope` (largest height step to a 4-neighbour). `steep` (slope >= 3) comes from `TerrainFeatures.detectMountains`; `no_walk` is slope >= 2.
+- **Flat sites:** `cut_fill` (`layers.py:79`) gives, for a k x k footprint centred on each cell, the mean absolute difference from the median height; infinite where the footprint does not fit or covers unbuildable ground.
+- `buildable` is not water, not steep and not lava.
+
+### Route finding (`village.py`)
+
+`village.dijkstra` (`village.py:50`) is the one route finder used by every planner. It is a **multi-source Dijkstra** over the 4-connected grid with a heap:
+
+- step cost `1 + 3|dy| + 25` if the step enters water (the Unit 3 road model);
+- a land step higher than 1 block is impassable; to or from water the limit is 2 (bank to surface);
+- `blocked` cells cannot be entered.
+
+It returns the distance field and a parent array, and `path_to_source` (`village.py:88`) walks back from any cell to the nearest source. Because it is multi-source, one call answers "cheapest route from this cell to anywhere on the existing network".
+
+**There is no A\* search in the generator.** In `village.py` the method called `"astar"` scores candidate sites by the true road cost from this Dijkstra field; `"euclid"` uses straight-line distance and `"greedy"` takes the site nearest the centre. These are the three methods compared in `experiment.py`. A* proper exists only in the Unit 3 code (`PathfindingUtilities.findPath`), used by `p0_check.py`.
+
+**Bridges today:** routes may cross water at a high cost. In Gothic and City mode a crossing is a one-cell-wide street on the water (`gotic.road`, `gotic.py:86`); `gotic_build.pave` (`gotic_build.py:92`) builds it one block above the water with a low wall. Village mode builds plank bridges with fence railings (`build.roads`, `build.py:313`). Stone arch bridges are planned (section 8).
+
+### Gothic plan (`gotic.py`)
+
+`gotic.plan` (`gotic.py:365`) calls, in order:
+
+1. `place_core` (`gotic.py:99`): every core-sized rectangle on a 4-block step whose margin is at least 98% buildable is scored by height standard deviation plus distance to the map centre (both normalised) plus a small random term; the lowest score wins.
+2. `roman_core` (`gotic.py:120`): cardo and decumanus crossing at the forum, a jittered street grid with half the secondary segments built over (`DROP`), the wall with towers every 15 blocks, four gates and a ring lane.
+3. `gate_lanes` (`gotic.py:178`): from each gate, a Dijkstra route to a jittered stretch of the map edge on that side (the edge cells are the sources, the walled area is blocked).
+4. `subdivide` (`gotic.py:235`): each free region outside the walls is cut while its area exceeds a threshold drawn from `BLOCK_T`. A cut (`cut`, `gotic.py:206`) is a lane roughly at right angles (within 35°) to the block's long axis from an SVD of its cells, with a small wobble. The pieces go back on the queue.
+5. `connect` (`gotic.py:262`): every street piece not joined to the largest is joined by the cheapest Dijkstra route.
+6. `squares` (`gotic.py:281`): small irregular squares at street junctions with three or more arms, one per four blocks, at least 30 blocks apart.
+7. `plots` (`gotic.py:308`): slivers become street and small leftovers become squares. A BFS from the street frontage gives each block a building band 16 to 24 deep; frontage seeds are spaced 5 to 8 apart; a second BFS assigns each band cell to its nearest seed. The rest of the block is courtyard.
+8. `heights` (`gotic.py:344`): floors drawn from the real distribution (4 to 8), then smoothed once towards adjacent plots.
+
+`gotic.check` (`gotic.py:400`) asserts the plan's invariants (one connected network, every plot on a street, and others).
+
+### City plan (`city.py`)
+
+`city.plan` (`city.py:259`) is the same sequence with the town's constants taken from a profile (`profile`, `city.py:38`). Differences:
+
+- `place_core` (`city.py:64`) tries the core at full size, then shrinks it in 10% steps down to `core_min` (default 50%) before failing.
+- A profile with `"roman": false` gets `market_core` (`city.py:131`): a market square with a street stub on each side and no wall.
+- `subdivide`, `squares`, `plots` and `heights` (`city.py:150`, `:177`, `:204`, `:239`) read their sizes from the profile; `gate_lanes`, `connect` and `cut` are imported from `gotic.py` unchanged.
+- `city.check` (`city.py:290`) defines a successful run: one connected network, every plot on a street, every block outside the core within `block_t[1]`, and the forum on the network.
+
+Six profiles exist: Barcelona, Genoa, Marseille, Naples, Palma and Valencia. Barcelona's values are the tuned `gotic.py` constants. The others are derived by `city_stats.derive` (`city_stats.py:166`): each size is Barcelona's constant times the ratio of the town's real median to Barcelona's, with the town's own floor shares where at least 50 buildings carry a level tag. They are not fitted. There is no Florence or Split profile yet.
+
+### Landmarks (`landmarks.py`)
+
+`landmarks.landmarks` (`landmarks.py:72`) works on a deep copy of a plan, with its own RNG (seed + 20,000):
+
+- `plaza` (`landmarks.py:237`): one rectangular square with an arcade ring, inside one block, nearest the forum, reachable by at least two straight passages.
+- `church` (`landmarks.py:307`): one Catalan Gothic church (`church_cells`, `landmarks.py:280`) facing a square, nearest the forum, keeping the street network in one piece.
+- `parks` (`landmarks.py:399`): small blocks and squares become pocket parks.
+- `fix_plots` (`landmarks.py:142`): cut plots keep their largest piece that still fronts a street.
+
+Where no site meets a rule, the rules are relaxed in a stated order and the tier is recorded in `st.sites`.
+
+### Build (`build.py`, `gotic_build.py`, `gotic_furniture.py`)
+
+- `build.Model` (`build.py:44`) holds the block dictionary, the ground height after earthworks (`surf`) and the cleared columns.
+- `gotic_build.build` (`gotic_build.py:385`): `street_heights` (`:66`) smooths the street surface; `pave` (`:92`) paves streets, squares and bridges; `building` (`:161`) levels each plot to its street and builds a shell: a floor every 4 blocks, a bay every 3 blocks (window or French window with a balcony), shutters, bands, cornice and parapet, then `roof` (`:308`); courtyards are grassed; `roman_wall` (`:352`) builds the wall and towers. For a v2 plan it then calls `landmarks.build_arcade` (`landmarks.py:431`) and `landmarks.build_church` (`landmarks.py:466`).
+- `gotic_furniture.furnish` (`gotic_furniture.py:834`) runs last, with its own RNG, and writes only to air cells: wall lanterns along streets (spacing checked against a light model, `light_grid`, `:852`), fanals and benches in squares, trees, fountains, terraces, and a fill pass. `gotic_furniture.check` (`:906`) checks nothing blocks doors or paths.
+- `gotic_build.check_palette` (`:425`) and `check` (`:430`) reject unknown blocks and unreachable doors.
+- Block names are Minecraft 1.12.2 with legacy data values, except the few 1.14+ blocks that `write_world_v2.py` writes as 1.20 block states.
+
+### World writing and renders
+
+- `write_world.main` (`write_world.py:31`) copies the source world named in `layers/<map>/meta.json`, writes the model with Amulet, removes trees over cleared ground, saves, then reopens the world and reads every distinct block back.
+- `write_world_v2.main` (`write_world_v2.py:115`) first converts the 1.12.2 world to Java 1.20 (`convert`, `:80`), so modern blocks (lantern, chain) can be placed; panes, fences and walls get their connections computed (`connected`, `:63`).
+- `photos.render` (`photos.py:37`) writes a Chunky scene JSON (camera from `look`, sun, chunk list) and runs Chunky headless; `photos.shots` (`:64`) chooses an aerial view and façade views from `build.json`. `street_photos.py`, `angle_photos.py`, `angle_photos_v2.py`, `furniture_photos.py` and `photos_v2.py` compute other camera sets from the plan and model.
+- `render.iso` and `render.topdown` (`render.py:123`, `:161`) draw the model with matplotlib, without Minecraft.
+
+### Statistics and evaluation
+
+- `gotic_stats.real` (`gotic_stats.py:87`) and `gotic_stats.measure` (`gotic_stats.py:144`) compute the same statistics on the real quarter and on a plan: building and plot dimensions from an SVD of each outline, block areas from connected components (`label`, `:29`), street direction histogram and entropy over 10° bins (`directions`, `:55`), street share, square areas, floors.
+- `holdout.run` (`holdout.py:42`) is the pre-registered held-out test: seeds 10 to 19 on `gotic256`, judged against seed 0's own deviation from the real values (criterion 1), a 10% band on entropy and street share (criterion 2), and connectivity (`connectivity`, `holdout.py:28`, criterion 3). Output: `results/holdout.json`. The result (LOG D58): criteria 1 and 2 not met, criterion 3 met.
+- `city_runs.main` (`city_runs.py:46`) runs every profile on every map with seeds 0 and 1 in a process pool and records success, core used and the seven statistics in `results/maps_runs.json`.
+- `metrics.measure` (`metrics.py:60`) and `experiment.py` belong to village mode: Clark-Evans dispersion (`metrics.py:48`), convex-hull area, road cost, the Unit 3 suitability score, and a Mann-Whitney test between methods (`experiment.py:47`).
+
+## 4. Modules
+
+Frozen files are marked **(frozen)**. "Calls" lists the generator modules each one imports (an import inside a function is marked *lazy*).
+
+### Terrain
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `export_layers.py` | Scan a world box to raw layers (Amulet env) | `export` :45, `overview` :39, `main` :70 | world → `layers/<name>/layers.npz`, `meta.json` | `TerrainFeatures` (needs Unit 3 `AmuletUtilities`, see section 6) |
+| `gdmc_survey.py` | Fast survey of a 1.16+ world from chunk heightmaps (amulet-nbt) | `chunks` :29, `main` :41 | world → survey `.npz` | none |
+| `gdmc_windows.py` | Choose 256 x 256 windows by terrain class | `stats` :57, `classify` :69, `score` :92, `choose` :105 | survey → JSON windows | none |
+| `new_maps.py` | Cut more 256 x 256 maps from `layers/full` and run the frozen planner on each | `cut` :44, `main` :87 | `layers/full` → `layers/<name>/`, figures | `figs_report`, `gotic`, `gotic_stats`, `layers` |
+| `layers.py` **(frozen)** | Derived terrain layers | `bfs` :58, `cut_fill` :79, `compute` :92, `load` :144, `selftest` :165 | `layers.npz` → dict of arrays | `TerrainFeatures` |
+| `TerrainFeatures.py` | Unit 3 coursework module (copied in; see section 6) | `detectWaterBodies` :138, `computeSlope` :184, `detectMountains` :198, `detectFertileLand` :246, `scoreSuitability` :278 | arrays → arrays | `AmuletUtilities` (stubbed by `layers.py`) |
+
+### Statistics and profiles
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `gotic_stats.py` **(frozen)** | Statistics of the real Barri Gòtic and of a plan | `label` :29, `directions` :55, `real` :87, `measure` :144 | OSM JSON → `results/gotic_real.json`; plan → dict | `gotic`, `layers` (lazy) |
+| `city_stats.py` | Same statistics for other towns; profile derivation; Overpass download | `fetch` :59, `real` :79, `real_city` :131, `derive` :166 | Overpass → `style_reference/med_towns/<town>/osm.json`; → `results/city_real.json`, `profiles/*.json` | `gotic_stats` |
+
+### Planning
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `village.py` | Village plan; the shared route finder | `dijkstra` :50, `path_to_source` :88, `access_field` :192, `place_core` :215, `place_one` :324, `plan` :385, `check` :419 | layers → plan | `layers` |
+| `gotic.py` **(frozen)** | Barri Gòtic district plan | `place_core` :99, `roman_core` :120, `gate_lanes` :178, `cut` :206, `subdivide` :235, `connect` :262, `squares` :281, `plots` :308, `heights` :344, `plan` :365, `check` :400 | layers → plan | `gotic_stats`, `layers`, `village` |
+| `city.py` | Profile-driven copy of `gotic.plan` for any town and map | `profile` :38, `place_core` :64, `market_core` :131, `plan` :259, `check` :290, `figure` :345 | layers + profile → plan | `gotic`, `gotic_stats`, `layers`, `village` |
+| `landmarks.py` | Plaza, church and parks added to a plan; their build code | `plan_v2` :68, `landmarks` :72, `plaza` :237, `church` :307, `parks` :399, `build_arcade` :431, `build_church` :466 | plan → v2 plan; model edits | `gotic`, `gotic_stats`, `layers` |
+
+### Building
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `build.py` | Village build; `Model` and `save` used by all builds | `Model` :44, `roads` :313, `build` :378, `save` :399 | plan → `builds/<tag>/model.npz`, `build.json` | `layers`, `village` |
+| `gotic_build.py` | Gothic and City build: paving, façades, roofs, wall | `street_heights` :66, `pave` :92, `building` :161, `roof` :308, `roman_wall` :352, `build` :385, `check` :430 | plan → `Model` | `build`, `gotic`, `layers`; `gotic_furniture`, `landmarks` (lazy) |
+| `gotic_furniture.py` | Street furniture, lights, trees | `furnish` :834, `light_grid` :852, `check` :906 | `Model` + plan → furniture blocks | `build`, `gotic`, `gotic_build`, `gotic_stats`, `landmarks`, `layers` (all lazy) |
+| `city_build.py` | Build a `city.plan` with `gotic_build.build`; v2 variant; Chunky aerial | `main` :34, `for_build` :55, `main_v2` :66, `aerial` :140 | map, profile, seed → `builds/city_<...>/` | `build`, `city`, `gotic_build`; `gotic_furniture`, `landmarks`, `photos` (lazy) |
+| `build_block_masked.py` | One test block with neighbouring courtyards masked out | `masked_plan` :21 | → model | `gotic`, `gotic_build` |
+
+### World writing (Amulet env)
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `write_world.py` | Write models into a copy of a 1.12.2 world | `main` :31, `block` :84 | `builds/<tag>/` + source world → `worlds/<name>/` | none |
+| `write_world_v2.py` | Convert to Java 1.20, then write | `connected` :63, `convert` :80, `main` :115 | as above, 1.20 | none |
+
+### Pictures
+
+| Module | Purpose | Main functions | Calls |
+|---|---|---|---|
+| `photos.py` | Chunky scene and headless render | `render` :37, `shots` :64 | none |
+| `street_photos.py` | Street-level and low drone shots | `candidates` :53, `main` :112 | `photos`; `gotic`, `gotic_stats` (lazy) |
+| `angle_photos.py`, `angle_photos_v2.py` | Four fixed views of a city; v2 adds plaza, night and church views | `cameras` :65, `shoot` :101 / `shoot` :254 | `photos`, `street_photos`, `city` (lazy); v2 also `angle_photos`, `furniture_photos`, `landmarks`, `photos_v2` |
+| `furniture_photos.py`, `photos_v2.py` | Before/after and close-up shots of furniture and v2 landmarks | `day` :128, `closeups` :148 / `shots` :83, `closeups` :111 | `photos`; others lazy |
+| `render.py` | Isometric and top-down drawing without Minecraft | `scene` :54, `iso` :123, `topdown` :161 | `layers` |
+| `gallery.py` | Contact sheets of plan images | `sheet` :28, `main` :81 | none |
+| `figs_report.py`, `holdout_figure.py`, `mock_figures.py` | Report figures | `stages` :127, `real_vs` :174 / `main` :21, `tables` :70 | `gotic`, `gotic_stats`, `layers` / none / none |
+| `demo.py` | pygame window that reveals a finished plan step by step | `street_bands` :69, `run_gui` :192, `selftest` :273 | `gotic`, `layers`, `village` |
+
+### Evaluation and runs
+
+| Module | Purpose | Main functions | In / out | Calls |
+|---|---|---|---|---|
+| `holdout.py` **(frozen)** | Pre-registered held-out test | `connectivity` :28, `run` :42, `figure` :72 | → `results/holdout.json`, figure | `gotic`, `gotic_stats`, `layers` |
+| `city_runs.py` | All profiles x maps x seeds | `run` :26, `main` :46 | → `results/maps_runs.json`, plan images | `city`, `city_stats`, `gotic_stats` |
+| `metrics.py` | Village-mode measures | `suitability` :20, `clark_evans` :48, `measure` :60 | plan → dict | `layers`, `village` |
+| `experiment.py` | Village methods compared over maps and seeds | `run` :37, `mann_whitney` :47, `analyse` :68 | → CSV in `results/` | `metrics`, `runlog`, `village` |
+| `runlog.py` | Append one CSV row per run | `log_run` :15 | → CSV | none |
+| `p0_check.py` | P0 check that exported maps load and A* routes across them | `route` :28, `main` :39 | → `results/p0.csv` | `runlog`; Unit 3 `PathfindingUtilities` |
+
+## 5. Module dependencies
+
+Solid arrows are module-level imports, dashed arrows imports inside a function. Derived from the code with `ast`.
+
+```mermaid
+flowchart LR
+    TF[TerrainFeatures]
+    layers --> TF
+    export_layers --> TF
+    village --> layers
+    gotic --> layers & village & gotic_stats
+    gotic_stats -.-> gotic & layers
+    city --> gotic & gotic_stats & layers & village
+    landmarks --> gotic & gotic_stats & layers
+    city_stats --> gotic_stats
+    build --> layers & village
+    gotic_build --> build & gotic & layers
+    gotic_build -.-> gotic_furniture & landmarks
+    gotic_furniture -.-> build & gotic & gotic_build & gotic_stats & landmarks & layers
+    city_build --> build & city & gotic_build
+    city_build -.-> gotic_furniture & landmarks & photos
+    build_block_masked --> gotic & gotic_build
+    city_runs --> city & city_stats & gotic_stats
+    holdout --> gotic & gotic_stats & layers
+    metrics --> layers & village
+    experiment --> metrics & runlog & village
+    p0_check --> runlog
+    render --> layers
+    demo --> gotic & layers & village
+    figs_report --> gotic & gotic_stats & layers
+    new_maps --> figs_report & gotic & gotic_stats & layers
+    street_photos --> photos
+    street_photos -.-> gotic & gotic_stats
+    angle_photos --> photos & street_photos
+    angle_photos -.-> city
+    angle_photos_v2 --> angle_photos & city & furniture_photos & photos & street_photos
+    angle_photos_v2 -.-> landmarks & photos_v2
+    furniture_photos --> photos
+    furniture_photos -.-> gotic & gotic_build & street_photos
+    photos_v2 --> furniture_photos & photos
+    photos_v2 -.-> gotic_build & gotic_furniture & landmarks
+```
+
+No generator module imports `write_world.py`, `write_world_v2.py`, `gdmc_survey.py`, `gdmc_windows.py`, `gallery.py`, `holdout_figure.py`, `mock_figures.py` or `photos.py`'s callers in reverse: the world writers are run as separate programs in the Amulet environment, and the photo scripts run Chunky as a subprocess.
+
+## 6. Running it
+
+From the repository root, main environment:
+
+```
+pip install -r requirements.txt
+python generator/gotic.py --selftest
+python generator/gotic.py --figure 0                       # images/gotic_plan_s0.png
+python generator/city.py --figure hills256 naples 0        # a plan for another town and map
+python generator/city_build.py hills256 marseille 0        # builds/city_hills256_marseille_s0/
+python generator/render.py generator/builds/city_hills256_marseille_s0
+python generator/demo.py                                   # pygame window
+python -m pytest -q                                        # fast tests; add -m slow for the rest
+```
+
+Amulet environment (Python 3.8, `pip install -r requirements-amulet.txt`):
+
+```
+python generator/write_world.py generator/worlds/<name> generator/builds/<tag>
+```
+
+The docstrings in the modules still show the coursework paths (`../../.venv/bin/python`, `../../Unit3/minecraft/venv/bin/python`); read them as "the main environment" and "the Amulet environment".
+
+**Paths that still point outside this repository:**
+
+- `TerrainFeatures.py` is the student's Unit 3 coursework module, copied unchanged beside `layers.py`. `layers.py` (frozen) adds the old Unit 3 folder to `sys.path`; that folder does not exist here, so Python finds the copy in `generator/` instead (the script folder, or `pythonpath = ["generator"]` in `pyproject.toml` under pytest). `layers.py` stubs `AmuletUtilities`, so the copy loads without Amulet.
+- `export_layers.py` also needs Unit 3's `AmuletUtilities.py`, and `p0_check.py` needs Unit 3's `PathfindingUtilities.py`. Neither is in this repository.
+- `write_world*.py` find the source world from `layers/<map>/meta.json`, which holds a path relative to the coursework folder (`Unit3/minecraft/maps/M1Original`). Change the path to an absolute one, or pass worlds whose path is absolute, before writing worlds from this repository.
+- `gotic_stats.real`, `city_stats.py`, `furniture_photos.py` and `photos_v2.py` read `style_reference/` (OpenStreetMap extracts and photographs) one level above `generator/`; it is not in this repository yet. The `city_stats` self-test is skipped while it is missing.
+- `holdout_figure.py` writes a LaTeX table to `../Report/chap4/`, the coursework report.
+
+## 7. Frozen files
+
+These files are the pre-registered experiment code. Their SHA-256 was recorded in the coursework `LOG.md` (D58, 26 November) and they are never edited; new behaviour goes in new files that import or copy them (as `city.py` and `landmarks.py` do).
+
+| File | SHA-256 (first 12) |
+|---|---|
+| `generator/gotic.py` | `6dfeaf4d37a9` |
+| `generator/gotic_stats.py` | `17ddb01014db` |
+| `generator/layers.py` | `6111cf680467` |
+| `generator/holdout.py` | `edc052ed55fd` |
+| `generator/results/gotic_real.json` | `f35589c54180` |
+| `generator/results/holdout.json` | `c178a96006a2` |
+
+Check with `sha256sum generator/gotic.py generator/gotic_stats.py generator/layers.py generator/holdout.py generator/results/gotic_real.json generator/results/holdout.json`. For this reason `generator/` is excluded from `ruff` in `pyproject.toml`.
+
+## 8. Planned, not yet built
+
+The project aim (README) includes parts that are **not in the code yet**. They are listed here so the design above can be read against them.
+
+- **Genetic algorithm with a language-model operator (planned; Jira epic MSCAI-3).** The genome would be the numeric style settings of a profile (`block_t`, `depth`, `frontage`, `square_area`, `floors`, `materials`, `pitched`, `drop`, ...). A language model would propose changed settings from the best parents, and the fitness would come from the judging panel. `city.plan` already takes a profile, so a GA would sit above it: profile → `city.plan` → `city_build` → render → judge.
+- **Judging panel (planned; epic MSCAI-4).** Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
+- **Aqueduct (planned; Jira MSCAI-20).** A least-cost route from a water source to the core over the terrain layers, built as arches. Only the Dijkstra route finder exists.
+- **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone arch bridges at fords (`layers` already computes `ford`) are not built.
+- **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet. Split, the unseen test city, must not be used for tuning.
+- **Site choice by informed search over a whole map.** `place_core` scores every candidate rectangle on relief and distance to the map centre; there is no wider search over a large map.

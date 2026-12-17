@@ -20,11 +20,26 @@ MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artif
 
 | Folder | Contents |
 |---|---|
-| `generator/` | the city generator (to be moved here from the coursework journal) |
-| `tests/` | tests; run `pytest -q` |
+| `generator/` | the city generator (Python scripts; moved from the coursework journal, file names unchanged) |
+| `generator/layers/`, `generator/profiles/`, `generator/results/` | terrain layers of the test maps, town profiles, recorded results |
+| `tests/` | tests; run `python -m pytest -q` (add `-m slow` for the slower self-tests) |
 | `report/` | the six-page final report (LaTeX) and `check_report.py` |
 | `docs/` | the assignment brief and rubric, design notes |
+| `docs/architecture.md` | how the generator works: pipeline, algorithms, every module, dependency diagram, frozen files, planned parts |
+| `requirements.txt`, `requirements-amulet.txt` | main environment (Python 3.11) and world-writing environment (Python 3.8, Amulet) |
 | `.claude/skills/` | working rules: `city-dev` (code) and `city-report` (report) |
+
+## How to run
+
+```
+pip install -r requirements.txt                      # Python 3.11
+python generator/gotic.py --selftest                 # plan the Gothic Quarter on the test map
+python generator/city.py --figure hills256 naples 0  # a plan for another town and map -> generator/images/
+python generator/city_build.py hills256 marseille 0  # block model -> generator/builds/
+python generator/demo.py                             # pygame window that shows a plan being laid out
+```
+
+Writing a Minecraft world needs a second environment (Python 3.8, `pip install -r requirements-amulet.txt`) and `generator/write_world.py`. Renders need Java and Chunky 2.4.6. Details, and the paths that still point at the coursework folder, are in `docs/architecture.md`.
 
 ## Working rules
 
