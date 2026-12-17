@@ -489,13 +489,17 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     if block is not None:
         own = st.block == block
         area = rect(own.shape, *(np.argwhere(own).min(0) - 6), *(np.ptp(np.argwhere(own), 0) + 13))
+    m.stage = "streets"
     pave(m, st, hs, area, S)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
+    core = rect(st.plots.shape, *st.core)
     for pid, cells in groups(st.plots).items():
         if block is not None and st.block[tuple(cells[0])] != block:
             continue
+        m.stage = "roman houses" if core[tuple(cells[0])] else "medieval houses"
         log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, S)
+    m.stage = "street stairs and courtyards"
     if S["street_stairs"]:
         log["stairs"] = street_stairs(m, st, hs, area, log)
     for b, cells in groups(st.block * (st.courtyard & area)).items():   # courtyards: grass at the block's median ground
@@ -503,11 +507,13 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
                           or [np.median(st.L["h"][tuple(cells.T)])]))
         for x, z in cells:
             level(m, x, z, y, ("grass", 0))
+    m.stage = "roman wall"
     if block is None:
         roman_wall(m, st, hs, rng, S)
     if v2:                            # before the furniture, so its walk map sees piers and church walls
         import landmarks
         log.update(arcade_piers=0, arcade_lanterns=0)
+        m.stage = "arcade and church"
         landmarks.build_arcade(m, st, hs, log)
         landmarks.build_church(m, st, hs, np.random.default_rng(30_000 + seed), log)
         m.cleared |= st.church
@@ -516,12 +522,15 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     m.hs = hs
     if wall is not None and block is None:   # before the furniture, so it sees the wall and the gates
         import outer_wall
+        m.stage = "outer wall"
         outer_wall.apply(m, P, hs, wall, seed)
     if aqueduct is not None and block is None:   # after the outer wall (the route passes through it), before the furniture
         import aqueduct as aq
+        m.stage = "aqueduct"
         aq.apply(m, P, hs, aqueduct, seed)
     if furnish:                       # build stage only, after everything else, with its own RNG
         from gotic_furniture import furnish as add_furniture
+        m.stage = "furniture"
         m.furniture = add_furniture(m, st, hs, area, seed)
     return m
 

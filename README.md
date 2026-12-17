@@ -49,3 +49,14 @@ Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must p
 ## Licences
 
 Code: to be decided by the author. Photographs: Wikimedia Commons, under the licence recorded for each file in the city's `assets.csv`. Map data © OpenStreetMap contributors (ODbL).
+
+## Watch a city being built
+
+A browser viewer plays a generated city back block by block in build order (Roman streets, Roman wall, Roman houses, then the medieval city filling the map, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
+
+```
+python3 tools/export_viewer.py          # build gotic256, seed 0 -> tools/viewer/data/ (about 30 s, 3 MB)
+python3 -m http.server 8000             # from the repository root; open http://localhost:8000/tools/viewer/
+```
+
+Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/` and the page 5 results. Other builds: `python3 tools/export_viewer.py MAP SEED`, then open `index.html?data=MAP_sSEED`.

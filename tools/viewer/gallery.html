@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Results gallery</title>
+<style>
+  body { margin: 0 auto; max-width: 1200px; padding: 16px; font: 15px/1.45 system-ui, sans-serif; color: #222; }
+  nav a { margin-right: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  figure { margin: 0; border: 1px solid #ddd; border-radius: 4px; padding: 6px; background: #fafafa; }
+  figure img { width: 100%; height: 220px; object-fit: contain; cursor: zoom-in; background: #fff; }
+  figcaption { font-size: 13px; }
+  #big { position: fixed; inset: 0; background: rgba(0, 0, 0, .88); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  #big img { max-width: 96vw; max-height: 96vh; }
+  table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+  td, th { border: 1px solid #ccc; padding: 3px 7px; }
+  details { margin: 10px 0; }
+  .md { max-height: 600px; overflow: auto; border: 1px solid #eee; padding: 0 12px; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Watch a city being built (3D)</a> <a href="#results">Experiment results</a></nav>
+<h1>Results gallery</h1>
+<p>Every figure in <code>docs/img/</code>, grouped. Click a picture to enlarge it. Serve the repository root
+(<code>python3 -m http.server</code>) and open <code>/tools/viewer/gallery.html</code>, so the pictures and result files are reachable.</p>
+<div id="groups"></div>
+<h2 id="results">Experiment results (page 5)</h2>
+<details open><summary>Barcelona: evolved against starting house settings (results/README_page5.md)</summary><div class="md" data-src="../../results/README_page5.md"></div></details>
+<details><summary>Florence (results/README_page5_florence.md)</summary><div class="md" data-src="../../results/README_page5_florence.md"></div></details>
+<div id="big"><img alt=""></div>
+<script>
+const IMG = '../../docs/img/';
+const GROUPS = [
+  ['The build viewer', [
+    ['viewer_start.png', 'Viewer: the Roman core first, its streets, wall and houses on bare terrain (gotic256, seed 0)'],
+    ['viewer_middle.png', 'Viewer: the medieval city filling the map around the Roman core'],
+    ['viewer_end.png', 'Viewer: the finished city, with street furniture and aqueduct'],
+  ]],
+  ['Renders (Chunky)', [
+    ['render_city_aerial.png', 'Aerial view of the walled town'],
+    ['render_street.png', 'The forum square (Chunky render for the page 4 figure)'],
+    ['render_gate.png', 'A gate in the medieval outer wall'],
+    ['render_aqueduct.png', 'The aqueduct and castellum'],
+  ]],
+  ['Plans: walls and growth', [
+    ['growth_before_gotic256.png', 'gotic256, seed 0, without a growth limit: the town fills the map'],
+    ['walled_city_gotic256.png', 'gotic256, seed 0, growth radius 95: a closed outer wall'],
+    ['walled_city_hills256.png', 'hills256, growth radius 95'],
+    ['walled_city_lakes256.png', 'lakes256, growth radius 95'],
+    ['outer_wall_example.png', 'Outer wall on gdmc23_04, seed 0 (wall red, towers black, gates yellow)'],
+    ['barcelona_vs_florence_gdmc23_04.png', 'Barcelona and Florence profiles on the same map'],
+  ]],
+  ['Aqueduct', [
+    ['aqueduct_gotic256.png', 'Aqueduct on gotic256, seed 0, radius 95: plan and side elevation'],
+    ['aqueduct_hills256.png', 'hills256, seed 0, no growth limit: no route found'],
+  ]],
+  ['Evolution results (houses)', [
+    ['house_loop.png', 'Best and mean panel score per generation (Barcelona)'],
+    ['house_loop_florence.png', 'Best and mean panel score per generation (Florence)'],
+    ['house_judges.png', "Each judge's score, default against best"],
+    ['house_facades.png', 'The default and the best house seen from the street'],
+    ['data_analysis_real.png', 'Page 5: evolved against starting settings on unseen maps'],
+  ]],
+];
+const big = document.getElementById('big');
+big.onclick = () => { big.style.display = 'none'; };
+for (const [title, items] of GROUPS) {
+  const h = document.createElement('h2');
+  h.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  for (const [file, cap] of items) {
+    const f = document.createElement('figure');
+    f.innerHTML = `<img loading="lazy" src="${IMG}${file}" alt="${cap}"><figcaption>${cap}<br><code>${file}</code></figcaption>`;
+    f.querySelector('img').onclick = () => { big.querySelector('img').src = IMG + file; big.style.display = 'flex'; };
+    grid.append(f);
+  }
+  document.getElementById('groups').append(h, grid);
+}
+// a small Markdown reader: headings, tables, code blocks, lists and paragraphs (enough for the results READMEs)
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+function md(text) {
+  const out = [], lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('```')) {
+      const code = [];
+      while (++i < lines.length && !lines[i].startsWith('```')) code.push(esc(lines[i]));
+      out.push(`<pre>${code.join('\n')}</pre>`);
+    } else if (l.startsWith('|')) {
+      const rows = [];
+      for (; i < lines.length && lines[i].startsWith('|'); i++) rows.push(lines[i]);
+      i--;
+      const cells = (r) => r.slice(1, -1).split('|').map((c) => inline(c.trim()));
+      out.push('<table>' + rows.filter((r) => !/^\|[\s|:-]+\|$/.test(r))
+        .map((r, k) => `<tr>${cells(r).map((c) => k ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('') + '</table>');
+    } else if (/^#+ /.test(l)) {
+      const k = l.indexOf(' ');
+      out.push(`<h${k + 1}>${inline(l.slice(k + 1))}</h${k + 1}>`);
+    } else if (l.startsWith('- ')) out.push(`<li>${inline(l.slice(2))}</li>`);
+    else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  return out.join('\n');
+}
+for (const d of document.querySelectorAll('.md'))
+  fetch(d.dataset.src).then((r) => r.ok ? r.text() : Promise.reject(r.status))
+    .then((t) => { d.innerHTML = md(t); })
+    .catch(() => { d.innerHTML = `<p>Could not load <a href="${d.dataset.src}">${d.dataset.src}</a>: serve the repository root.</p>`; });
+</script>
+</body>
+</html>

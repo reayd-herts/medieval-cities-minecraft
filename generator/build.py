@@ -47,9 +47,15 @@ class Model:
         self.blocks = {}
         self.surf = L["h"].astype(int).copy()     # ground height after earthworks
         self.cleared = np.zeros(L["h"].shape, dtype=bool)
+        self.order = {}                           # block -> (seq, stage) of its last set, for the build viewer
+        self.seq = 0
+        self.stage = "start"
 
     def set(self, x, y, z, name, data=0):
-        self.blocks[(int(x), int(y), int(z))] = (name, int(data))
+        key = (int(x), int(y), int(z))
+        self.blocks[key] = (name, int(data))
+        self.order[key] = (self.seq, self.stage)
+        self.seq += 1
 
     def column_air(self, x, z, y0, y1):
         for y in range(y0, y1 + 1):
