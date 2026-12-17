@@ -125,6 +125,28 @@ def test_loop_improves_on_toy_map(ctx):
     assert rows[-1]["best"] > rows[0]["best"] and rows[-1]["mean"] > rows[0]["mean"]
 
 
+def test_loop_multi_plot_mode(ctx):
+    """A list of plots: fitness is the mean over them, each plot keeps its planned floors (the floors gene is
+    inert), and the best score never falls."""
+    from judging.loop import evaluate_plots
+    other = plot_context(toy_state(front=10), prof=ctx.profile, targets=ctx.targets)
+    other.info = dict(other.info, floors=5)
+    s, res = evaluate_plots([ctx, other], G)
+    one = [evaluate(c, dict(G, floors=c.info["floors"]))[0] for c in (ctx, other)]
+    assert s == pytest.approx(sum(one) / 2, abs=1e-3) and set(res) == {j.name for j in panel()}
+    assert evaluate_plots([ctx, other], dict(G, floors=4)) == evaluate_plots([ctx, other], dict(G, floors=8))
+    rows = run([ctx, other], generations=4, pop=6, seed=0, out=None)
+    assert rows[0]["plot"] == "1+1" and all(b["best"] >= a["best"] for a, b in zip(rows, rows[1:]))
+
+
+def test_select_plots_is_score_blind():
+    from judging.page5 import select_plots
+    st = toy_state()
+    assert select_plots(st, 3) == []                       # flat: no rise
+    st.L["h"][:, 15:] += 3                                  # a 3-block step across the plot
+    assert select_plots(st, 3) == [(1, 8, 3)]
+
+
 def test_llm_operator(ctx):
     import numpy as np
     parents = [(G, 7.0, {"door": {"score": 10, "reason": "fine"}}), (dict(G, floors=4), 5.0, {})]
