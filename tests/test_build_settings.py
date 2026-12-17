@@ -67,3 +67,45 @@ def test_build_settings_merge():
     assert build_settings({"build": {"bay": 4}})["bay"] == 4
     with pytest.raises(KeyError):
         build_settings({"build": {"bays": 4}})
+
+
+def test_terraces_split_a_slope():
+    import numpy as np
+    from gotic_build import terraces
+
+    h = np.add.outer(np.arange(12) // 2, np.zeros(6, dtype=int))     # ground rises 1 every 2 cells along x
+    cells = np.argwhere(np.ones((12, 6), dtype=bool))
+    assert terraces(cells, h, 1, (0, 0)) == {}
+    off = terraces(cells, h, 3, (0, 0))
+    assert sorted(set(off.values())) == [0, 2, 4]                       # three bands, the door's at 0
+    assert off[(0, 0)] == 0 and off[(11, 5)] == 4
+    assert set(terraces(cells, h, 3, (0, 0), {(11, 5): 6}).values()) == {0, 2, 6}
+    assert terraces(cells, np.zeros((12, 6)), 3, (0, 0)) == {}          # level ground: one level
+
+
+def test_slope_settings_pass_checks_flat():
+    from gotic_build import check, door_reach
+
+    for s in ({"foundation": "plinth", "plot_levels": 3}, {"street_stairs": True}):
+        P, m = built("flat", 14, settings=s)
+        check(m, P["state"])
+        assert door_reach(m, P["state"], m.hs)[0] == 86
+
+
+@pytest.mark.slow
+def test_plinth_and_terraces_move_less_earth_hills256():
+    from gotic import plan
+    from gotic_build import build, check, door_reach, earthworks
+
+    P = plan("hills256", 14)
+    st = P["state"]
+    m0 = build(P, 14)
+    m1 = build(P, 14, settings={"foundation": "plinth", "plot_levels": 3})
+    m2 = build(P, 14, settings={"street_stairs": True})
+    e0, e1 = earthworks(m0, st), earthworks(m1, st)
+    assert e1["cut"] < e0["cut"] and e1["fill"] < e0["fill"] and e1["plinth"] <= e0["plinth"]
+    r0 = door_reach(m0, st, m0.hs)
+    for m in (m1, m2):
+        check(m, st)
+        assert door_reach(m, st, m.hs)[0] >= r0[0]
+    assert m2.log["stairs"] > 0 and earthworks(m2, st) == e0

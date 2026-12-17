@@ -111,14 +111,72 @@ def pave(m, st, hs, area, settings=None):
                     m.set(a, y + 1, b, "cobblestone_wall")
 
 
-def level(m, x, z, y, top):
-    """Set the ground of one column to y (cut above, fill below) with `top` on it."""
+def street_stairs(m, st, hs, area, log):
+    """Stone-brick stairs, tall side uphill, in place of the paving of a street cell that is one above exactly one
+    lower neighbour and above none of the others (MSCAI-22). Not on water or door fronts. The stair stays at the
+    paving height, so the feet and head cells above it are unchanged and walkability is kept."""
+    W, D = hs.shape
+    net = (st.street | st.square) & ~st.L["water"]
+    fronts = {(x + d[0], z + d[1]) for _, x, z, d, _, _ in log["doors"]}
+    n = 0
+    for x, z in zip(*np.nonzero(net & area)):
+        y = hs[x, z]
+        lower = [d for d in NEIGHBOURS if 0 <= x - d[0] < W and 0 <= z - d[1] < D
+                 and np.isfinite(hs[x - d[0], z - d[1]]) and hs[x - d[0], z - d[1]] < y]
+        if len(lower) != 1 or (x, z) in fronts or hs[x - lower[0][0], z - lower[0][1]] != y - 1 \
+                or not net[x - lower[0][0], z - lower[0][1]]:
+            continue
+        if m.blocks.get((x, int(y), z), ("",))[0] in ("double_stone_slab", "stonebrick"):
+            m.set(x, int(y), z, "stone_brick_stairs", STAIRS[DIR[lower[0]]])
+            n += 1
+    return n
+
+
+def earthworks(m, st):
+    """Earth moved by the build (MSCAI-22): `cut`, terrain blocks removed (ground height above the new surface,
+    summed over columns); `fill`, dirt placed; `plinth`, stone or trim placed under the floor of plots above the
+    old ground (foundations and plinth walls, counted apart because it is masonry, not earth)."""
+    h = m.L["h"].astype(int)
+    cut = int(np.maximum(h - m.surf, 0).sum())
+    fill = sum(nd[0] == "dirt" for nd in m.blocks.values())
+    plots = st.plots > 0
+    plinth = sum(1 for (x, y, z), nd in m.blocks.items()
+                 if plots[x, z] and h[x, z] < y < m.surf[x, z] and nd[0] not in ("air", "dirt"))
+    return {"cut": cut, "fill": fill, "earth": cut + fill, "plinth": plinth}
+
+
+def level(m, x, z, y, top, fill=True):
+    """Set the ground of one column to y (cut above, fill below with dirt unless `fill` is False) with `top` on it."""
     h = int(m.L["h"][x, z])
-    for yy in range(h + 1, y):
+    for yy in range(h + 1, y if fill else h + 1):
         m.set(x, yy, z, "dirt")
     m.set(x, y, z, *top)
     m.column_air(x, z, y + 1, max(h, y) + 1)
     m.surf[x, z] = y
+
+
+def terraces(cells, h, k, door, lowest=None):
+    """Offsets of a plot's floor levels for `k` terraces (MSCAI-22): the cells are split into k bands of equal
+    size along the slope of a plane fitted to the ground, and each band's offset is the difference between its
+    median ground and that of the band holding the door, so the door's band stays at the street level. A band
+    is offset no lower than the highest `lowest[cell]` of its cells. Empty for k = 1 or level ground."""
+    lowest = lowest or {}
+    if k == 1:
+        return {}
+    c = np.asarray(cells, dtype=float)
+    g = h[tuple(np.asarray(cells).T)].astype(float)
+    slope = np.linalg.lstsq(np.c_[c - c.mean(0), np.ones(len(c))], g, rcond=None)[0][:2]
+    if not np.abs(slope).max() > 1e-9:
+        return {}
+    band = np.empty(len(c), dtype=int)
+    for i, part in enumerate(np.array_split(np.argsort(c @ slope, kind="stable"), k)):
+        band[part] = i
+    med = [np.median(g[band == i]) for i in range(k)]
+    keys = list(map(tuple, np.asarray(cells).tolist()))
+    ref = med[band[keys.index(tuple(door))]]
+    o = [max([int(round(med[i] - ref))] + [lowest[key] for key, b in zip(keys, band) if b == i and key in lowest])
+         for i in range(k)]
+    return {key: o[b] for key, b in zip(keys, band)}
 
 
 def runs(cells, d):
@@ -207,19 +265,6 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
         style = {"balcony": 1.0, "long1": False, "shop": True, "shutters": True}
     log["style"][pid] = {**style, "roof": info["roof"], "floors": F, "material": info["material"], "trim": trim[0]}
 
-    for x, z in cells:
-        level(m, x, z, base, ("stone", 0))
-        for y in floors[1:]:
-            m.set(x, y, z, "planks", 1)
-        m.set(x, yr, z, "hardened_clay")
-    for (x, z), fl in faces.items():
-        # carry the wall down in stone to the lowest ground next to it, so no fill shows under the façade
-        low = min([int(m.L["h"][x, z])] + [int(hs[x + d[0], z + d[1]]) for d, k in fl if k == "street"])
-        for y in range(low + 1, base):
-            m.set(x, y, z, *trim)
-        for y in range(base + 1, yr):
-            m.set(x, y, z, *(trim if y <= base + GF or y in floors else wall))
-
     # the door: the street-facing cell whose street is closest to the ground floor, a bay if possible
     bykey = {}
     for c, fl in faces.items():
@@ -229,6 +274,39 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
     bay_cells = {(run[i], d) for (d, kind), cs in bykey.items() if kind == "street"
                  for run in runs(cs, d) for i in bays(len(run), S["bay"])}
     door = min(front, key=lambda cd: (abs(hs[cd[0][0] + cd[1][0], cd[0][1] + cd[1][1]] - base), cd not in bay_cells, cd))
+    # terraces: each cell's levels are offset by its band's (0 in the door's band, and everywhere for one level)
+    # a band with a street front steps down at most to 1 below that street, which keeps its balconies and their
+    # brackets out of the walking space; it is never forced above the plot's level
+    lowest = {}
+    for c, d in front:
+        lowest[c] = max(lowest.get(c, -10**6), min(0, int(hs[c[0] + d[0], c[1] + d[1]]) - 1 - base))
+    off = terraces(cells, m.L["h"], S["plot_levels"], door[0], lowest)
+
+    def at(x, z):
+        """Ground floor, floor lines and roof line of the cell (x, z)."""
+        o = off.get((x, z), 0)
+        return base + o, [f + o for f in floors], yr + o
+
+    for x, z in cells:
+        b, fls, top = at(x, z)
+        level(m, x, z, b, ("stone", 0), S["foundation"] == "cut_fill")
+        for y in fls[1:]:
+            m.set(x, y, z, "planks", 1)
+        m.set(x, top, z, "hardened_clay")
+    for (x, z), fl in faces.items():
+        b, fls, top = at(x, z)
+        # carry the wall down in stone to the lowest ground next to it, so no fill shows under the façade
+        low = min([int(m.L["h"][x, z])] + [int(hs[x + d[0], z + d[1]]) for d, k in fl if k == "street"])
+        for y in range(low + 1, b):
+            m.set(x, y, z, *trim)
+        for y in range(b + 1, top):
+            m.set(x, y, z, *(trim if y <= b + GF or y in fls else wall))
+    for x, z in cells:                # terraces: wall up the step from a lower band's roof line to this cell's
+        for dx, dz in NEIGHBOURS:
+            o = off.get((x + dx, z + dz))
+            if o is not None and o < off[(x, z)]:
+                for y in range(yr + o + 1, yr + off[(x, z)]):
+                    m.set(x, y, z, *wall)
     (x, z), d = door
     opening(x, z, d, range(base + 1, base + 4), [("dark_oak_door", DOOR[DIR[d]]), ("dark_oak_door", 8), ("glass_pane", 0)])
     log["doors"].append((pid, x, z, d, base + 1, int(hs[x + d[0], z + d[1]])))
@@ -240,23 +318,24 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
             long1 = kind == "street" and style["long1"] and len(floors) > 2
             for i, (x, z) in enumerate(run):
                 ox, oz = x + d[0], z + d[1]
+                b, fls, yt = at(x, z)
                 if kind == "back":
                     if i in pos:
-                        for y in floors[1:]:
+                        for y in fls[1:]:
                             m.set(x, y + 1, z, "glass_pane")
                             m.set(x, y + 2, z, "glass_pane")
                     continue
                 if 0 <= ox < W and 0 <= oz < D and not st.L["water"][ox, oz]:
-                    m.set(ox, yr, oz, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
+                    m.set(ox, yt, oz, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
                     if i % LAMP_EVERY == LAMP_EVERY // 2 and i not in pos:
-                        m.set(ox, base + GF - 1, oz, "torch", TORCH[n])
+                        m.set(ox, b + GF - 1, oz, "torch", TORCH[n])
                 if i in pos and (x, z, d) != (*door[0], door[1]):
                     if style["shop"]:
-                        opening(x, z, d, range(base + 1, base + 4), [("glass_pane", 0)] * 3)
+                        opening(x, z, d, range(b + 1, b + 4), [("glass_pane", 0)] * 3)
                     else:
-                        opening(x, z, d, range(base + 1, base + 4), [("trim", 0), ("iron_bars", 0), ("iron_bars", 0)])
-                for y in floors[1:]:
-                    first, top = y == floors[1], y == floors[-1]
+                        opening(x, z, d, range(b + 1, b + 4), [("trim", 0), ("iron_bars", 0), ("iron_bars", 0)])
+                for y in fls[1:]:
+                    first, top = y == fls[1], y == fls[-1]
                     if long1 and first:
                         span = [i]                                  # the long balcony is built cell by cell
                     elif i in pos and not top and rng.random() < style["balcony"]:
@@ -301,15 +380,18 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
             pos = set(bays(len(run), S["bay"]))
             for j in {0, len(run) - 1} - pos:
                 x, z = run[j]
-                for y in range(base + GF + 1, yr):
+                b, _, yt = at(x, z)
+                for y in range(b + GF + 1, yt):
                     m.set(x, y, z, *trim)
 
-    roof(m, st, cells, faces, yr, wall, info["roof"], rng, S["roof_steps"])
+    roof(m, st, cells, faces, yr, wall, info["roof"], rng, S["roof_steps"], off)
     return base
 
 
-def roof(m, st, cells, faces, yr, wall, kind, rng, steps=2):
-    """Flat roof terrace (parapet, stair hut, chimney) or a low hipped roof of brick stairs."""
+def roof(m, st, cells, faces, yr0, wall, kind, rng, steps=2, off=None):
+    """Flat roof terrace (parapet, stair hut, chimney) or a low hipped roof of brick stairs. `off`: terrace
+    offsets of the roof line by cell (gotic_build.terraces)."""
+    off = off or {}
     shape = st.plots.shape
     perim = np.zeros(shape, dtype=bool)
     perim[tuple(np.array(list(faces)).T)] = True
@@ -319,10 +401,12 @@ def roof(m, st, cells, faces, yr, wall, kind, rng, steps=2):
     if kind == "flat":
         for (x, z), fl in faces.items():
             street = any(k == "street" for _, k in fl)
+            yr = yr0 + off.get((x, z), 0)
             m.set(x, yr + 1, z, *(("iron_bars", 0) if street and (x + z) % 2 else wall))
         inner = [tuple(c) for c in cells if d[c[0], c[1]] >= 2]
         if inner:
             cx, cz = inner[int(rng.integers(len(inner)))]
+            yr = yr0 + off.get((cx, cz), 0)
             for x in range(cx - 1, cx + 2):
                 for z in range(cz - 1, cz + 2):
                     for y in range(yr + 1, yr + 4):
@@ -335,10 +419,12 @@ def roof(m, st, cells, faces, yr, wall, kind, rng, steps=2):
         ones = [tuple(c) for c in cells if d[c[0], c[1]] == 1]
         if ones and rng.random() < 0.6:
             x, z = ones[int(rng.integers(len(ones)))]
+            yr = yr0 + off.get((x, z), 0)
             for y in range(yr + 1, yr + 4):
                 m.set(x, y, z, "brick_block")
         return
     for x, z in cells:
+        yr = yr0 + off.get((x, z), 0)
         k = int(min(d[x, z], steps))
         for y in range(yr + 1, yr + 1 + k):
             m.set(x, y, z, "brick_block")
@@ -407,6 +493,8 @@ def build(P, seed=0, block=None, furnish=False, settings=None):
         if block is not None and st.block[tuple(cells[0])] != block:
             continue
         log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, S)
+    if S["street_stairs"]:
+        log["stairs"] = street_stairs(m, st, hs, area, log)
     for b, cells in groups(st.block * (st.courtyard & area)).items():   # courtyards: grass at the block's median ground
         y = int(np.median([log["base"].get(int(i), np.nan) for i in np.unique(st.plots[st.block == b]) if i]
                           or [np.median(st.L["h"][tuple(cells.T)])]))

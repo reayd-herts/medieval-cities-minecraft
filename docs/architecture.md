@@ -442,10 +442,16 @@ The layout settings are in the profile. The building and terrain settings are in
 | Roman wall, tower height | 10, 14 | build: `wall_h`, `tower_h` | Narrative, Likeness |
 | Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
 | Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
-| Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | new (MSCAI-22) | Adaptability |
+| Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | build: `plot_levels`, `foundation`, `street_stairs` | Adaptability |
 | Outer wall: height, tower spacing, distance from houses, follow water, keep Roman wall | — | new (MSCAI-24) | Narrative, Likeness, Adaptability |
 
-**Terrain today.** Streets follow the ground: `street_heights` (`:66`) only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. Plots are levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. MSCAI-22 adds terraced houses, stone plinths on the downhill side and stairs on steep streets, so hill towns stay hilly.
+**Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
+
+- `plot_levels` 2 or 3: the plot is split along its slope into terraces (`terraces`), each levelled on its own; floors and roof step with the ground. The door's terrace stays at the street level, and a terrace with a street front goes no lower than one block below that street, so balconies stay out of the walking space. A wall closes each step.
+- `foundation: "plinth"`: no dirt under the floor; the stone walls already carried down round the plot form the plinth, and the space inside is left as it was.
+- `street_stairs`: stone-brick stairs, tall side uphill, replace the paving where a street cell is one above a single lower neighbour (`street_stairs`); the feet and head cells above stay clear.
+
+`gotic_build.earthworks` measures a build: blocks cut, dirt filled, and stone placed under plot floors (counted apart). On hills256, seed 14: default 70,113 cut and 314,542 fill; plinth with three terraces 49,920 cut and 112,700 fill (the rest is courtyards), with every door at street level and the same number of doors on the largest walkable area (169 of 325). `metrics.terrain_moved` is not used: it is computed from a village plan, not from a build.
 
 ## 12. Element-level judging (two loops)
 
