@@ -1,0 +1,35 @@
+# Procedurally Generated Medieval Cities in Minecraft
+
+Give the program photographs of a real medieval city and any Minecraft map; it finds a suitable site and builds a new city in that style, without any hand placement: a walled Roman core, streets, houses, squares, churches, stone bridges and an aqueduct.
+
+MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artificial Intelligence Programming), selective project. Framework: GDMC Minecraft (the Generative Design in Minecraft settlement challenge). Supervisor: Dr Christoph Salge.
+
+- **Development cities:** Barcelona (Gothic Quarter) and Florence.
+- **Unseen test city:** Split. Its photographs are used only in the final test.
+
+## How it works (short)
+
+1. Choose a site by scoring candidate places on the map (informed search).
+2. Lay out the Roman town: walled grid, forum, gates and towers.
+3. Route streets, stone bridges and the aqueduct by least-cost search (Dijkstra, A*).
+4. Fill the blocks with plots, houses, squares and churches from the city's style settings.
+5. Learn the style settings from photographs with a genetic algorithm in which a language model proposes the changes.
+6. Score each city with a panel of judges: the four GDMC criteria plus likeness to the photographs.
+
+## Repository
+
+| Folder | Contents |
+|---|---|
+| `generator/` | the city generator (to be moved here from the coursework journal) |
+| `tests/` | tests; run `pytest -q` |
+| `report/` | the six-page final report (LaTeX) and `check_report.py` |
+| `docs/` | the assignment brief and rubric, design notes |
+| `.claude/skills/` | working rules: `city-dev` (code) and `city-report` (report) |
+
+## Working rules
+
+Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must pass before every commit. Work is tracked in Jira (project MSCAI). See `.claude/skills/city-dev/SKILL.md`.
+
+## Licences
+
+Code: to be decided by the author. Photographs: Wikimedia Commons, under the licence recorded for each file in the city's `assets.csv`. Map data © OpenStreetMap contributors (ODbL).
