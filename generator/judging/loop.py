@@ -112,35 +112,52 @@ def evaluate(ctx, g, judges=None, build_seed=0):
     return mean_score(res), res
 
 
+def evaluate_plots(ctxs, g, judges=None, build_seed=0):
+    """One house style g on several plots: (mean panel score, {judge: {"score": mean, "reason": first plot's}}).
+    Each plot keeps its planned number of floors, so the style is the façade and terrain settings only."""
+    per = [evaluate(c, dict(g, floors=int(c.info["floors"])), judges, build_seed) for c in ctxs]
+    res = {}
+    for k, r in per[0][1].items():
+        v = [p[1][k]["score"] for p in per if p[1][k]["score"] is not None]
+        res[k] = {"score": round(float(np.mean(v)), 3) if v else None, "reason": r["reason"]}
+    return round(float(np.nanmean([s for s, _ in per])), 3), res
+
+
 def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None,
         build_seed=0):
-    """Returns the rows written. `seed` drives the search; every house is built with `build_seed`, so a
+    """Returns the rows written. ctx: one plot context, or a list of them (fitness = evaluate_plots).
+    `seed` drives the search; every house is built with `build_seed`, so a
     genome's score is the same in every run and generation, and the elites carried over mean the best score
     never falls."""
     rng = np.random.default_rng(seed)
-    base = evaluate(ctx, default_genome(ctx), judges, build_seed)[0]
     operator = operator or RandomMutation()
     judges = judges or panel()
+    many = isinstance(ctx, (list, tuple))
+    one = ctx[0] if many else ctx
+    ev = (lambda c, g: evaluate_plots(c, g, judges, build_seed)) if many else \
+        (lambda c, g: evaluate(c, g, judges, build_seed))
+    base = ev(ctx, default_genome(one))[0]
     cache = {}
 
     def score(g):
         key = json.dumps(g, sort_keys=True)
         if key not in cache:
-            cache[key] = evaluate(ctx, g, judges, build_seed)
+            cache[key] = ev(ctx, g)
         return cache[key]
 
-    population = [random_genome(rng, ctx.profile) for _ in range(pop)]
+    population = [random_genome(rng, one.profile) for _ in range(pop)]
     rows = []
     for gen in range(generations):
         scored = sorted(((g, *score(g)) for g in population), key=lambda t: -t[1])
         g, s, res = scored[0]
-        rows.append({**(tags or {}), "plot": ctx.pid, "seed": seed, "operator": operator.name, "generation": gen,
+        pid = "+".join(str(c.pid) for c in ctx) if many else ctx.pid
+        rows.append({**(tags or {}), "plot": pid, "seed": seed, "operator": operator.name, "generation": gen,
                      "best": s, "mean": round(float(np.mean([t[1] for t in scored])), 3), "default": base,
                      "genome": json.dumps(g, sort_keys=True),
                      "reasons": json.dumps({k: r["reason"] for k, r in res.items()}),
                      "scores": json.dumps({k: r["score"] for k, r in res.items()})})
         if gen < generations - 1:
-            population = [t[0] for t in scored[:elites]] + operator.propose(scored, pop - elites, rng, ctx.profile)
+            population = [t[0] for t in scored[:elites]] + operator.propose(scored, pop - elites, rng, one.profile)
     if out:
         out = Path(out)
         out.parent.mkdir(parents=True, exist_ok=True)
