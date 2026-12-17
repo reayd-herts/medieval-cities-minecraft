@@ -148,7 +148,7 @@ In words:
 
 It returns the distance field and a parent array, and `path_to_source` (`village.py:88`) walks back from any cell to the nearest source. Because it is multi-source, one call answers "cheapest route from this cell to anywhere on the existing network".
 
-**There is no A\* search in the generator.** In `village.py` the method called `"astar"` scores candidate sites by the true road cost from this Dijkstra field; `"euclid"` uses straight-line distance and `"greedy"` takes the site nearest the centre. These are the three methods compared in `experiment.py`. A* proper exists only in the Unit 3 code (`PathfindingUtilities.findPath`), used by `p0_check.py`.
+**The route finder for streets is not A\*.** The one A\* search in the generator is `outer_wall.astar` (section 13), used only for the outer wall. In `village.py` the method called `"astar"` scores candidate sites by the true road cost from this Dijkstra field; `"euclid"` uses straight-line distance and `"greedy"` takes the site nearest the centre. These are the three methods compared in `experiment.py`. A* proper exists only in the Unit 3 code (`PathfindingUtilities.findPath`), used by `p0_check.py`.
 
 **Bridges today:** routes may cross water at a high cost. In Gothic and City mode a crossing is a one-cell-wide street on the water (`gotic.road`, `gotic.py:86`); `gotic_build.pave` (`gotic_build.py:91`) builds it one block above the water with a low wall. Village mode builds plank bridges with fence railings (`build.roads`, `build.py:313`). Stone arch bridges are planned (section 8).
 
@@ -249,6 +249,7 @@ Frozen files are marked **(frozen)**. "Calls" lists the generator modules each o
 | `build.py` | Village build; `Model` and `save` used by all builds | `Model` :44, `roads` :313, `build` :378, `save` :399 | plan → `builds/<tag>/model.npz`, `build.json` | `layers`, `village` |
 | `gotic_build.py` | Gothic and City build: paving, façades, roofs, wall | `street_heights` :66, `pave` :92, `building` :161, `roof` :308, `roman_wall` :352, `build` :385, `check` :430 | plan → `Model` | `build`, `gotic`, `layers`; `gotic_furniture`, `landmarks` (lazy) |
 | `gotic_furniture.py` | Street furniture, lights, trees | `furnish` :834, `light_grid` :852, `check` :906 | `Model` + plan → furniture blocks | `build`, `gotic`, `gotic_build`, `gotic_stats`, `landmarks`, `layers` (all lazy) |
+| `outer_wall.py` | Medieval outer wall round the grown town (MSCAI-24) | `plan_wall`, `astar`, `build_wall`, `apply` | plan → wall, tower, gate masks; model edits | `gotic`, `gotic_stats`, `layers`; `city` (lazy) |
 | `city_build.py` | Build a `city.plan` with `gotic_build.build`; v2 variant; Chunky aerial | `main` :34, `for_build` :55, `main_v2` :66, `aerial` :140 | map, profile, seed → `builds/city_<...>/` | `build`, `city`, `gotic_build`; `gotic_furniture`, `landmarks`, `photos` (lazy) |
 | `build_block_masked.py` | One test block with neighbouring courtyards masked out | `masked_plan` :21 | → model | `gotic`, `gotic_build` |
 
@@ -449,7 +450,7 @@ The layout settings are in the profile. The building and terrain settings are in
 | Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
 | Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
 | Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | build: `plot_levels`, `foundation`, `street_stairs` | Adaptability |
-| Outer wall: height, tower spacing, distance from houses, follow water, keep Roman wall | — | new (MSCAI-24) | Narrative, Likeness, Adaptability |
+| Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
 
@@ -503,3 +504,14 @@ Today only the Roman wall round the core is built (`roman_wall`). The medieval w
 3. Route the wall along it by least-cost search over the terrain (A*), with a cost that prefers high ground and riverbanks.
 4. Towers every N blocks; gates where the main lanes cross the wall.
 5. Optionally remove the Roman wall or keep fragments inside the city.
+
+**Now built (MSCAI-24): `generator/outer_wall.py`.** `plan_wall(P, settings)` returns wall, tower and gate masks, the ordered wall lines and a summary; `build_wall(m, P, hs, masks, settings, rng)` writes them into the block model; `apply(m, P, hs, settings=None, seed=0)` does both and is meant to be called at the end of `gotic_build.build`. Settings and defaults are in `outer_wall.DEFAULTS` (section 11).
+
+- **Outline:** plots, squares and the Roman wall zone, padded by `distance + 1` (so `distance` blocks stay clear), closed (radius 6) so narrow rivers and gaps do not cut into the town, holes filled; the inner boundary is traced in order. Streets are left out of the outline so that lanes cross it and get gates.
+- **Route:** waypoints every 20 outline cells joined by A* (`outer_wall.astar`, Manhattan heuristic scaled by the least step cost). Step cost: low on the outline, lower on ridges and on banks (`follow_water`), high on steep ground and in water, very high inside the town; plots, squares and the Roman wall cannot be entered. The wall is one cell wide and 4-connected. Open ends are carried onto the map edge.
+- **Gates** wherever the line crosses a street (opening 3 high with a lintel); **towers** every `tower_spacing` cells and at turns of 60° or more, kept 4 cells from gates. The wall stands on the ground of each column; in water it rises from the bed and its height counts from the water surface (a sea or river wall). `keep_roman: false` removes the Roman wall.
+- **Limit:** the planners fill most of a 256 x 256 map, so the padded town reaches the map edge on every map. On the 32 maps that plan (seed 0), the wall is never a closed ring: it comes out as 3 to 8 arcs between edge points ("open at edge"), 26 maps get no gate at all (the lanes leave through the open stretches), `flat` gets no wall, and on most maps where the town meets a lake or the sea part of the wall stands in the water. On `gotic256` seed 14 it is 365 cells in 6 arcs, 0 gates, 22 towers. A closed ring with gates needs a town that stops growing before the map edge (a growth limit in the planner) or a larger map. The fast tests use a small synthetic town, where the wall is a closed ring with four gates.
+
+![Outer wall on gdmc23_04, seed 0](img/outer_wall_example.png)
+
+`python3 generator/outer_wall.py --figure gdmc23_04 0` makes this figure (wall red, towers black, gates yellow). It is one of the more favourable maps (3 arcs, 4 gates); most maps look like `gotic256`, with short arcs round unbuilt pockets near the edge.
