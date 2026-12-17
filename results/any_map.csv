@@ -1,0 +1,28 @@
+map,status,checks,plots,doors,doors_reached,reach_share,walk_areas,wall_closed,gates,aqueduct
+gdmc21v_a,ok,True,115,115,100,0.87,4,True,5,ok
+gdmc22m_01,ok,True,137,137,124,0.905,11,True,4,no route (search limit)
+gdmc22m_02,ok,True,154,154,136,0.883,9,True,4,no route (search limit)
+gdmc22m_03,ok,True,134,134,121,0.903,7,True,4,ok
+gdmc22v_01,ok,True,105,105,98,0.933,5,True,4,ok
+gdmc22v_02,ok,True,112,112,109,0.973,3,True,5,ok
+gdmc22v_03,ok,True,151,151,127,0.841,15,True,4,ok
+gdmc22v_04,ok,True,123,123,112,0.911,7,True,4,ok
+gdmc23_01,ok,True,122,122,106,0.869,11,True,4,ok
+gdmc23_03,ok,True,122,122,107,0.877,6,True,4,no route (search limit)
+gdmc23_04,ok,True,77,77,66,0.857,5,True,5,ok
+gdmc23_05,ok,True,129,129,105,0.814,8,True,4,no route (search limit)
+gdmc24_01,ok,True,99,99,89,0.899,6,True,4,ok
+gdmc24_02,ok,True,117,117,112,0.957,4,True,5,ok
+gdmc24_03,ok,True,68,68,52,0.765,3,True,3,ok
+gdmc24_04,ok,True,117,117,105,0.897,6,True,4,ok
+gdmc24_05,ok,True,149,149,116,0.779,19,True,2,ok
+gdmc24_06,ok,True,140,140,139,0.993,1,True,4,ok
+gdmc24_07,ok,True,127,127,114,0.898,3,True,4,ok
+gdmc24_08,ok,True,155,155,143,0.923,7,True,3,no route (search limit)
+gdmc24_09,ok,True,129,129,128,0.992,2,True,3,ok
+gdmc24_10,ok,True,61,61,58,0.951,2,True,6,ok
+gdmc24_11,ok,True,68,68,59,0.868,5,True,12,ok
+gdmc24_a,no plan: no site for the Roman core even at 50%,,,,,,,,,
+gdmc24_b,ok,True,120,120,115,0.958,2,True,4,ok
+gdmc24_c,ok,True,93,93,74,0.796,9,True,3,ok
+gdmc24_d,ok,True,156,156,146,0.936,8,True,4,ok
