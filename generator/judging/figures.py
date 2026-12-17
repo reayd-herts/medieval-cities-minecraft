@@ -1,6 +1,7 @@
 """Figures for the house loop (MSCAI-23), drawn from results/elements_houses.csv.
 
     python3 generator/judging/figures.py            # -> docs/img/house_loop.png, house_judges.png, house_facades.png
+    python3 generator/judging/figures.py two_city   # -> docs/img/house_loop_florence.png (page-5 results, both cities)
 
 house_loop    best and mean panel score per generation, one line pair per seed, the default genome dashed
 house_judges  each judge's score of the default genome and of the best evolved house (grouped bars)
@@ -142,7 +143,50 @@ def facade_figure(ctx, genome):
     plt.close(fig)
 
 
+def two_city(cities=("barcelona", "florence")):
+    """Page-5 results of both cities: training curve (left) and start against evolved per judge on unseen plots
+    (right), from results/evolution{,_florence}.csv and unseen{,_florence}.csv."""
+    res = ROOT / "results"
+    sfx = {c: "" if c == "barcelona" else f"_{c}" for c in cities}
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=110, gridspec_kw={"width_ratios": [1, 1.5]})
+    ls = dict(zip(cities, ("-", ":")))
+    for c in cities:
+        rows = list(csv.DictReader((res / f"evolution{sfx[c]}.csv").open()))
+        g = [int(r["generation"]) for r in rows]
+        a1.plot(g, [float(r["best"]) for r in rows], color=ACCENT, ls=ls[c], lw=2, label=f"{c}: best")
+        a1.plot(g, [float(r["mean"]) for r in rows], color=GREY, ls=ls[c], lw=1.2, label=f"{c}: mean")
+        a1.axhline(float(rows[0]["default"]), color=INK, ls=ls[c], lw=0.8, label=f"{c}: start")
+    a1.set(xlabel="generation", ylabel="panel score on training plots (0-10)", ylim=(0, 10))
+    a1.set_title("Training (mean over search seeds)", fontsize=10, loc="left")
+    a1.legend(fontsize=6.5, ncol=2, frameon=False, loc="lower right")
+    judges = ["Proportion", "Rhythm", "Features", "Light", "Earth", "Panel"]
+    x = np.arange(len(judges))
+    bars = [(c, st) for c in cities for st in ("start", "evolved")]
+    w = 0.8 / len(bars)
+    for i, (c, st) in enumerate(bars):
+        u = {(r["judge"], r["setting"]): r for r in csv.DictReader((res / f"unseen{sfx[c]}.csv").open())}
+        m = [float(u[(j, st)]["mean"]) for j in judges]
+        e = [float(u[(j, st)]["sd"]) for j in judges]
+        n = u[(judges[0], st)]["n"]
+        a2.bar(x + (i - (len(bars) - 1) / 2) * w, m, w, yerr=e, capsize=2, error_kw={"lw": 0.7},
+               color=ACCENT if st == "evolved" else GREY, hatch="//" if c != cities[0] else None,
+               edgecolor="white", label=f"{c} {st} (n={n})")
+    a2.set_xticks(x, [j if j != "Earth" else "Earth (gate)" for j in judges], fontsize=8)
+    a2.set(ylabel="mean score on unseen plots (0-10)", ylim=(0, 10))
+    a2.set_title("Unseen plots, each city judged against its own targets (bars: SD)", fontsize=10, loc="left")
+    a2.legend(fontsize=7, ncol=4, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1))
+    for ax in (a1, a2):
+        style(ax)
+    fig.tight_layout()
+    out = IMG / "house_loop_florence.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def main():
+    if sys.argv[1:] == ["two_city"]:
+        return print(f"-> {two_city()}")
     IMG.mkdir(parents=True, exist_ok=True)
     R = runs()
     loop_figure(R)
