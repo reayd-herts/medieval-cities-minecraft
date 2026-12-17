@@ -31,3 +31,4 @@ generator/images/
 !.claude/
 .claude/*
 !.claude/skills/
+docs/img/*.full.png
