@@ -383,7 +383,7 @@ The project aim (README) includes parts that are **not in the code yet**. They a
 
 - **Genetic algorithm with a language-model operator (planned; Jira epic MSCAI-3).** The genome would be the numeric style settings of a profile (`block_t`, `depth`, `frontage`, `square_area`, `floors`, `materials`, `pitched`, `drop`, ...). A language model would propose changed settings from the best parents, and the fitness would come from the judging panel. `city.plan` already takes a profile, so a GA would sit above it: profile → `city.plan` → `city_build` → render → judge.
 - **Judging panel (planned; epic MSCAI-4).** Element-level program judges for houses and an inner loop now exist (section 12); the city-level panel does not. Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
-- **Aqueduct (planned; Jira MSCAI-20).** No aqueduct code exists. The route finder (`village.dijkstra`) and the terrain layers are what it would build on.
+- **Aqueduct (MSCAI-20, now built; section 14).** `generator/aqueduct.py` plans and builds it; it is not yet called from `gotic_build.build`.
 - **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone bridges are not built.
 - **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet (its city pack, section 10, has its layout still to measure). Split, the unseen test city, must not be used for tuning.
 
@@ -453,6 +453,7 @@ The layout settings are in the profile. The building and terrain settings are in
 | Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | build: `plot_levels`, `foundation`, `street_stairs` | Adaptability |
 | Growth radius, softness | none (survey: 95, 0.15) | profile: `growth_radius`, `growth_soft` (MSCAI-24) | Narrative, Adaptability |
 | Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
+| Aqueduct: enabled, gradient (cells per block of fall), highest arch, pier spacing, least distance of the source from the town | yes, 4, 20, 4, 30 | `aqueduct.DEFAULTS` (MSCAI-20) | Narrative, Likeness, Adaptability |
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
 
@@ -551,3 +552,54 @@ Today only the Roman wall round the core is built (`roman_wall`). The medieval w
 ![hills256, radius 95](img/walled_city_hills256.png) ![lakes256, radius 95](img/walled_city_lakes256.png)
 
 `python3 generator/outer_wall.py --figure MAP 0 barcelona 95` makes these figures. The core is often not at the map centre (it is placed on the flattest site), so on one side the town is cut by the edge margin rather than the radius, as on `hills256`.
+
+## 14. Aqueduct
+
+**Built (MSCAI-20): `generator/aqueduct.py`.** It follows the pattern of the outer wall. `plan(P, settings, hs, surf, busy)` returns the route and a summary. `build(m, P, plan, settings, rng)` writes the route into the block model. `apply(m, P, hs, settings=None, seed=0)` does both. It records a status in `m.log["aqueduct"]` and never raises when there is no site. It is not yet called from `gotic_build.build`. The planned hook goes after the outer wall and before the furniture.
+
+- **Source.** Any dry cell at least `source_distance` cells from the town (plots, squares and the Roman wall zone) and 4 cells from the map edge. The channel starts 3 blocks above the ground there. All such cells seed one search. Each has a start cost of 2 per block below the highest candidate, so the highest source that can still reach the town is taken.
+- **Route.** The search uses A* over states (x, z, channel height, cells since the last fall). The channel stays level or falls one block, and it may fall again only after `gradient` cells. It therefore never rises.
+  - Step cost: 1, plus 0.1 per block of arch above 2, 0.6 per block of cutting or tunnel, 15 to cut through a wall, 2 over water and 0.5 on or beside a street.
+  - Cells that cannot be entered: plots and the cells next to them (where the side walls of the trough would stand), towers, and a church.
+  - Height limits: the channel stays within `max_height` above the ground and 8 below it, and at least 2 above water.
+  - On and beside streets, the channel is either at least 7 above the street (with a clear opening of 4) or buried under the paving.
+  - Heuristic: the larger of the BFS distance to the nearest fountain cell and the steps needed to fall to `max_height` above the highest fountain cell. It is admissible.
+  - The heuristic is weighted by 1.5 (`WEIGHT`), so a route costs at most 1.5 times the least cost. Plain A* needed more than 3 million expansions on `gotic256`. The search stops after 3 million expansions (`MAX_EXPAND`).
+- **Goal.** A fountain cell: a square cell (not street) with a 5 × 5 square round it, reached with the water at least one block above the ground. The outer wall is planned again from `m.log["outer_wall"]["settings"]` so that the route can pass through it.
+- **Build.**
+  - The water runs in a 1-wide trough with a stone-brick floor and side walls.
+  - Under the trough: a solid wall where the channel is 1–2 above the ground; where it is 3 or more above, piers every `arch_spacing` cells with an arch crown between them and upside-down stone-brick stairs beside each pier; a covered channel where it is at or below the ground.
+  - There are no piers or stairs on or beside streets.
+  - At the end there is a fountain: a pillar with the water on top, a 3 × 3 pool and a stone-brick rim.
+  - Only `PALETTE` blocks are used.
+
+Settings are in `aqueduct.DEFAULTS` (section 11): `enabled`, `gradient` 4, `max_height` 20, `arch_spacing` 4, `source_distance` 30.
+
+![Aqueduct on gotic256, seed 0, radius 95](img/aqueduct_gotic256.png)
+
+`python3 generator/aqueduct.py --figure gotic256 0 95` makes this figure. It is the Barcelona profile with the growth limit and the outer wall. The route is 131 cells, all on arches (up to 11 above the ground), falls 3 blocks, crosses the outer wall once and ends at the forum. On the right is the side elevation.
+
+![hills256, seed 0, no growth limit: no aqueduct](img/aqueduct_hills256.png)
+
+`python3 generator/aqueduct.py --figure hills256 0` (no growth limit) finds no route. The town fills the map, and the 352 source cells cannot reach a square under the street-clearance and falling rules. The search proves this in 94,000 expansions.
+
+**Survey.** `python3 generator/aqueduct.py --survey` plans Barcelona, seed 0, radius 95 on every map and writes `generator/results/aqueduct_survey.csv`.
+
+- Of 35 maps, 33 plan and **27 get an aqueduct**.
+- No aqueduct on the others:
+  - `flat`: no high ground.
+  - `gdmc22m_01`, `gdmc22m_02`, `gdmc23_03`, `gdmc23_05`, `gdmc24_08`: search limit reached.
+  - `gdmc24_a`, `steep`: no plan.
+- Over the 27 routes (median, range):
+  - length 117 cells (34–169)
+  - highest arch 9 (3–17)
+  - fall 6 blocks (1–25)
+  - cells over streets 41 (0–108)
+  - search time 13 s (1–59 s)
+
+**Limits.**
+
+- Inside the Roman core every way to the forum is a street, so the channel often runs along a street on its crown course with no piers, for up to 108 cells. That could not stand in reality. A castellum at the edge of the core, or a buried conduit with a pressure pipe to the fountain, would fix it.
+- Weighted A* is not guaranteed optimal. The five search-limit maps may or may not have a route.
+- Only one aqueduct per town. Sources are not tied to springs or water.
+- The planner has a hook test (`tests/test_aqueduct.py::test_build_hook_on_gotic256`). The build has not been rendered in Minecraft.

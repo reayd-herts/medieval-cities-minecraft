@@ -58,9 +58,9 @@ DEPTH = 8                     # deepest cutting or tunnel below the ground
 STREET_CLEAR = 4              # clear blocks above a street under an arch
 OVER_STREET = STREET_CLEAR + 3   # channel height above a street: floor y-1, crown y-2, clear y-3 .. hs+1
 HEIGHT_W = 2.0                # start cost per block of source below the highest candidate
-ARCH, TUNNEL, WALL, WATER, STREET = 0.1, 0.6, 15.0, 2.0, 3.0
-WEIGHT = 1.0                  # heuristic weight: 1 is plain A*; above 1 is weighted A*, cost at most WEIGHT x the least
-MAX_EXPAND = 2_500_000        # give up after this many A* expansions
+ARCH, TUNNEL, WALL, WATER, STREET = 0.1, 0.6, 15.0, 2.0, 0.5
+WEIGHT = 1.5                  # heuristic weight (weighted A*): route cost at most WEIGHT x the least; 1 is plain A* (too slow on 256 maps)
+MAX_EXPAND = 3_000_000        # give up after this many A* expansions
 STAIRS = {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}   # gotic_build.STAIRS by direction (tall side); +4 upside down
 STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
@@ -89,9 +89,9 @@ def ground(st, hs=None, surf=None):
 
 
 def goals(st, busy):
-    """Fountain cells: square cells with a 5 x 5 square round them, clear of walls."""
+    """Fountain cells: square cells with a 5 x 5 square (not street) round them, clear of walls."""
     W, D = st.square.shape
-    sq = st.square & ~busy
+    sq = st.square & ~st.street & ~busy             # the forum is crossed by the main streets
     ok = np.zeros_like(sq)
     p = np.pad(sq, 2)
     ok[:] = np.logical_and.reduce([p[2 + dx:2 + dx + W, 2 + dz:2 + dz + D] for dx in range(-2, 3) for dz in range(-2, 3)])
@@ -248,7 +248,7 @@ def build(m, P, pl, settings=None, rng=None):
         for dx, dz in STEPS:                               # side walls, not over a street lower than the arch
             nx, nz = x + dx, z + dz
             if 0 <= nx < W and 0 <= nz < D and (nx, nz) not in on and st.plots[nx, nz] == 0 \
-                    and (not near[nx, nz] or a <= -1 or y - 1 - g[nx, nz] > STREET_CLEAR):
+                    and (not near[nx, nz] or y - g[nx, nz] <= -1 or y - 1 - g[nx, nz] > STREET_CLEAR):
                 put(nx, y - 1, nz, "stonebrick", stone())
                 put(nx, y, nz, "stonebrick", stone())
         if a <= 0:
