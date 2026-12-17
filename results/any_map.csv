@@ -1,28 +1,28 @@
 map,status,checks,plots,doors,doors_reached,reach_share,walk_areas,player_reached,player_share,wall_closed,gates,aqueduct
 gdmc21v_a,ok,True,115,115,100,0.87,4,115,1.0,True,5,ok
-gdmc22m_01,ok,True,137,137,124,0.905,11,137,1.0,True,4,no route (search limit)
-gdmc22m_02,ok,True,154,154,136,0.883,9,154,1.0,True,4,no route (search limit)
+gdmc22m_01,ok,True,137,137,124,0.905,11,137,1.0,True,4,ok
+gdmc22m_02,ok,True,154,154,136,0.883,9,154,1.0,True,4,ok
 gdmc22m_03,ok,True,134,134,121,0.903,7,134,1.0,True,4,ok
 gdmc22v_01,ok,True,105,105,98,0.933,5,105,1.0,True,4,ok
 gdmc22v_02,ok,True,112,112,109,0.973,3,112,1.0,True,5,ok
 gdmc22v_03,ok,True,151,151,127,0.841,15,151,1.0,True,4,ok
-gdmc22v_04,ok,True,123,123,112,0.911,7,117,0.951,True,4,ok
-gdmc23_01,ok,True,122,122,106,0.869,11,121,0.992,True,4,ok
+gdmc22v_04,ok,True,123,123,113,0.919,7,118,0.959,True,4,ok
+gdmc23_01,ok,True,122,122,107,0.877,11,122,1.0,True,4,ok
 gdmc23_03,ok,True,122,122,107,0.877,6,121,0.992,True,4,no route (search limit)
-gdmc23_04,ok,True,77,77,66,0.857,5,76,0.987,True,5,ok
-gdmc23_05,ok,True,129,129,105,0.814,8,129,1.0,True,4,no route (search limit)
+gdmc23_04,ok,True,77,77,66,0.857,4,77,1.0,True,5,ok
+gdmc23_05,ok,True,129,129,105,0.814,8,129,1.0,True,4,ok
 gdmc24_01,ok,True,99,99,89,0.899,6,99,1.0,True,4,ok
 gdmc24_02,ok,True,117,117,112,0.957,4,117,1.0,True,5,ok
-gdmc24_03,ok,True,68,68,52,0.765,3,68,1.0,True,3,ok
-gdmc24_04,ok,True,117,117,105,0.897,6,116,0.991,True,4,ok
+gdmc24_03,ok,True,68,68,58,0.853,2,68,1.0,True,3,ok
+gdmc24_04,ok,True,117,117,106,0.906,6,117,1.0,True,4,no square with room for a fountain
 gdmc24_05,ok,True,149,149,116,0.779,19,149,1.0,True,2,ok
 gdmc24_06,ok,True,140,140,139,0.993,1,139,0.993,True,4,ok
 gdmc24_07,ok,True,127,127,114,0.898,3,127,1.0,True,4,ok
-gdmc24_08,ok,True,155,155,143,0.923,7,155,1.0,True,3,no route (search limit)
+gdmc24_08,ok,True,155,155,143,0.923,7,155,1.0,True,3,ok
 gdmc24_09,ok,True,129,129,128,0.992,2,129,1.0,True,3,ok
-gdmc24_10,ok,True,61,61,58,0.951,2,60,0.984,True,6,ok
+gdmc24_10,ok,True,61,61,58,0.951,2,61,1.0,True,6,ok
 gdmc24_11,ok,True,68,68,59,0.868,5,68,1.0,True,12,ok
 gdmc24_a,no plan: no site for the Roman core even at 50%,,,,,,,,,,,
 gdmc24_b,ok,True,120,120,115,0.958,2,120,1.0,True,4,ok
-gdmc24_c,ok,True,93,93,74,0.796,9,88,0.946,True,3,ok
+gdmc24_c,ok,True,93,93,74,0.796,9,88,0.946,True,3,no square with room for a fountain
 gdmc24_d,ok,True,156,156,146,0.936,8,156,1.0,True,4,ok
