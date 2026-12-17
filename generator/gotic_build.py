@@ -28,7 +28,7 @@ import numpy as np
 from build import Model, save
 from gotic import NEIGHBOURS, groups, plan, rect
 from layers import bfs
-from style import DEFAULT_BUILD
+from style import DEFAULT_BUILD, build_settings
 
 HERE = Path(__file__).resolve().parent
 
@@ -476,7 +476,7 @@ def test_block(st):
 def build(P, seed=0, block=None, furnish=False, settings=None):
     """P from gotic.plan, or from landmarks.plan_v2 (then the arcade, church and v2 furniture are built).
     `settings`: building and terrain settings over style.DEFAULT_BUILD (style.build_settings)."""
-    S = {**DEFAULT_BUILD, **(settings or {})}
+    S = build_settings({"build": settings})        # unknown keys are an error
     st = P["state"]
     v2 = getattr(st, "v2", False)
     m = Model(st.L)

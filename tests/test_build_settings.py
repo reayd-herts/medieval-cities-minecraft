@@ -109,3 +109,29 @@ def test_plinth_and_terraces_move_less_earth_hills256():
         check(m, st)
         assert door_reach(m, st, m.hs)[0] >= r0[0]
     assert m2.log["stairs"] > 0 and earthworks(m2, st) == e0
+
+
+def test_profiles_use_default_build_and_bad_keys_fail():
+    from city import profile
+    from gotic_build import build
+    from style import DEFAULT_BUILD, build_settings
+
+    assert build_settings(profile("barcelona")) == DEFAULT_BUILD
+    with pytest.raises(KeyError):
+        build({"state": None}, settings={"plot_level": 3})
+
+
+@pytest.mark.slow
+def test_slope_settings_furnished_v2():
+    from gotic_build import build, check, door_reach, earthworks
+    from gotic_furniture import check as check_furniture
+    from landmarks import plan_v2
+
+    P = plan_v2("gotic256", 14)
+    st = P["state"]
+    m0 = build(P, 14, furnish=True)
+    m1 = build(P, 14, furnish=True, settings={"foundation": "plinth", "plot_levels": 3, "street_stairs": True})
+    check(m1, st)
+    assert check_furniture(m1, st, m1.furniture) == check_furniture(m0, st, m0.furniture)
+    assert door_reach(m1, st, m1.hs, m1.furniture.walk)[0] >= door_reach(m0, st, m0.hs, m0.furniture.walk)[0]
+    assert earthworks(m1, st)["earth"] < earthworks(m0, st)["earth"] and m1.log["stairs"] > 0

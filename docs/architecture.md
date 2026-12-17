@@ -123,7 +123,7 @@ In words:
 1. **Terrain.** `export_layers.py` reads one box of a Minecraft world with Amulet and saves five raw rasters. From then on no Minecraft code is needed. `layers.load` (`layers.py:144`) turns the raw scan into about twenty derived layers, all `(W, D)` arrays indexed `[x, z]`.
 2. **Statistics.** `gotic_stats.real` (`gotic_stats.py:87`) measures the real Barri Gòtic from OpenStreetMap: block area, plot frontage and depth, floors, square area, street share and street direction entropy. `city_stats.py` does the same for other towns and derives a profile for each.
 3. **Plan.** `gotic.plan` (`gotic.py:365`) or `city.plan` (`city.py:259`) lays out the town on the layers: core, gate lanes, blocks, squares, plots and floor counts. `landmarks.landmarks` (`landmarks.py:72`) optionally adds a plaza, a church and parks to a copy of the plan.
-4. **Build.** `gotic_build.build` (`gotic_build.py:385`) turns the plan into a block model: a dictionary from `(x, y, z)` to `(block name, data value)`. `build.save` (`build.py:399`) writes it to `builds/<tag>/`.
+4. **Build.** `gotic_build.build` (`gotic_build.py:476`) turns the plan into a block model: a dictionary from `(x, y, z)` to `(block name, data value)`. `build.save` (`build.py:399`) writes it to `builds/<tag>/`.
 5. **World.** `write_world.py` or `write_world_v2.py` copies the source world and writes the model into the copy (Amulet env).
 6. **Pictures.** Chunky renders the written world from cameras computed from the build (no hand placing). `render.py` draws a quick picture without Minecraft.
 7. **Evaluation.** `gotic_stats.measure` (`gotic_stats.py:144`) computes the same seven statistics on a generated plan, so plans can be compared with the real town. `holdout.py` and `city_runs.py` run this over many seeds and maps.
@@ -150,7 +150,7 @@ It returns the distance field and a parent array, and `path_to_source` (`village
 
 **There is no A\* search in the generator.** In `village.py` the method called `"astar"` scores candidate sites by the true road cost from this Dijkstra field; `"euclid"` uses straight-line distance and `"greedy"` takes the site nearest the centre. These are the three methods compared in `experiment.py`. A* proper exists only in the Unit 3 code (`PathfindingUtilities.findPath`), used by `p0_check.py`.
 
-**Bridges today:** routes may cross water at a high cost. In Gothic and City mode a crossing is a one-cell-wide street on the water (`gotic.road`, `gotic.py:86`); `gotic_build.pave` (`gotic_build.py:92`) builds it one block above the water with a low wall. Village mode builds plank bridges with fence railings (`build.roads`, `build.py:313`). Stone arch bridges are planned (section 8).
+**Bridges today:** routes may cross water at a high cost. In Gothic and City mode a crossing is a one-cell-wide street on the water (`gotic.road`, `gotic.py:86`); `gotic_build.pave` (`gotic_build.py:91`) builds it one block above the water with a low wall. Village mode builds plank bridges with fence railings (`build.roads`, `build.py:313`). Stone arch bridges are planned (section 8).
 
 ### Gothic plan (`gotic.py`)
 
@@ -192,9 +192,9 @@ Where no site meets a rule, the rules are relaxed in a stated order and the tier
 ### Build (`build.py`, `gotic_build.py`, `gotic_furniture.py`)
 
 - `build.Model` (`build.py:44`) holds the block dictionary, the ground height after earthworks (`surf`) and the cleared columns.
-- `gotic_build.build` (`gotic_build.py:385`): `street_heights` (`:66`) smooths the street surface; `pave` (`:92`) paves streets, squares and bridges; `building` (`:161`) levels each plot to its street and builds a shell: a floor every 4 blocks, a bay every 3 blocks (window or French window with a balcony), shutters, bands, cornice and parapet, then `roof` (`:308`); courtyards are grassed; `roman_wall` (`:352`) builds the wall and towers. For a v2 plan it then calls `landmarks.build_arcade` (`landmarks.py:431`) and `landmarks.build_church` (`landmarks.py:466`).
+- `gotic_build.build` (`gotic_build.py:476`): `street_heights` (`:63`) smooths the street surface; `pave` (`:91`) paves streets, squares and bridges; `building` (`:218`) levels each plot to its street and builds a shell: a floor every 4 blocks, a bay every 3 blocks (both settings, section 11) (window or French window with a balcony), shutters, bands, cornice and parapet, then `roof` (`:391`); courtyards are grassed; `roman_wall` (`:441`) builds the wall and towers. For a v2 plan it then calls `landmarks.build_arcade` (`landmarks.py:431`) and `landmarks.build_church` (`landmarks.py:466`).
 - `gotic_furniture.furnish` (`gotic_furniture.py:834`) runs last, with its own RNG, and writes only to air cells: wall lanterns along streets (spacing checked against a light model, `light_grid`, `:852`), fanals and benches in squares, trees, fountains, terraces, and a fill pass. `gotic_furniture.check` (`:906`) checks nothing blocks doors or paths.
-- `gotic_build.check_palette` (`:425`) and `check` (`:430`) reject unknown blocks and unreachable doors.
+- `gotic_build.check_palette` (`:520`) and `check` (`:525`) reject unknown blocks and unreachable doors.
 - Block names are Minecraft 1.12.2 with legacy data values, except the few 1.14+ blocks that `write_world_v2.py` writes as 1.20 block states.
 
 ### World writing and renders
@@ -387,7 +387,7 @@ The project aim (README) includes parts that are **not in the code yet**. They a
 
 ## 9. How a building is made
 
-One function builds every house: `gotic_build.building` (`gotic_build.py:161`). It works on one plot of the plan, from rules; only the church, the arcade and the street furniture use designed shapes.
+One function builds every house: `gotic_build.building`. It works on one plot of the plan, from rules; only the church, the arcade and the street furniture use designed shapes.
 
 ```mermaid
 flowchart LR
@@ -403,9 +403,9 @@ flowchart LR
 1. **Plot settings come from the plan** (`gotic.py`): floors drawn from the real city's distribution and smoothed towards neighbours (`heights`, `gotic.py:344`); wall material drawn from the city's list; roof pitched with probability `PITCHED`.
 2. **Edges.** Each edge cell faces a street (front), another plot or the wall (party wall, left blank) or a courtyard (back, plain windows).
 3. **Ground and shell.** The plot is levelled to the median height of the streets in front (`level`, cut and fill). Floors are 5 blocks (ground) and 4 (upper). Trim runs up to the ground floor and along each floor line; the wall material fills the rest; the foundation is carried down in stone.
-4. **Front.** Each run of street wall is divided into bays, one window every 3 blocks with piers at both ends (`bays`, `:140`). The door goes in the bay whose street is closest to ground level. Ground floor: shop windows or barred windows. Upper floors: a balcony with a French window, or a window with a sill and shutters. A balcony needs 3 clear street cells in front.
+4. **Front.** Each run of street wall is divided into bays, one window every 3 blocks with piers at both ends (`bays`). The door goes in the bay whose street is closest to ground level. Ground floor: shop windows or barred windows. Upper floors: a balcony with a French window, or a window with a sill and shutters. A balcony needs 3 clear street cells in front.
 5. **Variety.** Per house, drawn from the seed: balcony share 30–90% (or none), shop front, shutters, one long first-floor balcony, sandstone or stone-brick trim.
-6. **Roof** (`roof`, `:308`): flat terrace with parapet, stair hut and chimney, or brick stairs rising two steps from every edge.
+6. **Roof** (`roof`): flat terrace with parapet, stair hut and chimney, or brick stairs rising two steps from every edge.
 
 ## 10. City packs
 
@@ -478,7 +478,7 @@ flowchart TB
 
 ## 13. The medieval outer wall
 
-Today only the Roman wall round the core is built (`roman_wall`, `:352`). The medieval wall (MSCAI-24), following how Barcelona (13th century, along the Rambla) and Florence (1333) grew:
+Today only the Roman wall round the core is built (`roman_wall`). The medieval wall (MSCAI-24), following how Barcelona (13th century, along the Rambla) and Florence (1333) grew:
 
 1. Grow the medieval city outwards from the Roman town.
 2. Take the outline of the built-up area, padded by a set distance and smoothed.
