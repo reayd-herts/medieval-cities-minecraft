@@ -151,3 +151,15 @@ def test_real_maps(name, seed):
     masks = ow.plan_wall(P)
     check_wall(P, masks)
     assert masks["summary"]["length"] > 50
+
+
+@pytest.mark.slow
+def test_build_with_wall_hook():
+    """gotic_build.build(wall={}) adds the medieval wall and still passes the build checks."""
+    import gotic
+    import gotic_build
+
+    P = gotic.plan("gotic256", 14)
+    m = gotic_build.build(P, 14, wall={})
+    assert "outer_wall" in m.log
+    gotic_build.check(m, P["state"])
