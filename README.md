@@ -33,6 +33,7 @@ MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artif
 
 ```
 pip install -r requirements.txt                      # Python 3.11
+mkdir -p generator/images                            # the --figure options expect it
 python generator/gotic.py --selftest                 # plan the Gothic Quarter on the test map
 python generator/city.py --figure hills256 naples 0  # a plan for another town and map -> generator/images/
 python generator/city_build.py hills256 marseille 0  # block model -> generator/builds/

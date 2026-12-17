@@ -318,8 +318,8 @@ flowchart LR
     street_photos -.-> gotic & gotic_stats
     angle_photos --> photos & street_photos
     angle_photos -.-> city
-    angle_photos_v2 --> angle_photos & city & furniture_photos & photos & street_photos
-    angle_photos_v2 -.-> landmarks & photos_v2
+    angle_photos_v2 --> angle_photos & furniture_photos & photos & street_photos
+    angle_photos_v2 -.-> city & landmarks & photos_v2
     furniture_photos --> photos
     furniture_photos -.-> gotic & gotic_build & street_photos
     photos_v2 --> furniture_photos & photos
@@ -334,6 +334,7 @@ From the repository root, main environment:
 
 ```
 pip install -r requirements.txt
+mkdir -p generator/images                                 # the --figure options expect it
 python generator/gotic.py --selftest
 python generator/gotic.py --figure 0                       # images/gotic_plan_s0.png
 python generator/city.py --figure hills256 naples 0        # a plan for another town and map
@@ -355,7 +356,7 @@ The docstrings in the modules still show the coursework paths (`../../.venv/bin/
 
 - `TerrainFeatures.py` is the student's Unit 3 coursework module, copied unchanged beside `layers.py`. `layers.py` (frozen) adds the old Unit 3 folder to `sys.path`; that folder does not exist here, so Python finds the copy in `generator/` instead (the script folder, or `pythonpath = ["generator"]` in `pyproject.toml` under pytest). `layers.py` stubs `AmuletUtilities`, so the copy loads without Amulet.
 - `export_layers.py` also needs Unit 3's `AmuletUtilities.py`, and `p0_check.py` needs Unit 3's `PathfindingUtilities.py`. Neither is in this repository.
-- `write_world*.py` find the source world from `layers/<map>/meta.json`, which holds a path relative to the coursework folder (`Unit3/minecraft/maps/M1Original`). Change the path to an absolute one, or pass worlds whose path is absolute, before writing worlds from this repository.
+- `write_world*.py` find the source world from `layers/<map>/meta.json`. For the course-world maps this is a path relative to the coursework folder (`Unit3/minecraft/maps/M1Original`); for the GDMC maps it is an absolute path on the student's machine. The worlds themselves are not in this repository. Point these paths at local copies before writing worlds from here.
 - `gotic_stats.real`, `city_stats.py`, `furniture_photos.py` and `photos_v2.py` read `style_reference/` (OpenStreetMap extracts and photographs) one level above `generator/`; it is not in this repository yet. The `city_stats` self-test is skipped while it is missing.
 - `holdout_figure.py` writes a LaTeX table to `../Report/chap4/`, the coursework report.
 
@@ -380,7 +381,6 @@ The project aim (README) includes parts that are **not in the code yet**. They a
 
 - **Genetic algorithm with a language-model operator (planned; Jira epic MSCAI-3).** The genome would be the numeric style settings of a profile (`block_t`, `depth`, `frontage`, `square_area`, `floors`, `materials`, `pitched`, `drop`, ...). A language model would propose changed settings from the best parents, and the fitness would come from the judging panel. `city.plan` already takes a profile, so a GA would sit above it: profile → `city.plan` → `city_build` → render → judge.
 - **Judging panel (planned; epic MSCAI-4).** Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
-- **Aqueduct (planned; Jira MSCAI-20).** A least-cost route from a water source to the core over the terrain layers, built as arches. Only the Dijkstra route finder exists.
-- **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone arch bridges at fords (`layers` already computes `ford`) are not built.
+- **Aqueduct (planned; Jira MSCAI-20).** No aqueduct code exists. The route finder (`village.dijkstra`) and the terrain layers are what it would build on.
+- **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone bridges are not built.
 - **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet. Split, the unseen test city, must not be used for tuning.
-- **Site choice by informed search over a whole map.** `place_core` scores every candidate rectangle on relief and distance to the map centre; there is no wider search over a large map.
