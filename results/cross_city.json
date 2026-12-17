@@ -1,0 +1,50 @@
+{
+ "plots_barcelona_targets_barcelona": {
+  "own": "barcelona",
+  "other": "florence",
+  "n": 69,
+  "p": 1.3236117921550407e-08,
+  "rank_biserial": 0.787,
+  "mean_diff": 0.528,
+  "median_diff": 0.548,
+  "cohen_dz": 0.763,
+  "better": 61,
+  "worse": 8
+ },
+ "plots_barcelona_targets_florence": {
+  "own": "florence",
+  "other": "barcelona",
+  "n": 69,
+  "p": 1.5701678128253085e-11,
+  "rank_biserial": 0.934,
+  "mean_diff": 0.931,
+  "median_diff": 0.749,
+  "cohen_dz": 1.154,
+  "better": 67,
+  "worse": 2
+ },
+ "plots_florence_targets_barcelona": {
+  "own": "barcelona",
+  "other": "florence",
+  "n": 69,
+  "p": 0.4247606250608438,
+  "rank_biserial": 0.111,
+  "mean_diff": -0.003,
+  "median_diff": 0.057,
+  "cohen_dz": -0.004,
+  "better": 39,
+  "worse": 30
+ },
+ "plots_florence_targets_florence": {
+  "own": "florence",
+  "other": "barcelona",
+  "n": 69,
+  "p": 9.208211997402536e-13,
+  "rank_biserial": 0.989,
+  "mean_diff": 1.312,
+  "median_diff": 1.258,
+  "cohen_dz": 1.774,
+  "better": 68,
+  "worse": 1
+ }
+}

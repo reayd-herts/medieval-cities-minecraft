@@ -1,0 +1,9 @@
+plots,targets,genomes,mean,sd,n
+barcelona,barcelona,barcelona,6.127,1.202,69
+barcelona,barcelona,florence,5.599,1.186,69
+barcelona,florence,barcelona,6.116,1.205,69
+barcelona,florence,florence,7.048,1.474,69
+florence,barcelona,barcelona,5.617,1.375,69
+florence,barcelona,florence,5.62,1.393,69
+florence,florence,barcelona,5.579,1.36,69
+florence,florence,florence,6.891,1.696,69

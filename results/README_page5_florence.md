@@ -49,7 +49,21 @@ python3 generator/judging/figures.py two_city        # docs/img/house_loop_flore
 
 ## Cross-city likeness check
 
-CROSS
+`page5.py --cross` builds each city's three evolved genomes on each city's 69 test plots (each set planned with its own city's profile) and scores every house against both cities' targets. Mean panel score per plot (mean over the three genomes), n = 69:
+
+| Plots | Targets | Barcelona genomes | Florence genomes | Own minus other, Wilcoxon p |
+|---|---|---|---|---|
+| Barcelona | Barcelona | **6.13** | 5.60 | +0.53, p = 1.3e-8 (61 better / 8 worse) |
+| Barcelona | Florence | 6.12 | **7.05** | +0.93, p = 1.6e-11 (67 / 2) |
+| Florence | Barcelona | 5.62 | 5.62 | 0.00, p = 0.42 (39 / 30) |
+| Florence | Florence | 5.58 | **6.89** | +1.31, p = 9.2e-13 (68 / 1) |
+
+Two cells reproduce the main runs (6.13 for Barcelona, 6.89 for Florence), so the check uses the same plots and builds.
+
+- Against **Florence's targets**, the Florence genomes score clearly higher than Barcelona's on both plot sets (+0.93 and +1.31).
+- Against **Barcelona's targets**, the Barcelona genomes are higher on Barcelona's plots (+0.53) but level with the Florence genomes on Florence's plots (5.62 each). So three of the four comparisons favour the city's own style; the fourth is a tie.
+- The asymmetry fits the genomes: two of the three Barcelona genomes have almost no balconies and so already sit near the Florence style, while the Florence genomes are all without balconies. The Barcelona targets separate the two styles less well than the Florence targets do.
+- This is a likeness check between the two sets of program targets, not a check against photographs.
 
 ## Limitations
 
