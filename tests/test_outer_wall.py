@@ -58,7 +58,7 @@ def check_wall(P, masks):
             assert adjacent(path[-1], path[0]), "ring not closed"
         else:
             for end in (path[0], path[-1]):
-                assert min(end[0], end[1], W - 1 - end[0], D - 1 - end[1]) <= 1, f"open end {end} not at the map edge"
+                assert min(end[0], end[1], W - 1 - end[0], D - 1 - end[1]) == 0, f"open end {end} not at the map edge"
         line[tuple(np.array(path).T)] = True
     assert not (line & (st.plots > 0)).any() and not (masks["tower"] & (st.plots > 0)).any(), "wall on a plot"
     assert not (line & st.square).any()
@@ -96,7 +96,7 @@ def test_toy_town_gets_a_closed_ring_with_gates_and_towers():
     assert sm["towers"] >= 4                               # at least the four corners
     st = P["state"]
     dist = np.abs(np.argwhere(masks["wall"] | masks["gate"])[:, None, :] - np.argwhere(st.plots > 0)[None]).max(-1)
-    assert dist.min() >= ow.DEFAULTS["distance"]          # clear of the houses
+    assert dist.min() >= ow.DEFAULTS["distance"] + 1      # `distance` clear blocks from the houses
 
 
 def test_settings_change_the_wall():
@@ -145,7 +145,7 @@ def test_keep_roman_false_removes_the_roman_wall():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("name,seed", [("gotic256", 14), ("hills256", 0), ("river", 0)])
+@pytest.mark.parametrize("name,seed", [("gotic256", 14), ("hills256", 0), ("river", 0), ("gdmc24_09", 0)])
 def test_real_maps(name, seed):
     P = ow.plan_city(name, seed)
     masks = ow.plan_wall(P)

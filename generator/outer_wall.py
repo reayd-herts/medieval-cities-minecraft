@@ -77,7 +77,7 @@ def town(st):
 
 def region(st, distance):
     """Padded, closed, hole-filled town: the largest piece."""
-    R = shrink(grow(grow(town(st), distance), SMOOTH), SMOOTH)
+    R = shrink(grow(grow(town(st), distance + 1), SMOOTH), SMOOTH)   # boundary distance + 1 out; closed
     lab, _, edge = label(~R)
     if edge.size:
         R |= (lab > 0) & ~edge[lab - 1]                # holes: outside pieces not touching the map edge
@@ -146,11 +146,12 @@ def cost_map(st, R, outline, settings):
                 for dx in range(-4, 5) for dz in range(-4, 5)) / 81
     c -= 0.3 * np.clip((h - local) / 4, 0, 1)            # ridges: higher than the ground round them
     if settings["follow_water"]:
-        c -= 0.2 * (~L["water"] & (L["d_water"] <= 2))   # riverbanks and shores
+        c -= 0.2 * (~L["water"] & (L["d_water"] <= 2))   # riverbanks and shores, also inside the padding
     c += 8.0 * (L["slope"] >= 3)                         # steep ground
     c += 20.0 * L["water"]                               # the wall may cross water, at a price
     c += 4.0 * st.street                                 # cross lanes, do not run along them
-    c += 20.0 * (R & ~line)                              # inside the padded town
+    bank = ~L["water"] & (L["d_water"] <= 2) if settings["follow_water"] else np.zeros(shape, dtype=bool)
+    c += 20.0 * (R & ~line & ~bank)                      # inside the padded town, except on its banks
     c[(st.plots > 0) | st.square | getattr(st, "wall", False) | getattr(st, "tower", False)] = np.inf
     corridor = off <= CORRIDOR
     return c, corridor
@@ -211,6 +212,20 @@ def route(cells, closed, cost, corridor, used):
     return path, failed
 
 
+def to_edge(path, cost, used):
+    """Carry each end of an open arc one step onto the map edge, where that cell can take a wall."""
+    W, D = cost.shape
+    for end in (0, -1):
+        x, z = path[end]
+        for dx, dz in STEPS:
+            n = (x + dx, z + dz)
+            if (n[0] in (0, W - 1) or n[1] in (0, D - 1)) and 0 <= n[0] < W and 0 <= n[1] < D \
+                    and np.isfinite(cost[n]) and n not in used and n not in path:
+                path = [n] + path if end == 0 else path + [n]
+                break
+    return path
+
+
 def towers(path, closed, gate_idx, spacing):
     """Indices along the path: every `spacing` cells and at sharp corners, clear of gates."""
     n = len(path)
@@ -246,6 +261,8 @@ def plan_wall(P, settings=None):
     for cells in pieces:
         path, f = route(cells, closed, cost, corridor, used)
         failed += f
+        if not closed:
+            path = to_edge(path, cost, used)
         used |= set(path)
         lines.append(path)
     wall, tower, gate = (np.zeros(shape, dtype=bool) for _ in range(3))
@@ -290,8 +307,11 @@ def build_wall(m, P, hs, masks, settings=None, rng=None):
                 m.column_air(x, z, y + 1, y + GATE_H)
                 y0, g = y + GATE_H + 1, y
             else:
-                g = int(L["h"][x, z]) if L["water"][x, z] else int(m.surf[x, z])
-                y0 = g + 1
+                if L["water"][x, z]:                     # from the bed; height counted from the water surface
+                    y0, g = int(L["h"][x, z]) + 1, int(L["h_w"][x, z])
+                else:
+                    g = int(m.surf[x, z])
+                    y0 = g + 1
                 m.column_air(x, z, y0, g + top + 1)
             for y in range(y0, g + top + 1):
                 m.set(x, y, z, "stonebrick", stone())
