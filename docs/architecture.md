@@ -384,3 +384,98 @@ The project aim (README) includes parts that are **not in the code yet**. They a
 - **Aqueduct (planned; Jira MSCAI-20).** No aqueduct code exists. The route finder (`village.dijkstra`) and the terrain layers are what it would build on.
 - **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone bridges are not built.
 - **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet. Split, the unseen test city, must not be used for tuning.
+
+## 9. How a building is made
+
+One function builds every house: `gotic_build.building` (`gotic_build.py:161`). It works on one plot of the plan, from rules; only the church, the arcade and the street furniture use designed shapes.
+
+```mermaid
+flowchart LR
+    P["Plot from the plan<br/>floors, material, roof"] --> E["Classify each edge<br/>street / party / back"]
+    E --> G["Level the ground<br/>median street height in front"]
+    G --> S["Shell: ground floor 5, upper floors 4,<br/>trim bands, stone foundation"]
+    S --> B["Front in bays of 3<br/>door, shop or barred windows"]
+    B --> U["Upper floors: balcony + French window<br/>or window, sill, shutters"]
+    U --> R["Roof: flat terrace (80%)<br/>or low hipped brick roof"]
+    R --> C["Checks: known blocks,<br/>every door reachable"]
+```
+
+1. **Plot settings come from the plan** (`gotic.py`): floors drawn from the real city's distribution and smoothed towards neighbours (`heights`, `gotic.py:344`); wall material drawn from the city's list; roof pitched with probability `PITCHED`.
+2. **Edges.** Each edge cell faces a street (front), another plot or the wall (party wall, left blank) or a courtyard (back, plain windows).
+3. **Ground and shell.** The plot is levelled to the median height of the streets in front (`level`, cut and fill). Floors are 5 blocks (ground) and 4 (upper). Trim runs up to the ground floor and along each floor line; the wall material fills the rest; the foundation is carried down in stone.
+4. **Front.** Each run of street wall is divided into bays, one window every 3 blocks with piers at both ends (`bays`, `:140`). The door goes in the bay whose street is closest to ground level. Ground floor: shop windows or barred windows. Upper floors: a balcony with a French window, or a window with a sill and shutters. A balcony needs 3 clear street cells in front.
+5. **Variety.** Per house, drawn from the seed: balcony share 30–90% (or none), shop front, shutters, one long first-floor balcony, sandstone or stone-brick trim.
+6. **Roof** (`roof`, `:308`): flat terrace with parapet, stair hut and chimney, or brick stairs rising two steps from every edge.
+
+## 10. City packs
+
+Goal: drop in any medieval city as a folder and generate a city in its style.
+
+```
+cities/<city>/
+  city.json        name, centre (lat, lon), roman, wall rules, water source, style settings
+  map/osm.json     OpenStreetMap extract; measured by city_stats.py into the layout settings
+  photos/<asset_id>_<slug>/   photographs by asset (01_modern_map ... 30_old_photos), assets.csv credits
+```
+
+- **Layout settings** (core, forum, block size, plot depth and frontage, squares, floors, materials, pitched share) are measured from the map, as `generator/profiles/*.json` are today.
+- **Style settings** (section 11) start from defaults and are evolved.
+- **Photos do not become geometry.** They are used by the likeness judges, shown to the language model when it proposes settings, and used in the final human test. Geometry always comes from the rules and the settings.
+- Split's pack is the held-out test city: never used for tuning.
+
+## 11. Settings and the judge each affects
+
+Today the layout settings are in the profile, but the building and terrain settings are constants in `gotic_build.py` (MSCAI-21 moves them into a `build` section of the profile). The genome is everything in this table.
+
+| Setting | Current value | Where | Judge mainly affected |
+|---|---|---|---|
+| Core size, forum size | 96 × 80, 24 × 18 | profile | Likeness, Narrative |
+| Block area threshold | 2,500–6,000 | profile | Likeness |
+| Plot depth, frontage | 16–24, 5–8 | profile | Likeness |
+| Square sizes | 150–700 | profile | Functionality, Likeness |
+| Floor distribution | real shares, 4–8 | profile | Likeness, Aesthetics |
+| Materials, pitched-roof share | 5 materials, 0.2 | profile | Likeness, Aesthetics |
+| Ground floor, storey height | 5, 4 | constant (MSCAI-21) | Aesthetics |
+| Bay spacing | 3 | constant (MSCAI-21) | Aesthetics, Likeness |
+| Balcony / shop / shutter / long-balcony shares | 0.3–0.9, 0.7, 0.6, 0.4 | constant (MSCAI-21) | Likeness, Aesthetics |
+| Roof steps | 2 | constant (MSCAI-21) | Aesthetics |
+| Roman wall, tower height | 10, 14 | constant (MSCAI-21) | Narrative, Likeness |
+| Lamp spacing | 8 | constant (MSCAI-21) | Functionality (light at night) |
+| Street smoothing window, maximum step | 5 × 5, 1 | constant (MSCAI-21) | Adaptability, Functionality |
+| Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | new (MSCAI-22) | Adaptability |
+| Outer wall: height, tower spacing, distance from houses, follow water, keep Roman wall | — | new (MSCAI-24) | Narrative, Likeness, Adaptability |
+
+**Terrain today.** Streets follow the ground: `street_heights` (`:66`) only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. Plots are levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. MSCAI-22 adds terraced houses, stone plinths on the downhill side and stairs on steep streets, so hill towns stay hilly.
+
+## 12. Element-level judging (two loops)
+
+After QDAIF, applied at two scales (MSCAI-23).
+
+```mermaid
+flowchart TB
+    subgraph Inner["Inner loops: one per element type"]
+        direction LR
+        EG["Element genome<br/>(house, street, square, church,<br/>wall, bridge, aqueduct)"] --> EB["Build the element alone"] --> ER["Render + measure"]
+        ER --> EJ["Element judges<br/>program measures + likeness to that asset's photos"]
+        EJ --> EL["Language model proposes<br/>new element settings"] --> EG
+    end
+    Inner --> O["Outer loop: whole city from passing elements"]
+    O --> P["Five-judge panel<br/>Adaptability, Functionality, Narrative, Aesthetics, Likeness"]
+    P --> L["Language model proposes new city settings"] --> O
+    P -.-> H["Person checks a sample every few generations"]
+```
+
+- Elements are cheap to build and render, so many more variations can be judged than whole cities.
+- Element judges give specific comments ("balconies too regular"), which tell the language model which setting to change.
+- The city-level panel stays, because good parts can make a poor whole (for example a monotonous street); the final verdict is always at city level.
+- Judges are pluggable: program-measure judges work now; vision-language judges are added when the model is chosen.
+
+## 13. The medieval outer wall
+
+Today only the Roman wall round the core is built (`roman_wall`, `:352`). The medieval wall (MSCAI-24), following how Barcelona (13th century, along the Rambla) and Florence (1333) grew:
+
+1. Grow the medieval city outwards from the Roman town.
+2. Take the outline of the built-up area, padded by a set distance and smoothed.
+3. Route the wall along it by least-cost search over the terrain (A*), with a cost that prefers high ground and riverbanks.
+4. Towers every N blocks; gates where the main lanes cross the wall.
+5. Optionally remove the Roman wall or keep fragments inside the city.
