@@ -326,7 +326,7 @@ flowchart LR
     photos_v2 -.-> gotic_build & gotic_furniture & landmarks
 ```
 
-No generator module imports `write_world.py`, `write_world_v2.py`, `gdmc_survey.py`, `gdmc_windows.py`, `gallery.py`, `holdout_figure.py`, `mock_figures.py` or `photos.py`'s callers in reverse: the world writers are run as separate programs in the Amulet environment, and the photo scripts run Chunky as a subprocess.
+`write_world.py`, `write_world_v2.py`, `gdmc_survey.py`, `gdmc_windows.py`, `gallery.py`, `holdout_figure.py` and `mock_figures.py` import no other generator module and are imported by none. They are separate programs; the world writers run in the Amulet environment and hand over to the rest only through files. The photo scripts run Chunky as a subprocess.
 
 ## 6. Running it
 
