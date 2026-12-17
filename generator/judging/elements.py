@@ -16,10 +16,13 @@ When MSCAI-21 moves these settings into the profile, GenomeRNG can go.
 from types import SimpleNamespace
 
 import numpy as np
-
 from build import Model
 from gotic import NEIGHBOURS, groups
-from gotic_build import GF, STOREY, TRIMS, building, pave, street_heights
+from gotic_build import TRIMS, building, pave, street_heights
+
+# ground-floor and upper-floor heights as gotic_build uses them (constants there today; style.DEFAULT_BUILD
+# after MSCAI-21, whose defaults are the same), kept here so this file imports from either version
+GF, STOREY = 5, 4
 
 ASSET = "09_facades"          # the photographs a likeness judge compares a house with
 

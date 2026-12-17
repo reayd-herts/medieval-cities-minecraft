@@ -60,6 +60,16 @@ def test_loop_writes_csv_and_keeps_elites(ctx, tmp_path):
     assert json.loads(got[-1]["genome"]) and json.loads(got[-1]["reasons"])
 
 
+def test_elites_survive_poor_children(ctx):
+    class Poor:                                         # every child is a bad house
+        name = "poor"
+
+        def propose(self, parents, n, rng, prof):
+            return [dict(G, balcony=0.0, shutters=False, floors=4)] * n
+    rows = run(ctx, generations=3, pop=4, seed=0, operator=Poor(), out=None)
+    assert rows[0]["best"] > 0 and [r["best"] for r in rows] == [rows[0]["best"]] * 3
+
+
 def test_random_mutation_valid(ctx):
     import numpy as np
     kids = RandomMutation(rate=1.0).propose([(G, 5, {}), (dict(G, floors=8), 4, {})], 20, np.random.default_rng(0),

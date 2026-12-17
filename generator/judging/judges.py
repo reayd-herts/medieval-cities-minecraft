@@ -12,8 +12,10 @@ A judge that cannot score returns None; the panel mean leaves it out.
 import math
 from typing import Protocol
 
-from gotic_build import GF, STOREY, door_reach
+from gotic_build import door_reach
 from gotic_furniture import walkable
+
+from judging.elements import GF, STOREY
 
 LIGHTS = {"torch", "lantern", "glowstone", "sea_lantern"}
 

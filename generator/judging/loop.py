@@ -23,7 +23,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # run as a script: generator/ on the path
 
 import citypack  # noqa: E402
-from judging.elements import TRIMS, build_house, clean, floor_range, plot_context, random_genome, toy_state  # noqa: E402
+
+from judging.elements import (  # noqa: E402
+    TRIMS,
+    build_house,
+    clean,
+    floor_range,
+    plot_context,
+    random_genome,
+    toy_state,
+)
 from judging.judges import mean_score, panel  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "results" / "elements_houses.csv"
