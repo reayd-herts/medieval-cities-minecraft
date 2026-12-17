@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from build import Model, save
-from gotic import NEIGHBOURS, groups, plan, rect
+from gotic import NEIGHBOURS, TOWER, WALL_T, groups, plan, rect
 from layers import bfs
 from style import DEFAULT_BUILD, build_settings
 
@@ -441,24 +441,62 @@ def roof(m, st, cells, faces, yr0, wall, kind, rng, steps=2, off=None):
 
 
 def roman_wall(m, st, hs, rng, settings=None):
-    """Stone wall 10 high with a crenellated walk, towers 14 high, a lintel over each gate."""
-    S = settings or DEFAULT_BUILD
+    """Stone wall `wall_h` high with crenellations, towers `tower_h` high, a lintel over each gate.
+    Optional (docs/roman_town.md; all off by default, which gives the block model as before):
+    `gate_towers` adds a tower each side of every gate, `tower_round` cuts the outer corners of the
+    towers (D-shaped, as most of Barcino's), `wall_walk` keeps the merlons to the outer edge so the
+    top of the wall and towers is a walk behind a parapet."""
+    S = {**DEFAULT_BUILD, **(settings or {})}
     WALL_H, TOWER_H = S["wall_h"], S["tower_h"]
     L = st.L
-    for mask, top in ((st.wall, WALL_H), (st.tower, TOWER_H)):
+    x0, z0, cw, cd = st.core
+    shape = st.wall.shape
+    inner = rect(shape, x0, z0, cw, cd)
+    towers = st.tower
+    if S["gate_towers"]:
+        towers = towers | gate_towers(st, inner)
+    if S["tower_round"]:
+        band = rect(shape, x0 - WALL_T, z0 - WALL_T, cw + 2 * WALL_T, cd + 2 * WALL_T) & ~inner
+        n = sum(np.roll(towers, k, a) for k in (1, -1) for a in (0, 1))
+        towers = towers & ~((n == 2) & ~band)        # outer corners: two neighbours in the tower, off the wall
+    solid = st.wall | towers
+    if S["wall_walk"]:
+        near = np.zeros(shape, dtype=bool)
+        for k in (1, -1):
+            for a in (0, 1):
+                near |= np.roll(~(solid | inner), k, a)
+        parapet = solid & near
+    else:
+        parapet = solid
+    for mask, top in ((st.wall & ~towers, WALL_H), (towers, TOWER_H)):
         for x, z in zip(*np.nonzero(mask)):
             g = int(L["h"][x, z])
             m.column_air(x, z, g + 1, g + top + 2)
             for y in range(g + 1, g + top + 1):
                 m.set(x, y, z, "stonebrick", int(rng.choice([0, 0, 0, 1, 2])))
-            if (x + z) % 2:
+            if (x + z) % 2 and parapet[x, z]:
                 m.set(x, g + top + 1, z, "stonebrick", 0)
-    x0, z0, cw, cd = st.core
-    ring = rect(st.wall.shape, x0 - 2, z0 - 2, cw + 4, cd + 4) & ~rect(st.wall.shape, x0, z0, cw, cd)
+    ring = rect(shape, x0 - 2, z0 - 2, cw + 4, cd + 4) & ~inner
     for x, z in zip(*np.nonzero(ring & st.street)):
         y = int(hs[x, z])
         for yy in range(y + 6, int(L["h"][x, z]) + WALL_H + 1):
             m.set(x, yy, z, "stonebrick", 0)
+
+
+def gate_towers(st, inner):
+    """A TOWER-wide tower each side of every gate, in the tower zone beside the gate street (Barcino's gates
+    were flanked by towers), clear of the street and the core."""
+    out = np.zeros(st.wall.shape, dtype=bool)
+    W, D = out.shape
+    for (gx, gz), (dx, dz) in st.gates:
+        px, pz = abs(dz), abs(dx)
+        for side in (-1, 1):
+            for off in range(2, 3 + TOWER):
+                for k in range(WALL_T + 2):
+                    x, z = gx + side * off * px + dx - k * dx, gz + side * off * pz + dz - k * dz
+                    if 0 <= x < W and 0 <= z < D:
+                        out[x, z] = True
+    return out & st.walled & ~st.street & ~inner
 
 
 def test_block(st):

@@ -337,6 +337,7 @@ From the repository root, main environment:
 ```
 pip install -r requirements.txt
 mkdir -p generator/images                                 # the --figure options expect it
+python generator/make_city.py --city barcelona --map gotic256 --seed 0   # THE city: Roman town, whole map, pack settings (section 15)
 python generator/gotic.py --selftest
 python generator/gotic.py --figure 0                       # images/gotic_plan_s0.png
 python generator/city.py --figure hills256 naples 0        # a plan for another town and map
@@ -447,12 +448,13 @@ The layout settings are in the profile. The building and terrain settings are in
 | Bay spacing | 3 | build: `bay` | Aesthetics, Likeness |
 | Balcony / shop / shutter / long-balcony shares | 0.8 any, 0.3–0.9, 0.7, 0.6, 0.4 | build: `balcony_chance`, `balcony_share`, `shop`, `shutters`, `long_balcony` | Likeness, Aesthetics |
 | Roof steps | 2 | build: `roof_steps` | Aesthetics |
-| Roman wall, tower height | 10, 14 | build: `wall_h`, `tower_h` | Narrative, Likeness |
+| Roman wall, tower height | 10, 14 (packs: 10, 18 Barcelona; 10, 15 Florence) | build: `wall_h`, `tower_h` | Narrative, Likeness |
+| Roman D-shaped towers, gate towers, wall walk | off, off, off (packs: square/round, on, on) | build: `tower_round`, `gate_towers`, `wall_walk` (MSCAI-11, section 15) | Likeness, Narrative |
 | Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
 | Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
 | Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | build: `plot_levels`, `foundation`, `street_stairs` | Adaptability |
 | Growth radius, softness | none (survey: 95, 0.15) | profile: `growth_radius`, `growth_soft` (MSCAI-24) | Narrative, Adaptability |
-| Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
+| Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | off in every pack (`outer_wall.enabled` false); when on 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
 | Aqueduct: enabled, gradient (cells per block of fall), highest arch, pier spacing, least distance of the source from the town | yes, 4, 20, 4, 30 | `aqueduct.DEFAULTS` (MSCAI-20) | Narrative, Likeness, Adaptability |
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
@@ -523,6 +525,8 @@ flowchart TB
 *Still planned:* vision-language likeness judges and renders of single elements, a language-model client for `LLMOperator`, other element types (street, square, church, wall, bridge, aqueduct), and passing the elements that pass into the outer, whole-city loop.
 
 ## 13. The medieval outer wall
+
+**Optional, off by default (MSCAI-11).** The student wants the wall only round the Roman town and the city over the whole map, so every city pack has `"outer_wall": {"enabled": false}` and no growth limit. `outer_wall.py` and `growth_radius` stay as options; set `enabled` to true in a pack to build the wall with `make_city.py` (section 15).
 
 Today only the Roman wall round the core is built (`roman_wall`). The medieval wall (MSCAI-24), following how Barcelona (13th century, along the Rambla) and Florence (1333) grew:
 
@@ -620,3 +624,27 @@ Settings are in `aqueduct.DEFAULTS` (section 11): `enabled`, `gradient` 4, `max_
 - Weighted A* is not guaranteed optimal. `gdmc23_03` may or may not have a route.
 - Only one aqueduct per town. Sources are not tied to springs or water.
 - The build has not been rendered in Minecraft.
+
+## 15. Roman town first, city over the whole map (MSCAI-11)
+
+What a Roman colony looked like, with measures, sources and the settings taken from them: [`docs/roman_town.md`](roman_town.md).
+
+**One entry point.** `python3 generator/make_city.py --city barcelona --map gotic256 --seed 0` builds "the city" for a pack and a map and saves it to `generator/builds/make_<city>_<map>_s<seed>/` (`build.save`), printing a summary. In order: `city.plan` with the pack's layout places the Roman town (grid, cardo and decumanus, forum, wall, towers, four gates) and then grows the medieval city over the whole map (no growth limit); `gotic_build.build` builds houses with the pack's `build` settings, the Roman wall with the pack's `wall_h`, `tower_h`, `tower_round`, `gate_towers` and `wall_walk`, the outer wall only if the pack enables it, the aqueduct from the pack's `aqueduct` section, and the street furniture. `--figure` draws the plan in two panels (the Roman town alone, then the whole city) to `docs/img/roman_first_<map>.png`; `--no-furniture` skips the furniture.
+
+**Roman wall options** (`gotic_build.roman_wall`, all off by default, so the default block model is unchanged and `tests/test_build_settings.py` still passes): `gate_towers` puts a tower each side of every gate in the tower zone beside the gate street; `tower_round` cuts the outer corners of every tower (D-shaped, as Florentia's round towers); `wall_walk` keeps the merlons on the outer edge of the wall and towers, so their tops are a walk behind a parapet. Thickness, tower size and spacing are constants of the frozen `gotic.py`.
+
+**Aqueduct when the city fills the map.** The aqueduct needs a source at least 30 cells from the town and a castellum on open ground within 8 cells of it. With no growth limit there is often neither, and the aqueduct reports this in its status without raising (Barcelona pack, seed 0):
+
+| Map | Core | Aqueduct |
+|---|---|---|
+| gotic256 | full | built (`ok`) |
+| gdmc23_04 | 80% | no site for a castellum |
+| gdmc24_03 | 60% | no site for a castellum |
+| gdmc22v_01 | full | no high ground far enough from the town |
+| hills256 | full | no route |
+
+| gotic256 | gdmc23_04 | hills256 |
+|---|---|---|
+| ![gotic256](img/roman_first_gotic256.png) | ![gdmc23_04](img/roman_first_gdmc23_04.png) | ![hills256](img/roman_first_hills256.png) |
+
+*Still planned:* an aqueduct that is planned with the Roman town, before the medieval city grows, so that the city grows round it as real cities did.

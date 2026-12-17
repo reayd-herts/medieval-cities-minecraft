@@ -22,6 +22,9 @@ DEFAULT_BUILD = {
     # Roman wall and streets
     "wall_h": 10,                 # Roman wall height. Narrative, Likeness
     "tower_h": 14,                # Roman tower height. Narrative, Likeness
+    "tower_round": False,         # Roman towers D-shaped (outer corners cut) instead of square. Likeness
+    "gate_towers": False,         # a tower each side of every Roman gate. Narrative, Likeness
+    "wall_walk": False,           # merlons on the outer edge only, a walk behind them. Likeness, Aesthetics
     "lamp_every": 8,              # one wall torch every this many cells of street front. Functionality
     "street_smooth": 2,           # radius of the median filter on street heights (2 = 5 x 5; 0 = none). Adaptability
     "street_step": 1,             # largest height step between neighbouring street cells. Functionality, Adaptability
