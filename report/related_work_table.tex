@@ -1,0 +1,139 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass{style}
+\renewcommand{\AuthorName}{David Reay}
+\renewcommand{\StudentId}{dr25aar}
+\renewcommand{\ModuleCode}{7WCM2001}
+\renewcommand{\ModuleTitle}{Artificial Intelligence Programming}
+\renewcommand{\DocName}{Appendix: related work}
+\renewcommand{\SubmissionYear}{2026}
+\usepackage{longtable,array}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do a\do b\do c\do d\do e\do f\do g\do h\do i\do k\do l\do m\do n\do o\do p\do r\do s\do t\do u\do 0\do 1\do 2\do 3\do 4\do 5\do 6\do 7\do 8\do 9}\makeatother
+\geometry{landscape,margin=1.2cm,bottom=1.6cm}
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\lnk}[1]{{\scriptsize\url{#1}}}
+
+\begin{document}
+{\LARGE\sffamily\bfseries Appendix: related work\par}
+\vspace{0.2em}
+{\small\sffamily\color{brandAccent}Sources this project builds on. \textbf{Relation} = what the project takes or
+adapts; \textbf{Critique} = the main limitation for this project. Row~1 (shaded) is the source written up on the
+Related Work page. Links accessed 17 December 2026.\par}
+\vspace{0.5em}
+
+\footnotesize
+\begin{longtable}{@{}P{0.4cm}P{3.6cm}P{2.6cm}P{3.0cm}P{5.0cm}P{4.4cm}P{4.2cm}@{}}
+\toprule
+\# & Title & Author(s), year & Link & Summary & Relation to project & Critique \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{7}{@{}l}{\textbf{Town planning}}\\[2pt]
+\rowcolor{brandGreyLight}
+1 & Alnwick, Northumberland: a study in town-plan analysis & M.~R.~G. Conzen, 1960 & Institute of British
+Geographers Publication 27 & Founded town-plan analysis: a town is three layers (plan of streets, plots and
+buildings; building fabric; land use), each readable from today's map. The basic unit is the burgage plot,
+long and narrow, at right angles to the street, in series along it. & Plots are cut at right angles to the
+street in series (taken directly); plan and buildings are separate stages; the Roman core is kept as a
+distinct zone inside the later town (adapted). & One English market town; descriptive, not generative, so it
+gives no rule for making a plan and no way to measure how alike two plans are. \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{The GDMC competition: papers}}\\[2pt]
+2 & Generative Design in Minecraft (GDMC): Settlement Generation Competition & C.~Salge, M.~C. Green,
+R.~Canaan, J.~Togelius, 2018 & \lnk{https://doi.org/10.1145/3235765.3235814} & Sets out the competition: an
+AI builds a settlement on an unseen map, judged by people on adaptability, functionality, narrative and
+aesthetics. & Defines the task and the four criteria used by four of the five judges in the judging panel.
+& Written before any entries; gives the criteria but no scoring guide, so judges' scores vary. \\
+3 & The AI Settlement Generation Challenge in Minecraft: first year report & C.~Salge et al., 2020 &
+\lnk{https://arxiv.org/abs/2103.14950} & Reports the 2018 entries and scores, and describes the winner
+(Skwarski): sample-and-score placement and A* roads that keep to walkable steps. & Source of the
+walkable-street rule and of sample-and-score site choice; the human judges' agreement (r = 0.51) sets the
+bar for the panel. & One year, few entries and few judges, so the score statistics are weak. \\
+4 & Impressions of the GDMC AI Settlement Generation Challenge in Minecraft & C.~Salge et al. (18 authors),
+2022 & \lnk{https://arxiv.org/abs/2108.02955} & Judges' own written views of what makes a convincing
+settlement: fitting the terrain, walkable paths, a sense of story. & Quotes used to justify measuring
+terrain change and walkability by program. & Opinion pieces, not measurements; the authors are also the
+organisers. \\
+5 & Comparing PCG metrics with human evaluation in Minecraft settlement generation & J.-B. Hervé,
+C.~Salge, 2021 & \lnk{https://arxiv.org/abs/2107.02457} & Counts blocks in ten entries and correlates the
+counts with the judges' scores: functional, food and light blocks correlate strongly (0.77--0.84); nothing
+predicts adaptability or aesthetics. & Basis for the program-measured part of the judging panel. & Ten
+generators and many tests, so some correlations may be chance; block counts ignore layout. \\
+6 & Automated isovist computation for Minecraft & J.-B. Hervé, C.~Salge, 2022 &
+\lnk{https://arxiv.org/abs/2204.03752} & Computes what a player can see from each point (isovists, from
+space syntax) to measure settlements. & A possible extra likeness measure for street views. & Evaluation
+only; not linked to judges' scores. \\
+7 & An examination of the hidden judging criteria in the GDMC competition & J.-B. Hervé, C.~Salge,
+H.~Warpefelt, 2023 & \lnk{https://uhra.herts.ac.uk/id/eprint/10728/} & Analyses judges' comments
+2018--2020: they reward usability, a consistent theme and resemblance to real places. & Supports the
+project's premise that copying real cities should score well. & Comments from early years; judges'
+expectations have changed since. \\
+8 & Exploring Minecraft settlement generators with generative shift analysis & J.-B. Hervé et al., 2023 &
+\lnk{https://arxiv.org/abs/2309.05371} & Measures how much each generator changes the map it builds on.
+& Supports measuring earth moved for the Adaptability judge. & Describes change; does not say how much is
+too much. \\
+9 & Believable Minecraft settlements by means of decentralised iterative planning (Mike's Angels) &
+A.~van der Staaij et al., 2023 & \lnk{https://arxiv.org/abs/2309.10871} & The 2022 winner: about 40 agents
+(roads, walls, plots, bridges, church) take turns, each scoring random candidate sites and taking the best;
+the town grows over about 60 rounds. & Model for growth after the wall comes down, and for bridge and wall
+agents. & No quantitative evaluation; judges criticised floating foundations; code not public. \\
+10 & AgentCraft: an agent-based Minecraft settlement generator & A.~Iramanesh, M.~Kreminski, 2021 &
+\lnk{https://ceur-ws.org/Vol-3217/paper3.pdf} & Simulated settlers build the town over time; second in
+2021 with a high narrative score. & Supports growth by simulation for narrative. & Short workshop paper;
+little detail on parameters. \\
+11 & GDMC 2023 write-up (team PositionNotLoaded) & T.-W.~Kuo et al., 2023 &
+\lnk{https://gendesignmc.wikidot.com/wiki:2023-settlement-generation-competition} & The 2023 winner: build
+agents score areas; busy roads become main roads; whole-settlement optimisation found not to work. & Why the
+GA tunes style settings, not every block. & Competition write-up, not peer reviewed. \\
+12 & Procedural generation of villages on arbitrary terrains & A.~Émilien et al., 2012 &
+\lnk{https://hal.inria.fr/hal-00694525/document} & Grows villages on real terrain: roads follow the ground,
+buildings are placed by interest maps. & Supports terrain-following lanes from the gates. & Graphics
+research, villages not cities; judged by eye. \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Earlier entries and student projects (code read, not run)}}\\[2pt]
+13 & GA\_GDMC (Hertfordshire, 2022) & A.~Fletcher, B.~Crispin, 2022 & \lnk{https://github.com/afletcher53/GA_GDMC}
+& A genetic algorithm places building sites near water, near other buildings and on flat ground. & The
+earlier Hertfordshire GA; this project evolves the city's style instead of site positions. & One map, one
+run, no baseline; the GA is skipped by default in the code; roads cannot cross water. \\
+14 & MinecraftSettlement (Leiden, 2024) & Emruur, 2024 & \lnk{https://github.com/Emruur/MinecraftSettlement} &
+A GA places 12 sites (population 50, 1,000 generations); the church must stand highest. & A GA design to
+compare with; the church-on-high rule. & The report describes a different selection method from the code;
+no repeat runs. \\
+15 & GDMC25 (Slothlab, GDMC 2025) & yawgmoth, 2025 & \lnk{https://github.com/yawgmoth/GDMC25} & Scored
+site search, a Prim spanning tree of roads routed by A*, split-grammar houses; uses Amulet. & Closest code
+to ours (Amulet, A*); its plank bridges show what the stone bridges replace. & Bugs noted (house cap never
+applies); no evaluation. \\
+16 & Field Lab and Vault entries (2021--2024) & Niels-NTG, 2021--2024 &
+\lnk{https://github.com/Niels-NTG} & Four entries: a fixed Barcelona Eixample grid (2021), prefab growth,
+Monte Carlo tree search (2023) and wave function collapse (2024). & The 2021 entry is the only other
+Barcelona-based city; MCTS and WFC were considered and not chosen. & Screenshots only; WFC restarts on
+failure; no terrain fit. \\
+17 & GDMC (Kent CO600) & williamcwi, 2021 & \lnk{https://github.com/williamcwi/GDMC} & Real cut-and-fill
+terrain shaping before building; a visitor poll. & Its cut-and-fill is the model for measuring earth moved.
+& Old MCEdit framework; poll not analysed. \\
+18 & Generative Design for Minecraft Settlements (MEng) & C.~Haslam (Keywarn) &
+\lnk{https://github.com/Keywarn/Generative-Design-for-Minecraft-Settlements} & Dijkstra roads; agents
+explore the map and claim plots. & Same road search as ours. & 100 x 100 area only; one block per HTTP
+call is slow. \\
+19 & CIS-5603 settlement generation & B.~Patterson, Ward, 2022 &
+\lnk{https://github.com/BlakePatterson/CIS-5603-Minecraft-Settlement-Generation-AI} & A* roads and
+flattest-spot placement. & A plain baseline for site choice. & Course project; flattest spot ignores water
+and access. \\
+20 & GDMC (original framework) & M.~C. Green (mcgreentn) & \lnk{https://github.com/mcgreentn/GDMC} & The
+first GDMC framework (MCEdit filters) and example generators. & Background only. & Python 2 and Minecraft
+1.11; superseded. \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Competition pages}}\\[2pt]
+21 & 2018 and 2019 settlement generation results (Skwarski's entries) & GDMC wiki, 2018--2019 &
+\lnk{https://gendesignmc.wikidot.com/wiki:2019-settlement-generation-results} & Two-time winner: about
+5,000 candidates per building ranked by flatness, access, layout and distance; A* roads with walkable
+steps; bridges. & Sample-and-score site choice and the walkable-step rule. & Code only in Drive archives;
+little terrain change but little variety. \\
+22 & Evaluation (judging criteria and scale) & GDMC wiki & \lnk{https://gendesignmc.wikidot.com/wiki:evaluation}
+& The four criteria with guiding questions and the 0--10 scale (5 a beginner, 10 superhuman). & The judging
+panel's criteria and scale, used directly. & Questions are ``not a checkbox list'', so scores depend on the
+judge. \\
+\end{longtable}
+\end{document}

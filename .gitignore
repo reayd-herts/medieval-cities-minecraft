@@ -20,3 +20,5 @@ worlds/
 # secrets
 .env
 *.key
+*.pdf
+!docs/assignment_12.3.pdf
