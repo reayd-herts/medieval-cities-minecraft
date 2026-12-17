@@ -8,29 +8,27 @@
 \renewcommand{\SubmissionYear}{2026}
 \usepackage{longtable,array}
 \makeatletter\g@addto@macro{\UrlBreaks}{\do a\do b\do c\do d\do e\do f\do g\do h\do i\do k\do l\do m\do n\do o\do p\do r\do s\do t\do u\do 0\do 1\do 2\do 3\do 4\do 5\do 6\do 7\do 8\do 9}\makeatother
-\geometry{landscape,margin=1.2cm,bottom=1.6cm}
+\geometry{margin=0.7cm,top=0.6cm,bottom=1.0cm,footskip=0.4cm}
 \setstretch{1.0}
 \setlength{\parskip}{0pt}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcommand{\lnk}[1]{{\scriptsize\url{#1}}}
+\newcommand{\lnk}[1]{\url{#1}}
 
 \begin{document}
-{\LARGE\sffamily\bfseries Appendix: related work\par}
+{\Large\sffamily\bfseries Appendix A: related work\par}
 \vspace{0.2em}
-{\small\sffamily\color{brandAccent}Sources this project builds on. \textbf{Relation} = what the project takes or
-adapts; \textbf{Critique} = the main limitation for this project. Row~1 (shaded) is the source written up on the
-Related Work page. Links accessed 17 December 2026.\par}
-\vspace{0.5em}
+{\footnotesize\sffamily\color{brandAccent}Sources this project builds on. \textbf{Relation} = what the project takes or adapts; \textbf{Critique} = its main limitation here. Row~1 (shaded) is written up on the Related Work page. Links accessed 17 December 2026.\par}
+\vspace{0.2em}
 
-\footnotesize
-\begin{longtable}{@{}P{0.4cm}P{3.6cm}P{2.6cm}P{3.0cm}P{5.0cm}P{4.4cm}P{4.2cm}@{}}
+\fontsize{5.5}{6.0}\selectfont\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}P{0.25cm}P{2.6cm}P{1.8cm}P{2.3cm}P{4.3cm}P{3.6cm}P{3.6cm}@{}}
 \toprule
 \# & Title & Author(s), year & Link & Summary & Relation to project & Critique \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\multicolumn{7}{@{}l}{\textbf{Town planning}}\\[2pt]
+\multicolumn{7}{@{}l}{\textbf{Town planning}}\\[0pt]
 \rowcolor{brandGreyLight}
 1 & Alnwick, Northumberland: a study in town-plan analysis & M.~R.~G. Conzen, 1960 & Institute of British
 Geographers Publication 27 & Founded town-plan analysis: a town is three layers (plan of streets, plots and
@@ -40,7 +38,13 @@ street in series (taken directly); plan and buildings are separate stages; the R
 distinct zone inside the later town (adapted). & One English market town; descriptive, not generative, so it
 gives no rule for making a plan and no way to measure how alike two plans are. \\
 \midrule
-\multicolumn{7}{@{}l}{\textbf{The GDMC competition: papers}}\\[2pt]
+\multicolumn{7}{@{}l}{\textbf{Language models in evolution, generation and judging}}\\[0pt]
+L1 & Quality-Diversity through AI Feedback (QDAIF) & H.~Bradley et al., 2024 (ICLR) & \lnk{https://arxiv.org/abs/2310.13032} & A language model creates variations of the best texts and an AI judge scores them as the fitness; a human study measures how far the judge agrees with people. & Taken directly: language model as variation operator, AI judge as fitness, human check of the judge. Adapted: genome as numeric style settings; vision judge on renders and photographs. & Short English texts only; suspected reward hacking at the judge's top scores; human raters were the authors and colleagues. \\
+L2 & Language Model Crossover: variation through few-shot prompting & E.~Meyerson et al., 2024 (ACM TELO) & \lnk{https://arxiv.org/abs/2302.12170} & Parents are listed one per line in a prompt and the model writes a child; works as crossover on text, code and numbers. & The prompt format for breeding style settings: parents sorted by score. & Tested with small base models; does not address loss of diversity. \\
+L3 & Creative Agents: empowering agents with imagination for creative tasks & P.~Cai et al., 2025 (UAI) & \lnk{https://arxiv.org/abs/2312.02519} & GPT-4V scores Minecraft buildings 0--10 on four criteria, compared with 49 human raters. & Model for the vision judges and their check against people. & Single buildings; no evolution; no reference photographs. \\
+L4 & 3D building generation in Minecraft via large language models (T2BM) & S.~Hu et al., 2024 (IEEE CoG) & \lnk{https://arxiv.org/abs/2406.08751} & A language model writes Minecraft buildings through the GDMC tools; 38\% complete and correct. & Reason to keep the language model out of block placement. & Single buildings; low success rate. \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{The GDMC competition: papers}}\\[0pt]
 2 & Generative Design in Minecraft (GDMC): Settlement Generation Competition & C.~Salge, M.~C. Green,
 R.~Canaan, J.~Togelius, 2018 & \lnk{https://doi.org/10.1145/3235765.3235814} & Sets out the competition: an
 AI builds a settlement on an unseen map, judged by people on adaptability, functionality, narrative and
@@ -92,7 +96,7 @@ GA tunes style settings, not every block. & Competition write-up, not peer revie
 buildings are placed by interest maps. & Supports terrain-following lanes from the gates. & Graphics
 research, villages not cities; judged by eye. \\
 \midrule
-\multicolumn{7}{@{}l}{\textbf{Earlier entries and student projects (code read, not run)}}\\[2pt]
+\multicolumn{7}{@{}l}{\textbf{Earlier entries and student projects (code read, not run)}}\\[0pt]
 13 & GA\_GDMC (Hertfordshire, 2022) & A.~Fletcher, B.~Crispin, 2022 & \lnk{https://github.com/afletcher53/GA_GDMC}
 & A genetic algorithm places building sites near water, near other buildings and on flat ground. & The
 earlier Hertfordshire GA; this project evolves the city's style instead of site positions. & One map, one
@@ -121,17 +125,14 @@ call is slow. \\
 \lnk{https://github.com/BlakePatterson/CIS-5603-Minecraft-Settlement-Generation-AI} & A* roads and
 flattest-spot placement. & A plain baseline for site choice. & Course project; flattest spot ignores water
 and access. \\
-20 & GDMC (original framework) & M.~C. Green (mcgreentn) & \lnk{https://github.com/mcgreentn/GDMC} & The
-first GDMC framework (MCEdit filters) and example generators. & Background only. & Python 2 and Minecraft
-1.11; superseded. \\
 \midrule
-\multicolumn{7}{@{}l}{\textbf{Competition pages}}\\[2pt]
-21 & 2018 and 2019 settlement generation results (Skwarski's entries) & GDMC wiki, 2018--2019 &
+\multicolumn{7}{@{}l}{\textbf{Competition pages}}\\[0pt]
+20 & 2018 and 2019 settlement generation results (Skwarski's entries) & GDMC wiki, 2018--2019 &
 \lnk{https://gendesignmc.wikidot.com/wiki:2019-settlement-generation-results} & Two-time winner: about
 5,000 candidates per building ranked by flatness, access, layout and distance; A* roads with walkable
 steps; bridges. & Sample-and-score site choice and the walkable-step rule. & Code only in Drive archives;
 little terrain change but little variety. \\
-22 & Evaluation (judging criteria and scale) & GDMC wiki & \lnk{https://gendesignmc.wikidot.com/wiki:evaluation}
+21 & Evaluation (judging criteria and scale) & GDMC wiki & \lnk{https://gendesignmc.wikidot.com/wiki:evaluation}
 & The four criteria with guiding questions and the 0--10 scale (5 a beginner, 10 superhuman). & The judging
 panel's criteria and scale, used directly. & Questions are ``not a checkbox list'', so scores depend on the
 judge. \\

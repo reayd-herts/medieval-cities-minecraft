@@ -27,3 +27,4 @@ generator/builds/
 generator/images/
 # the global gitignore drops results/; the generator's recorded results belong in Git
 !generator/results/
+!results/
