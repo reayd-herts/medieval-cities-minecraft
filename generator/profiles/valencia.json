@@ -1,0 +1,62 @@
+{
+ "name": "valencia",
+ "title": "Valencia, Ciutat Vella (la Seu)",
+ "roman": true,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  1207,
+  2896
+ ],
+ "depth": [
+  16,
+  24
+ ],
+ "frontage": [
+  6,
+  10
+ ],
+ "square_area": [
+  124,
+  578
+ ],
+ "floors": {
+  "3": 0.066,
+  "4": 0.358,
+  "5": 0.376,
+  "6": 0.058,
+  "7": 0.04
+ },
+ "materials": [
+  "sandstone",
+  "clay_white",
+  "clay_yellow",
+  "clay_orange",
+  "clay_grey"
+ ],
+ "pitched": 0.3,
+ "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+ "targets": {
+  "block_area_median": 836.0,
+  "footprint_short_median": 13.2,
+  "footprint_long_median": 19.4,
+  "floors_median": 5.0,
+  "square_area_median": 428.2,
+  "street_share": 0.185,
+  "direction_entropy": 3.77
+ },
+ "targets_n": {
+  "buildings": 1101,
+  "floors": 226,
+  "blocks": 157,
+  "squares": 31
+ }
+}

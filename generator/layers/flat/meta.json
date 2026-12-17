@@ -1,0 +1,16 @@
+{
+  "name": "flat",
+  "world": "Unit3/minecraft/maps/M1Original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -288,
+    "z0": -64,
+    "x1": -160,
+    "z1": 64
+  },
+  "shape": [
+    128,
+    128
+  ],
+  "scan_seconds": 12.9
+}

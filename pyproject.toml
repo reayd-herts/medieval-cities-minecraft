@@ -7,11 +7,15 @@ requires-python = ">=3.8"
 [tool.ruff]
 line-length = 120
 target-version = "py38"
+# generator/ is legacy coursework code moved in as is; four files in it are frozen
+# (SHA-256 recorded in the coursework LOG.md, D58), so it is not reformatted to satisfy ruff.
+extend-exclude = ["generator"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["generator"]
 markers = ["slow: takes more than a few seconds; run with -m slow"]
 addopts = "-m 'not slow'"

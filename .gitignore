@@ -22,3 +22,8 @@ worlds/
 *.key
 *.pdf
 !docs/assignment_12.3.pdf
+# generator outputs (large, rebuilt from code)
+generator/builds/
+generator/images/
+# the global gitignore drops results/; the generator's recorded results belong in Git
+!generator/results/

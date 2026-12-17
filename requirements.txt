@@ -1,0 +1,9 @@
+# Main environment: Python 3.11. Planning, building, statistics, figures, demo, tests.
+numpy==2.4.6
+matplotlib==3.11.2
+pillow==13.0.0
+pygame==2.6.1   # demo.py only
+pytest
+ruff
+# Renders: Chunky 2.4.6 (Java path tracer, GPL), not a pip package. Needs Java 11+;
+# jars in ~/tools/chunky/lib, textures in ~/.chunky/resources/minecraft.jar (see generator/photos.py).

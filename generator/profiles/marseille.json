@@ -1,0 +1,63 @@
+{
+ "name": "marseille",
+ "title": "Marseille, Le Panier",
+ "roman": false,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  1017,
+  2441
+ ],
+ "depth": [
+  9,
+  14
+ ],
+ "frontage": [
+  3,
+  5
+ ],
+ "square_area": [
+  154,
+  718
+ ],
+ "floors": {
+  "1": 0.07,
+  "2": 0.047,
+  "3": 0.123,
+  "4": 0.287,
+  "5": 0.298,
+  "6": 0.099
+ },
+ "materials": [
+  "clay_yellow",
+  "clay_orange",
+  "clay_orange",
+  "clay_white",
+  "sandstone"
+ ],
+ "pitched": 0.8,
+ "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+ "targets": {
+  "block_area_median": 704.5,
+  "footprint_short_median": 6.3,
+  "footprint_long_median": 11.5,
+  "floors_median": 4.0,
+  "square_area_median": 531.6,
+  "street_share": 0.211,
+  "direction_entropy": 3.76
+ },
+ "targets_n": {
+  "buildings": 1157,
+  "floors": 171,
+  "blocks": 62,
+  "squares": 24
+ }
+}

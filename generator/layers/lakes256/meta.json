@@ -1,0 +1,21 @@
+{
+  "name": "lakes256",
+  "world": "Unit3/minecraft/maps/M1Original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -256,
+    "z0": -48,
+    "x1": 0,
+    "z1": 208
+  },
+  "shape": [
+    256,
+    256
+  ],
+  "scan_seconds": 219.6,
+  "cropped_from": "full",
+  "offset_in_full": [
+    320,
+    160
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "gdmc22m_03",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Unit11/generator/worlds/gdmc2022_mesahybrid",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -256,
+    "z0": 144,
+    "x1": 0,
+    "z1": 400
+  },
+  "shape": [
+    256,
+    256
+  ],
+  "scan_seconds": 252.2
+}

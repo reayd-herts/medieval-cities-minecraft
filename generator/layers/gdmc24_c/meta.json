@@ -1,0 +1,16 @@
+{
+  "name": "gdmc24_c",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Unit11/generator/worlds/gdmc2024_original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": 3824,
+    "z0": -112,
+    "x1": 4080,
+    "z1": 144
+  },
+  "shape": [
+    256,
+    256
+  ],
+  "scan_seconds": 348.3
+}

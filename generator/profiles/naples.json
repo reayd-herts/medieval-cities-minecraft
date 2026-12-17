@@ -1,0 +1,62 @@
+{
+ "name": "naples",
+ "title": "Naples, centro storico (decumani)",
+ "roman": true,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  6474,
+  15537
+ ],
+ "depth": [
+  18,
+  26
+ ],
+ "frontage": [
+  7,
+  11
+ ],
+ "square_area": [
+  45,
+  209
+ ],
+ "floors": {
+  "4": 0.038,
+  "5": 0.2,
+  "6": 0.376,
+  "7": 0.237,
+  "8": 0.042
+ },
+ "materials": [
+  "clay_grey",
+  "clay_yellow",
+  "clay_white",
+  "clay_orange",
+  "sandstone"
+ ],
+ "pitched": 0.1,
+ "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+ "targets": {
+  "block_area_median": 4485.0,
+  "footprint_short_median": 13.7,
+  "footprint_long_median": 21.6,
+  "floors_median": 4.0,
+  "square_area_median": 154.6,
+  "street_share": 0.115,
+  "direction_entropy": 2.09
+ },
+ "targets_n": {
+  "buildings": 845,
+  "floors": 11,
+  "blocks": 38,
+  "squares": 10
+ }
+}

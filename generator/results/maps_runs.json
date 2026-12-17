@@ -1,0 +1,9128 @@
+{
+ "note": "profiles derived, not fitted (LOG.md D72); seeds 0-1 are reported, none was used to set a parameter",
+ "success_rate": {
+  "flat": "12/12",
+  "full": "12/12",
+  "gdmc21v_a": "12/12",
+  "gdmc22m_01": "12/12",
+  "gdmc22m_02": "12/12",
+  "gdmc22m_03": "12/12",
+  "gdmc22v_01": "12/12",
+  "gdmc22v_02": "12/12",
+  "gdmc22v_03": "12/12",
+  "gdmc22v_04": "12/12",
+  "gdmc23_01": "12/12",
+  "gdmc23_03": "12/12",
+  "gdmc23_04": "12/12",
+  "gdmc23_05": "12/12",
+  "gdmc24_01": "12/12",
+  "gdmc24_02": "12/12",
+  "gdmc24_03": "12/12",
+  "gdmc24_04": "12/12",
+  "gdmc24_05": "12/12",
+  "gdmc24_06": "12/12",
+  "gdmc24_07": "9/12",
+  "gdmc24_08": "12/12",
+  "gdmc24_09": "12/12",
+  "gdmc24_10": "12/12",
+  "gdmc24_11": "10/12",
+  "gdmc24_a": "4/12",
+  "gdmc24_b": "11/12",
+  "gdmc24_c": "12/12",
+  "gdmc24_d": "12/12",
+  "gotic256": "12/12",
+  "hills256": "12/12",
+  "lakes256": "12/12",
+  "river": "12/12",
+  "steep": "4/12",
+  "west256": "12/12"
+ },
+ "mean_relative_deviation": {
+  "barcelona": {
+   "block_area_median": -0.703,
+   "footprint_short_median": -0.058,
+   "footprint_long_median": -0.16,
+   "floors_median": 0.0,
+   "square_area_median": -0.224,
+   "street_share": 0.179,
+   "direction_entropy": -0.076
+  },
+  "genoa": {
+   "block_area_median": -0.231,
+   "footprint_short_median": -0.25,
+   "footprint_long_median": -0.266,
+   "floors_median": -0.003,
+   "square_area_median": -0.029,
+   "street_share": -0.202,
+   "direction_entropy": -0.076
+  },
+  "marseille": {
+   "block_area_median": -0.315,
+   "footprint_short_median": 0.087,
+   "footprint_long_median": -0.065,
+   "floors_median": 0.0,
+   "square_area_median": -0.187,
+   "street_share": 0.258,
+   "direction_entropy": 0.006
+  },
+  "naples": {
+   "block_area_median": -0.919,
+   "footprint_short_median": -0.083,
+   "footprint_long_median": -0.043,
+   "floors_median": 0.5,
+   "square_area_median": 0.215,
+   "street_share": -0.157,
+   "direction_entropy": 0.227
+  },
+  "palma": {
+   "block_area_median": -0.45,
+   "footprint_short_median": -0.073,
+   "footprint_long_median": -0.053,
+   "floors_median": 0.5,
+   "square_area_median": -0.219,
+   "street_share": 0.166,
+   "direction_entropy": -0.126
+  },
+  "valencia": {
+   "block_area_median": -0.394,
+   "footprint_short_median": -0.189,
+   "footprint_long_median": -0.175,
+   "floors_median": -0.009,
+   "square_area_median": -0.182,
+   "street_share": 0.213,
+   "direction_entropy": -0.06
+  }
+ },
+ "targets": {
+  "barcelona": {
+   "block_area_median": 1732.0,
+   "footprint_short_median": 10.4,
+   "footprint_long_median": 19.7,
+   "floors_median": 6.0,
+   "square_area_median": 518.5,
+   "street_share": 0.143,
+   "direction_entropy": 3.49
+  },
+  "genoa": {
+   "block_area_median": 581.0,
+   "footprint_short_median": 14.8,
+   "footprint_long_median": 22.2,
+   "floors_median": 6.0,
+   "square_area_median": 169.7,
+   "street_share": 0.272,
+   "direction_entropy": 3.99
+  },
+  "marseille": {
+   "block_area_median": 704.5,
+   "footprint_short_median": 6.3,
+   "footprint_long_median": 11.5,
+   "floors_median": 4.0,
+   "square_area_median": 531.6,
+   "street_share": 0.211,
+   "direction_entropy": 3.76
+  },
+  "naples": {
+   "block_area_median": 4485.0,
+   "footprint_short_median": 13.7,
+   "footprint_long_median": 21.6,
+   "floors_median": 4.0,
+   "square_area_median": 154.6,
+   "street_share": 0.115,
+   "direction_entropy": 2.09
+  },
+  "palma": {
+   "block_area_median": 1497.5,
+   "footprint_short_median": 12.7,
+   "footprint_long_median": 19.4,
+   "floors_median": 4.0,
+   "square_area_median": 633.9,
+   "street_share": 0.157,
+   "direction_entropy": 4.06
+  },
+  "valencia": {
+   "block_area_median": 836.0,
+   "footprint_short_median": 13.2,
+   "footprint_long_median": 19.4,
+   "floors_median": 5.0,
+   "square_area_median": 428.2,
+   "street_share": 0.185,
+   "direction_entropy": 3.77
+  }
+ },
+ "runs": [
+  {
+   "map": "flat",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 484.0,
+    "footprint_short_median": 8.9,
+    "footprint_long_median": 13.7,
+    "floors_median": 6.0,
+    "square_area_median": 433.0,
+    "street_share": 0.216,
+    "direction_entropy": 1.32
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 579.0,
+    "footprint_short_median": 9.1,
+    "footprint_long_median": 14.0,
+    "floors_median": 6.0,
+    "square_area_median": 318.0,
+    "street_share": 0.199,
+    "direction_entropy": 1.69
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 484.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 352.0,
+    "street_share": 0.212,
+    "direction_entropy": 1.59
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 579.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 16.7,
+    "floors_median": 6.0,
+    "square_area_median": 269.5,
+    "street_share": 0.213,
+    "direction_entropy": 2.21
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    55,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 977.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.3,
+    "floors_median": 4.0,
+    "square_area_median": 617.0,
+    "street_share": 0.205,
+    "direction_entropy": 2.87
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    51,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 857.5,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 476.0,
+    "street_share": 0.214,
+    "direction_entropy": 3.49
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 484.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 337.0,
+    "street_share": 0.206,
+    "direction_entropy": 1.32
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 579.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 257.0,
+    "street_share": 0.196,
+    "direction_entropy": 1.69
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    55,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": null,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 471.0,
+    "street_share": 0.13,
+    "direction_entropy": 2.42
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    51,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1568.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 328.0,
+    "street_share": 0.105,
+    "direction_entropy": 2.96
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 484.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 15.0,
+    "floors_median": 5.0,
+    "square_area_median": 422.5,
+    "street_share": 0.219,
+    "direction_entropy": 1.59
+   }
+  },
+  {
+   "map": "flat",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    24,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 579.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.6,
+    "floors_median": 5.0,
+    "square_area_median": 309.0,
+    "street_share": 0.207,
+    "direction_entropy": 1.85
+   }
+  },
+  {
+   "map": "full",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    288,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1656.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 528.5,
+    "street_share": 0.161,
+    "direction_entropy": 3.97
+   }
+  },
+  {
+   "map": "full",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    284,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1757.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 17.2,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.158,
+    "direction_entropy": 3.95
+   }
+  },
+  {
+   "map": "full",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    288,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 724.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 148.0,
+    "street_share": 0.221,
+    "direction_entropy": 4.08
+   }
+  },
+  {
+   "map": "full",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    284,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 728.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 160.0,
+    "street_share": 0.221,
+    "direction_entropy": 4.09
+   }
+  },
+  {
+   "map": "full",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    295,
+    215,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 785.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.9,
+    "floors_median": 4.0,
+    "square_area_median": 435.0,
+    "street_share": 0.258,
+    "direction_entropy": 4.12
+   }
+  },
+  {
+   "map": "full",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    291,
+    219,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 730.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 460.0,
+    "street_share": 0.278,
+    "direction_entropy": 4.09
+   }
+  },
+  {
+   "map": "full",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    288,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 727.0,
+    "footprint_short_median": 13.9,
+    "footprint_long_median": 21.9,
+    "floors_median": 6.0,
+    "square_area_median": 132.0,
+    "street_share": 0.087,
+    "direction_entropy": 3.86
+   }
+  },
+  {
+   "map": "full",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    284,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2366.0,
+    "footprint_short_median": 14.3,
+    "footprint_long_median": 22.2,
+    "floors_median": 6.0,
+    "square_area_median": 167.0,
+    "street_share": 0.083,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "full",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    295,
+    215,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1573.5,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 486.0,
+    "street_share": 0.181,
+    "direction_entropy": 4.07
+   }
+  },
+  {
+   "map": "full",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    291,
+    219,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1817.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 556.5,
+    "street_share": 0.164,
+    "direction_entropy": 3.93
+   }
+  },
+  {
+   "map": "full",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    288,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1160.5,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 16.2,
+    "floors_median": 5.0,
+    "square_area_median": 375.0,
+    "street_share": 0.216,
+    "direction_entropy": 4.03
+   }
+  },
+  {
+   "map": "full",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    284,
+    152,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 901.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.8,
+    "floors_median": 5.0,
+    "square_area_median": 395.0,
+    "street_share": 0.232,
+    "direction_entropy": 4.06
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 777.5,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 216.0,
+    "street_share": 0.136,
+    "direction_entropy": 3.26
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 780.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.1,
+    "floors_median": 6.0,
+    "square_area_median": 559.5,
+    "street_share": 0.164,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 623.5,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.4,
+    "floors_median": 6.0,
+    "square_area_median": 118.0,
+    "street_share": 0.19,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 605.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 191.0,
+    "street_share": 0.202,
+    "direction_entropy": 3.99
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    135,
+    95,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 790.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.233,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    91,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 730.0,
+    "footprint_short_median": 7.1,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 540.0,
+    "street_share": 0.243,
+    "direction_entropy": 3.99
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 342.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 65.0,
+    "street_share": 0.081,
+    "direction_entropy": 2.46
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 602.0,
+    "footprint_short_median": 13.4,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 208.5,
+    "street_share": 0.108,
+    "direction_entropy": 2.95
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    135,
+    95,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1601.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.6,
+    "floors_median": 6.0,
+    "square_area_median": 474.0,
+    "street_share": 0.183,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    91,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1867.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 510.5,
+    "street_share": 0.151,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 725.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.6,
+    "floors_median": 5.0,
+    "square_area_median": 529.5,
+    "street_share": 0.203,
+    "direction_entropy": 3.51
+   }
+  },
+  {
+   "map": "gdmc21v_a",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 949.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 16.6,
+    "floors_median": 5.0,
+    "square_area_median": 412.0,
+    "street_share": 0.218,
+    "direction_entropy": 3.67
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 569.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 15.9,
+    "floors_median": 6.0,
+    "square_area_median": 408.5,
+    "street_share": 0.15,
+    "direction_entropy": 3.35
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 912.0,
+    "footprint_short_median": 10.1,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.142,
+    "direction_entropy": 3.13
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 647.5,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 167.0,
+    "street_share": 0.2,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 698.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 183.5,
+    "street_share": 0.205,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    95,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 743.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 456.0,
+    "street_share": 0.239,
+    "direction_entropy": 4.02
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 741.0,
+    "footprint_short_median": 6.7,
+    "footprint_long_median": 10.9,
+    "floors_median": 4.0,
+    "square_area_median": 464.0,
+    "street_share": 0.257,
+    "direction_entropy": 4.03
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 414.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 19.5,
+    "floors_median": 6.0,
+    "square_area_median": 159.0,
+    "street_share": 0.094,
+    "direction_entropy": 2.7
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 698.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 21.7,
+    "floors_median": 6.0,
+    "square_area_median": 87.0,
+    "street_share": 0.084,
+    "direction_entropy": 2.36
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    95,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1781.5,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 19.1,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.132,
+    "direction_entropy": 3.51
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1706.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.137,
+    "direction_entropy": 3.42
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 661.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 432.0,
+    "street_share": 0.206,
+    "direction_entropy": 3.4
+   }
+  },
+  {
+   "map": "gdmc22m_01",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 768.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.6,
+    "floors_median": 5.0,
+    "square_area_median": 507.0,
+    "street_share": 0.214,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    84,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1221.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.123,
+    "direction_entropy": 3.25
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1421.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 446.0,
+    "street_share": 0.127,
+    "direction_entropy": 3.19
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    84,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 705.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 194.0,
+    "street_share": 0.184,
+    "direction_entropy": 3.78
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 860.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.7,
+    "floors_median": 6.0,
+    "square_area_median": 127.0,
+    "street_share": 0.198,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 931.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.9,
+    "floors_median": 4.0,
+    "square_area_median": 385.5,
+    "street_share": 0.218,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    111,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 981.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 286.5,
+    "street_share": 0.204,
+    "direction_entropy": 3.78
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    84,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 705.0,
+    "footprint_short_median": 13.2,
+    "footprint_long_median": 21.5,
+    "floors_median": 6.0,
+    "square_area_median": 48.0,
+    "street_share": 0.077,
+    "direction_entropy": 2.54
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1153.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 264.0,
+    "street_share": 0.064,
+    "direction_entropy": 2.31
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1628.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 409.0,
+    "street_share": 0.162,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    111,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2644.5,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 19.9,
+    "floors_median": 6.0,
+    "square_area_median": 664.0,
+    "street_share": 0.141,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    84,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1082.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 407.5,
+    "street_share": 0.193,
+    "direction_entropy": 3.68
+   }
+  },
+  {
+   "map": "gdmc22m_02",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1382.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.2,
+    "floors_median": 5.0,
+    "square_area_median": 305.0,
+    "street_share": 0.178,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 16.7,
+    "floors_median": 6.0,
+    "square_area_median": 249.5,
+    "street_share": 0.159,
+    "direction_entropy": 3.25
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    20,
+    96,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 398.5,
+    "street_share": 0.155,
+    "direction_entropy": 3.2
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 3.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 158.5,
+    "street_share": 0.213,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    20,
+    96,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 3.5,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.3,
+    "floors_median": 6.0,
+    "square_area_median": 154.0,
+    "street_share": 0.198,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    99,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 391.0,
+    "street_share": 0.263,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 499.0,
+    "street_share": 0.314,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 21.5,
+    "floors_median": 6.0,
+    "square_area_median": 327.0,
+    "street_share": 0.082,
+    "direction_entropy": 2.6
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    20,
+    96,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 179.0,
+    "street_share": 0.102,
+    "direction_entropy": 2.27
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    99,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 519.0,
+    "street_share": 0.241,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 594.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.35
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.1,
+    "floors_median": 5.0,
+    "square_area_median": 335.0,
+    "street_share": 0.218,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "gdmc22m_03",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    20,
+    96,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 398.0,
+    "street_share": 0.213,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 735.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 15.9,
+    "floors_median": 6.0,
+    "square_area_median": 393.0,
+    "street_share": 0.154,
+    "direction_entropy": 3.17
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1846.5,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 17.4,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.136,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 707.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 196.0,
+    "street_share": 0.21,
+    "direction_entropy": 3.75
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 913.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 192.0,
+    "street_share": 0.209,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 867.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.4,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.244,
+    "direction_entropy": 3.51
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 789.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 538.0,
+    "street_share": 0.244,
+    "direction_entropy": 3.74
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 460.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 19.5,
+    "floors_median": 6.0,
+    "square_area_median": 146.0,
+    "street_share": 0.087,
+    "direction_entropy": 2.08
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1547.5,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 22.0,
+    "floors_median": 6.0,
+    "square_area_median": 198.0,
+    "street_share": 0.086,
+    "direction_entropy": 2.64
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1486.0,
+    "footprint_short_median": 12.3,
+    "footprint_long_median": 18.8,
+    "floors_median": 6.0,
+    "square_area_median": 675.0,
+    "street_share": 0.159,
+    "direction_entropy": 3.34
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1444.0,
+    "footprint_short_median": 11.9,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.143,
+    "direction_entropy": 3.54
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    28,
+    148,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 904.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.1,
+    "floors_median": 5.0,
+    "square_area_median": 432.0,
+    "street_share": 0.204,
+    "direction_entropy": 3.51
+   }
+  },
+  {
+   "map": "gdmc22v_01",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1170.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 17.2,
+    "floors_median": 5.0,
+    "square_area_median": 399.0,
+    "street_share": 0.197,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.3,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.146,
+    "direction_entropy": 3.21
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 17.2,
+    "floors_median": 6.0,
+    "square_area_median": 351.0,
+    "street_share": 0.144,
+    "direction_entropy": 3.16
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 291.5,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 145.0,
+    "street_share": 0.218,
+    "direction_entropy": 4.01
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 306.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 157.5,
+    "street_share": 0.218,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    119,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 352.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.8,
+    "floors_median": 4.0,
+    "square_area_median": 440.0,
+    "street_share": 0.264,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.255,
+    "direction_entropy": 3.68
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 21.3,
+    "floors_median": 6.0,
+    "square_area_median": 142.0,
+    "street_share": 0.074,
+    "direction_entropy": 2.41
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 20.1,
+    "floors_median": 6.0,
+    "square_area_median": 174.0,
+    "street_share": 0.085,
+    "direction_entropy": 2.69
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    119,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 523.5,
+    "street_share": 0.186,
+    "direction_entropy": 3.65
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 696.0,
+    "street_share": 0.211,
+    "direction_entropy": 3.48
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.5,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.5,
+    "floors_median": 5.0,
+    "square_area_median": 496.5,
+    "street_share": 0.245,
+    "direction_entropy": 3.67
+   }
+  },
+  {
+   "map": "gdmc22v_02",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    72,
+    112,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.5,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.4,
+    "floors_median": 5.0,
+    "square_area_median": 296.0,
+    "street_share": 0.215,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.5,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 486.0,
+    "street_share": 0.137,
+    "direction_entropy": 3.06
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.142,
+    "direction_entropy": 3.13
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 171.0,
+    "street_share": 0.213,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 15.7,
+    "floors_median": 6.0,
+    "square_area_median": 199.0,
+    "street_share": 0.239,
+    "direction_entropy": 3.7
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    107,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.2,
+    "floors_median": 4.0,
+    "square_area_median": 414.5,
+    "street_share": 0.352,
+    "direction_entropy": 3.85
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    135,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.6,
+    "footprint_long_median": 10.1,
+    "floors_median": 4.0,
+    "square_area_median": 467.5,
+    "street_share": 0.363,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.8,
+    "footprint_long_median": 22.1,
+    "floors_median": 6.0,
+    "square_area_median": 296.0,
+    "street_share": 0.074,
+    "direction_entropy": 2.13
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 20.6,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.075,
+    "direction_entropy": 1.95
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    107,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 387.5,
+    "street_share": 0.166,
+    "direction_entropy": 3.5
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    135,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 541.0,
+    "street_share": 0.237,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.1,
+    "floors_median": 5.0,
+    "square_area_median": 391.0,
+    "street_share": 0.242,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc22v_03",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    76,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.4,
+    "floors_median": 5.0,
+    "square_area_median": 290.5,
+    "street_share": 0.21,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    32,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 223.5,
+    "footprint_short_median": 9.6,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 371.0,
+    "street_share": 0.167,
+    "direction_entropy": 3.23
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    68,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 466.0,
+    "street_share": 0.145,
+    "direction_entropy": 3.26
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    32,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 532.5,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 131.5,
+    "street_share": 0.199,
+    "direction_entropy": 3.82
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    68,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 665.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 185.5,
+    "street_share": 0.201,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    103,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 511.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.8,
+    "floors_median": 4.0,
+    "square_area_median": 424.5,
+    "street_share": 0.251,
+    "direction_entropy": 3.9
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    103,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 439.5,
+    "footprint_short_median": 6.7,
+    "footprint_long_median": 10.3,
+    "floors_median": 4.0,
+    "square_area_median": 461.0,
+    "street_share": 0.263,
+    "direction_entropy": 3.96
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    32,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.2,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 184.0,
+    "street_share": 0.085,
+    "direction_entropy": 2.54
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    68,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.4,
+    "footprint_long_median": 22.8,
+    "floors_median": 6.0,
+    "square_area_median": 284.0,
+    "street_share": 0.087,
+    "direction_entropy": 2.68
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    103,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 412.0,
+    "street_share": 0.178,
+    "direction_entropy": 3.75
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    103,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 547.5,
+    "street_share": 0.172,
+    "direction_entropy": 3.4
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    32,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 398.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 15.8,
+    "floors_median": 5.0,
+    "square_area_median": 330.0,
+    "street_share": 0.211,
+    "direction_entropy": 3.74
+   }
+  },
+  {
+   "map": "gdmc22v_04",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    68,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 490.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.5,
+    "floors_median": 5.0,
+    "square_area_median": 365.0,
+    "street_share": 0.207,
+    "direction_entropy": 3.59
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1060.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 398.0,
+    "street_share": 0.144,
+    "direction_entropy": 3.4
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    152,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 887.0,
+    "footprint_short_median": 9.6,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 409.0,
+    "street_share": 0.154,
+    "direction_entropy": 3.37
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 728.5,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 15.9,
+    "floors_median": 6.0,
+    "square_area_median": 163.5,
+    "street_share": 0.196,
+    "direction_entropy": 3.9
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    152,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 707.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.3,
+    "floors_median": 6.0,
+    "square_area_median": 180.0,
+    "street_share": 0.207,
+    "direction_entropy": 3.82
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1130.5,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 443.5,
+    "street_share": 0.204,
+    "direction_entropy": 3.92
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 892.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 462.0,
+    "street_share": 0.226,
+    "direction_entropy": 3.96
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 697.5,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 21.5,
+    "floors_median": 6.0,
+    "square_area_median": 306.0,
+    "street_share": 0.084,
+    "direction_entropy": 2.42
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    152,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 712.0,
+    "footprint_short_median": 13.3,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 173.0,
+    "street_share": 0.096,
+    "direction_entropy": 2.68
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2349.5,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 447.0,
+    "street_share": 0.135,
+    "direction_entropy": 3.74
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1422.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 17.2,
+    "floors_median": 6.0,
+    "square_area_median": 703.0,
+    "street_share": 0.177,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    36,
+    148,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 773.5,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.2,
+    "floors_median": 5.0,
+    "square_area_median": 400.5,
+    "street_share": 0.204,
+    "direction_entropy": 3.81
+   }
+  },
+  {
+   "map": "gdmc23_01",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    28,
+    152,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 712.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 15.3,
+    "floors_median": 5.0,
+    "square_area_median": 364.0,
+    "street_share": 0.215,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    76,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 476.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 392.0,
+    "street_share": 0.126,
+    "direction_entropy": 3.16
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1138.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 634.5,
+    "street_share": 0.158,
+    "direction_entropy": 3.24
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    76,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 749.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 15.5,
+    "floors_median": 6.0,
+    "square_area_median": 134.0,
+    "street_share": 0.2,
+    "direction_entropy": 3.8
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 755.5,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 181.5,
+    "street_share": 0.196,
+    "direction_entropy": 3.8
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    99,
+    131,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 943.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.226,
+    "direction_entropy": 3.94
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    131,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 766.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 433.0,
+    "street_share": 0.256,
+    "direction_entropy": 3.92
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    76,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 434.5,
+    "footprint_short_median": 12.3,
+    "footprint_long_median": 23.0,
+    "floors_median": 6.0,
+    "square_area_median": 247.0,
+    "street_share": 0.073,
+    "direction_entropy": 2.43
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 874.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 310.0,
+    "street_share": 0.079,
+    "direction_entropy": 2.05
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    99,
+    131,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1915.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.153,
+    "direction_entropy": 3.65
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    131,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1620.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 537.0,
+    "street_share": 0.165,
+    "direction_entropy": 3.62
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    76,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 896.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 450.0,
+    "street_share": 0.194,
+    "direction_entropy": 3.68
+   }
+  },
+  {
+   "map": "gdmc23_03",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 921.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 15.8,
+    "floors_median": 5.0,
+    "square_area_median": 400.0,
+    "street_share": 0.196,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    108,
+    184,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 15.4,
+    "floors_median": 6.0,
+    "square_area_median": 253.0,
+    "street_share": 0.17,
+    "direction_entropy": 3.41
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    104,
+    180,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.2,
+    "footprint_long_median": 15.6,
+    "floors_median": 6.0,
+    "square_area_median": 412.0,
+    "street_share": 0.199,
+    "direction_entropy": 3.3
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    108,
+    184,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.5,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 147.0,
+    "street_share": 0.251,
+    "direction_entropy": 3.68
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    104,
+    180,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 131.0,
+    "street_share": 0.242,
+    "direction_entropy": 3.61
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    171,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 396.0,
+    "street_share": 0.298,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    171,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.3,
+    "floors_median": 4.0,
+    "square_area_median": 448.0,
+    "street_share": 0.334,
+    "direction_entropy": 3.69
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    108,
+    184,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 18.8,
+    "floors_median": 6.0,
+    "square_area_median": 84.0,
+    "street_share": 0.122,
+    "direction_entropy": 3.11
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    104,
+    180,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 18.2,
+    "floors_median": 6.0,
+    "square_area_median": 158.5,
+    "street_share": 0.112,
+    "direction_entropy": 2.58
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    171,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 514.5,
+    "street_share": 0.176,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    171,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.5,
+    "floors_median": 6.0,
+    "square_area_median": 375.0,
+    "street_share": 0.195,
+    "direction_entropy": 3.42
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    108,
+    184,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 15.4,
+    "floors_median": 5.0,
+    "square_area_median": 283.5,
+    "street_share": 0.278,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc23_04",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    104,
+    180,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.7,
+    "floors_median": 5.0,
+    "square_area_median": 301.0,
+    "street_share": 0.252,
+    "direction_entropy": 3.42
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    120,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1311.0,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 17.1,
+    "floors_median": 6.0,
+    "square_area_median": 558.0,
+    "street_share": 0.153,
+    "direction_entropy": 3.29
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    116,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 462.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 16.4,
+    "floors_median": 6.0,
+    "square_area_median": 517.5,
+    "street_share": 0.155,
+    "direction_entropy": 3.48
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    120,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 726.5,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 15.7,
+    "floors_median": 6.0,
+    "square_area_median": 166.0,
+    "street_share": 0.212,
+    "direction_entropy": 3.88
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    116,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 683.5,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 159.0,
+    "street_share": 0.197,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    123,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 932.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 588.0,
+    "street_share": 0.238,
+    "direction_entropy": 4.0
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    123,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 821.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 454.0,
+    "street_share": 0.266,
+    "direction_entropy": 4.07
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    120,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 726.0,
+    "footprint_short_median": 14.0,
+    "footprint_long_median": 22.0,
+    "floors_median": 6.0,
+    "square_area_median": 136.0,
+    "street_share": 0.084,
+    "direction_entropy": 2.46
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    116,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 406.0,
+    "footprint_short_median": 12.6,
+    "footprint_long_median": 21.4,
+    "floors_median": 6.0,
+    "square_area_median": 341.5,
+    "street_share": 0.087,
+    "direction_entropy": 2.15
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    123,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1409.5,
+    "footprint_short_median": 11.9,
+    "footprint_long_median": 18.3,
+    "floors_median": 6.0,
+    "square_area_median": 570.0,
+    "street_share": 0.152,
+    "direction_entropy": 3.85
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    123,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2136.0,
+    "footprint_short_median": 12.5,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 424.0,
+    "street_share": 0.152,
+    "direction_entropy": 3.65
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    120,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1001.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.9,
+    "floors_median": 5.0,
+    "square_area_median": 298.5,
+    "street_share": 0.206,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "gdmc23_05",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    116,
+    108,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 548.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.1,
+    "floors_median": 5.0,
+    "square_area_median": 420.0,
+    "street_share": 0.231,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.1,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 388.0,
+    "street_share": 0.16,
+    "direction_entropy": 2.96
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 352.0,
+    "street_share": 0.178,
+    "direction_entropy": 2.8
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 120.0,
+    "street_share": 0.209,
+    "direction_entropy": 3.65
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 17.1,
+    "floors_median": 6.0,
+    "square_area_median": 190.0,
+    "street_share": 0.22,
+    "direction_entropy": 3.36
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    79,
+    67,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.3,
+    "floors_median": 4.0,
+    "square_area_median": 390.0,
+    "street_share": 0.242,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    75,
+    71,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.4,
+    "floors_median": 4.0,
+    "square_area_median": 364.0,
+    "street_share": 0.364,
+    "direction_entropy": 3.86
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 18.3,
+    "floors_median": 6.0,
+    "square_area_median": 214.0,
+    "street_share": 0.084,
+    "direction_entropy": 1.94
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 22.0,
+    "floors_median": 6.0,
+    "square_area_median": 103.0,
+    "street_share": 0.086,
+    "direction_entropy": 1.94
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    79,
+    67,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 378.0,
+    "street_share": 0.178,
+    "direction_entropy": 3.49
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    75,
+    71,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 431.0,
+    "street_share": 0.196,
+    "direction_entropy": 3.5
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 16.2,
+    "floors_median": 5.0,
+    "square_area_median": 336.0,
+    "street_share": 0.219,
+    "direction_entropy": 3.55
+   }
+  },
+  {
+   "map": "gdmc24_01",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    28,
+    8,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 16.5,
+    "floors_median": 5.0,
+    "square_area_median": 254.0,
+    "street_share": 0.232,
+    "direction_entropy": 3.49
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 3.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 351.0,
+    "street_share": 0.163,
+    "direction_entropy": 3.46
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 324.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 15.4,
+    "floors_median": 6.0,
+    "square_area_median": 503.5,
+    "street_share": 0.186,
+    "direction_entropy": 3.5
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 534.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 15.4,
+    "floors_median": 6.0,
+    "square_area_median": 165.0,
+    "street_share": 0.225,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 500.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.9,
+    "floors_median": 6.0,
+    "square_area_median": 171.0,
+    "street_share": 0.221,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 492.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 405.0,
+    "street_share": 0.276,
+    "direction_entropy": 3.89
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 714.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 490.0,
+    "street_share": 0.259,
+    "direction_entropy": 3.81
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.3,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 112.0,
+    "street_share": 0.098,
+    "direction_entropy": 2.81
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 3.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 22.2,
+    "floors_median": 6.0,
+    "square_area_median": 313.5,
+    "street_share": 0.09,
+    "direction_entropy": 2.54
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.2,
+    "floors_median": 6.0,
+    "square_area_median": 651.0,
+    "street_share": 0.189,
+    "direction_entropy": 3.61
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    119,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 344.5,
+    "street_share": 0.156,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 694.0,
+    "footprint_short_median": 10.5,
+    "footprint_long_median": 15.8,
+    "floors_median": 5.0,
+    "square_area_median": 410.0,
+    "street_share": 0.242,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc24_02",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    168,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 427.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 15.3,
+    "floors_median": 5.0,
+    "square_area_median": 418.0,
+    "street_share": 0.251,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    68,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.4,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 226.5,
+    "street_share": 0.106,
+    "direction_entropy": 2.34
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    72,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 17.3,
+    "floors_median": 6.0,
+    "square_area_median": 113.5,
+    "street_share": 0.18,
+    "direction_entropy": 3.17
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    68,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.3,
+    "floors_median": 6.0,
+    "square_area_median": 118.0,
+    "street_share": 0.188,
+    "direction_entropy": 3.46
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    72,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 117.5,
+    "street_share": 0.234,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.6,
+    "footprint_long_median": 10.0,
+    "floors_median": 4.0,
+    "square_area_median": 368.0,
+    "street_share": 0.33,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    115,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.3,
+    "floors_median": 4.0,
+    "square_area_median": 161.0,
+    "street_share": 0.264,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    68,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.1,
+    "footprint_long_median": 20.5,
+    "floors_median": 6.0,
+    "square_area_median": 147.0,
+    "street_share": 0.09,
+    "direction_entropy": 2.3
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    72,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 20.2,
+    "floors_median": 6.0,
+    "square_area_median": 66.0,
+    "street_share": 0.11,
+    "direction_entropy": 2.98
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 206.5,
+    "street_share": 0.212,
+    "direction_entropy": 3.46
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    115,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 17.7,
+    "floors_median": 6.0,
+    "square_area_median": 389.5,
+    "street_share": 0.228,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    68,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 18.7,
+    "floors_median": 5.0,
+    "square_area_median": 203.0,
+    "street_share": 0.189,
+    "direction_entropy": 3.49
+   }
+  },
+  {
+   "map": "gdmc24_03",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 60%",
+   "core": [
+    108,
+    72,
+    48,
+    58
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 17.2,
+    "floors_median": 5.0,
+    "square_area_median": 132.0,
+    "street_share": 0.212,
+    "direction_entropy": 3.5
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 620.5,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 683.5,
+    "street_share": 0.226,
+    "direction_entropy": 3.62
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 528.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 706.0,
+    "street_share": 0.219,
+    "direction_entropy": 3.6
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 613.0,
+    "footprint_short_median": 10.5,
+    "footprint_long_median": 15.5,
+    "floors_median": 6.0,
+    "square_area_median": 155.0,
+    "street_share": 0.234,
+    "direction_entropy": 4.01
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 630.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.7,
+    "floors_median": 6.0,
+    "square_area_median": 152.0,
+    "street_share": 0.235,
+    "direction_entropy": 3.89
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    75,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 752.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 304.0,
+    "street_share": 0.243,
+    "direction_entropy": 3.97
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 716.5,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.8,
+    "floors_median": 4.0,
+    "square_area_median": 434.5,
+    "street_share": 0.271,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 306.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 156.0,
+    "street_share": 0.098,
+    "direction_entropy": 3.11
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 283.5,
+    "footprint_short_median": 12.3,
+    "footprint_long_median": 19.5,
+    "floors_median": 6.0,
+    "square_area_median": 160.5,
+    "street_share": 0.119,
+    "direction_entropy": 3.25
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    75,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2183.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 19.1,
+    "floors_median": 6.0,
+    "square_area_median": 606.0,
+    "street_share": 0.176,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 930.5,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 530.5,
+    "street_share": 0.198,
+    "direction_entropy": 3.75
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 783.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 15.7,
+    "floors_median": 5.0,
+    "square_area_median": 315.0,
+    "street_share": 0.227,
+    "direction_entropy": 3.74
+   }
+  },
+  {
+   "map": "gdmc24_04",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    8,
+    136,
+    86,
+    72
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 836.5,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 321.0,
+    "street_share": 0.212,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 282.0,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 270.5,
+    "street_share": 0.175,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 330.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 441.5,
+    "street_share": 0.187,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 613.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 177.0,
+    "street_share": 0.219,
+    "direction_entropy": 3.47
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 550.5,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 17.7,
+    "floors_median": 6.0,
+    "square_area_median": 184.5,
+    "street_share": 0.22,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 430.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.6,
+    "floors_median": 4.0,
+    "square_area_median": 456.0,
+    "street_share": 0.256,
+    "direction_entropy": 3.74
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 671.0,
+    "footprint_short_median": 6.7,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.264,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 21.9,
+    "floors_median": 6.0,
+    "square_area_median": 270.5,
+    "street_share": 0.095,
+    "direction_entropy": 2.05
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.8,
+    "footprint_long_median": 22.1,
+    "floors_median": 6.0,
+    "square_area_median": 266.5,
+    "street_share": 0.086,
+    "direction_entropy": 2.32
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 636.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.55
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    115,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 427.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 17.4,
+    "floors_median": 6.0,
+    "square_area_median": 452.0,
+    "street_share": 0.214,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 580.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 16.0,
+    "floors_median": 4.0,
+    "square_area_median": 404.0,
+    "street_share": 0.226,
+    "direction_entropy": 3.61
+   }
+  },
+  {
+   "map": "gdmc24_05",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    88,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 482.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.6,
+    "floors_median": 5.0,
+    "square_area_median": 373.5,
+    "street_share": 0.244,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    116,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.6,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 286.0,
+    "street_share": 0.169,
+    "direction_entropy": 3.29
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    120,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 17.2,
+    "floors_median": 6.0,
+    "square_area_median": 367.0,
+    "street_share": 0.162,
+    "direction_entropy": 3.51
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    116,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 121.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 168.0,
+    "street_share": 0.219,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    120,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 255.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 147.0,
+    "street_share": 0.221,
+    "direction_entropy": 3.91
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    115,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 417.0,
+    "street_share": 0.253,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 431.0,
+    "street_share": 0.252,
+    "direction_entropy": 3.89
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    116,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.9,
+    "footprint_long_median": 21.3,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.075,
+    "direction_entropy": 2.42
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    120,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.1,
+    "footprint_long_median": 19.7,
+    "floors_median": 6.0,
+    "square_area_median": 169.0,
+    "street_share": 0.099,
+    "direction_entropy": 2.48
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    115,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 17.9,
+    "floors_median": 6.0,
+    "square_area_median": 508.0,
+    "street_share": 0.223,
+    "direction_entropy": 3.59
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    111,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 18.9,
+    "floors_median": 6.0,
+    "square_area_median": 631.0,
+    "street_share": 0.2,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    116,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 390.0,
+    "street_share": 0.214,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "gdmc24_06",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    120,
+    72,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 15.6,
+    "floors_median": 5.0,
+    "square_area_median": 448.0,
+    "street_share": 0.246,
+    "direction_entropy": 3.67
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 16.3,
+    "floors_median": 6.0,
+    "square_area_median": 410.0,
+    "street_share": 0.216,
+    "direction_entropy": 3.23
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 483.0,
+    "street_share": 0.239,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 135.0,
+    "street_share": 0.249,
+    "direction_entropy": 3.86
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    84,
+    80,
+    96
+   ],
+   "status": "failed",
+   "error": "AssertionError: block of 3545 cells outside the core",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    131,
+    24,
+    18
+   ],
+   "status": "failed",
+   "error": "AssertionError: block of 5412 cells outside the core",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    135,
+    24,
+    18
+   ],
+   "status": "failed",
+   "error": "AssertionError: block of 4558 cells outside the core",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.8,
+    "footprint_long_median": 21.4,
+    "floors_median": 6.0,
+    "square_area_median": 71.0,
+    "street_share": 0.087,
+    "direction_entropy": 2.37
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.7,
+    "footprint_long_median": 19.4,
+    "floors_median": 6.0,
+    "square_area_median": 313.0,
+    "street_share": 0.079,
+    "direction_entropy": 2.68
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    115,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 18.3,
+    "floors_median": 6.0,
+    "square_area_median": 630.0,
+    "street_share": 0.274,
+    "direction_entropy": 3.69
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    119,
+    135,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 18.3,
+    "floors_median": 6.0,
+    "square_area_median": 539.0,
+    "street_share": 0.294,
+    "direction_entropy": 3.75
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 15.2,
+    "floors_median": 4.0,
+    "square_area_median": 323.0,
+    "street_share": 0.311,
+    "direction_entropy": 3.91
+   }
+  },
+  {
+   "map": "gdmc24_07",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    84,
+    84,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.2,
+    "floors_median": 5.0,
+    "square_area_median": 432.0,
+    "street_share": 0.287,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    84,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1302.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 352.0,
+    "street_share": 0.139,
+    "direction_entropy": 3.36
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 846.0,
+    "footprint_short_median": 9.8,
+    "footprint_long_median": 16.4,
+    "floors_median": 6.0,
+    "square_area_median": 543.0,
+    "street_share": 0.157,
+    "direction_entropy": 3.13
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    84,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 850.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 213.0,
+    "street_share": 0.2,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 680.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 156.0,
+    "street_share": 0.208,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 796.5,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 357.0,
+    "street_share": 0.21,
+    "direction_entropy": 3.91
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    127,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 772.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 554.5,
+    "street_share": 0.248,
+    "direction_entropy": 3.91
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    84,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 706.0,
+    "footprint_short_median": 12.7,
+    "footprint_long_median": 23.0,
+    "floors_median": 6.0,
+    "square_area_median": 267.5,
+    "street_share": 0.072,
+    "direction_entropy": 2.6
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 704.0,
+    "footprint_short_median": 12.4,
+    "footprint_long_median": 20.2,
+    "floors_median": 6.0,
+    "square_area_median": 181.0,
+    "street_share": 0.085,
+    "direction_entropy": 2.76
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    127,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2473.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 18.9,
+    "floors_median": 6.0,
+    "square_area_median": 443.0,
+    "street_share": 0.133,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    127,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1336.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.2,
+    "floors_median": 6.0,
+    "square_area_median": 669.0,
+    "street_share": 0.176,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    84,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1020.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.9,
+    "floors_median": 5.0,
+    "square_area_median": 409.5,
+    "street_share": 0.195,
+    "direction_entropy": 3.78
+   }
+  },
+  {
+   "map": "gdmc24_08",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    80,
+    104,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 876.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 15.2,
+    "floors_median": 5.0,
+    "square_area_median": 434.0,
+    "street_share": 0.214,
+    "direction_entropy": 3.7
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    124,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.3,
+    "footprint_long_median": 15.0,
+    "floors_median": 6.0,
+    "square_area_median": 348.0,
+    "street_share": 0.174,
+    "direction_entropy": 2.81
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    128,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.3,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 344.0,
+    "street_share": 0.166,
+    "direction_entropy": 2.93
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    124,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 216.0,
+    "street_share": 0.248,
+    "direction_entropy": 3.6
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    128,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 133.0,
+    "street_share": 0.217,
+    "direction_entropy": 3.64
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 381.0,
+    "street_share": 0.305,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.2,
+    "floors_median": 4.0,
+    "square_area_median": 406.5,
+    "street_share": 0.347,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    124,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 18.6,
+    "floors_median": 6.0,
+    "square_area_median": 301.0,
+    "street_share": 0.085,
+    "direction_entropy": 1.57
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    128,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 20.1,
+    "floors_median": 6.0,
+    "square_area_median": 116.5,
+    "street_share": 0.1,
+    "direction_entropy": 2.4
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.9,
+    "floors_median": 6.0,
+    "square_area_median": 781.0,
+    "street_share": 0.234,
+    "direction_entropy": 3.61
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 614.0,
+    "street_share": 0.21,
+    "direction_entropy": 3.41
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    124,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.7,
+    "floors_median": 5.0,
+    "square_area_median": 285.5,
+    "street_share": 0.234,
+    "direction_entropy": 3.32
+   }
+  },
+  {
+   "map": "gdmc24_09",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    128,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 350.0,
+    "street_share": 0.256,
+    "direction_entropy": 3.52
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.1,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 266.0,
+    "street_share": 0.193,
+    "direction_entropy": 3.17
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.4,
+    "floors_median": 6.0,
+    "square_area_median": 327.0,
+    "street_share": 0.18,
+    "direction_entropy": 3.33
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 155.0,
+    "street_share": 0.241,
+    "direction_entropy": 3.82
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 130.5,
+    "street_share": 0.253,
+    "direction_entropy": 3.92
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    63,
+    199,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 448.5,
+    "street_share": 0.339,
+    "direction_entropy": 3.9
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    59,
+    195,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.262,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.9,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 75.0,
+    "street_share": 0.114,
+    "direction_entropy": 2.5
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 14.3,
+    "footprint_long_median": 22.7,
+    "floors_median": 6.0,
+    "square_area_median": 90.0,
+    "street_share": 0.102,
+    "direction_entropy": 2.93
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    63,
+    199,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.8,
+    "floors_median": 6.0,
+    "square_area_median": 333.5,
+    "street_share": 0.195,
+    "direction_entropy": 3.44
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    59,
+    195,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 493.5,
+    "street_share": 0.2,
+    "direction_entropy": 3.23
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 15.4,
+    "floors_median": 5.0,
+    "square_area_median": 339.5,
+    "street_share": 0.256,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc24_10",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    20,
+    172,
+    64,
+    76
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.8,
+    "footprint_long_median": 15.9,
+    "floors_median": 5.0,
+    "square_area_median": 223.5,
+    "street_share": 0.248,
+    "direction_entropy": 3.52
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.4,
+    "footprint_long_median": 15.4,
+    "floors_median": 6.0,
+    "square_area_median": 351.0,
+    "street_share": 0.247,
+    "direction_entropy": 3.22
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 9.5,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 357.0,
+    "street_share": 0.191,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 135.5,
+    "street_share": 0.269,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "failed",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(10611)]",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    123,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.6,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 408.0,
+    "street_share": 0.319,
+    "direction_entropy": 3.88
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    127,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 437.5,
+    "street_share": 0.329,
+    "direction_entropy": 3.86
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.8,
+    "floors_median": 6.0,
+    "square_area_median": 108.0,
+    "street_share": 0.13,
+    "direction_entropy": 2.86
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.1,
+    "footprint_long_median": 22.0,
+    "floors_median": 6.0,
+    "square_area_median": 137.5,
+    "street_share": 0.107,
+    "direction_entropy": 3.17
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    123,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 335.0,
+    "street_share": 0.176,
+    "direction_entropy": 3.39
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    127,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.207,
+    "direction_entropy": 3.57
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.1,
+    "footprint_long_median": 14.5,
+    "floors_median": 5.0,
+    "square_area_median": 292.0,
+    "street_share": 0.313,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gdmc24_11",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 80%",
+   "core": [
+    8,
+    16,
+    76,
+    64
+   ],
+   "status": "failed",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(10854)]",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "barcelona",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "barcelona",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "genoa",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "genoa",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    219,
+    67,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 11.1,
+    "floors_median": 4.0,
+    "square_area_median": 390.0,
+    "street_share": 0.288,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    23,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.3,
+    "floors_median": 4.0,
+    "square_area_median": 393.0,
+    "street_share": 0.325,
+    "direction_entropy": 3.72
+   }
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "naples",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "naples",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    219,
+    67,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 12.8,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 330.0,
+    "street_share": 0.184,
+    "direction_entropy": 2.8
+   }
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    23,
+    51,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 498.5,
+    "street_share": 0.215,
+    "direction_entropy": 3.49
+   }
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "valencia",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_a",
+   "profile": "valencia",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "failed",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(11217)]",
+   "where": "check"
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 425.0,
+    "street_share": 0.133,
+    "direction_entropy": 3.32
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 17.0,
+    "floors_median": 6.0,
+    "square_area_median": 121.0,
+    "street_share": 0.208,
+    "direction_entropy": 3.6
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 17.1,
+    "floors_median": 6.0,
+    "square_area_median": 167.0,
+    "street_share": 0.215,
+    "direction_entropy": 3.69
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    107,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.4,
+    "floors_median": 4.0,
+    "square_area_median": 432.5,
+    "street_share": 0.31,
+    "direction_entropy": 3.93
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    107,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 6.6,
+    "footprint_long_median": 10.2,
+    "floors_median": 4.0,
+    "square_area_median": 480.0,
+    "street_share": 0.356,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 20.7,
+    "floors_median": 6.0,
+    "square_area_median": 144.5,
+    "street_share": 0.083,
+    "direction_entropy": 2.07
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 13.6,
+    "footprint_long_median": 22.0,
+    "floors_median": 6.0,
+    "square_area_median": 152.5,
+    "street_share": 0.08,
+    "direction_entropy": 2.55
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    107,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.4,
+    "footprint_long_median": 17.3,
+    "floors_median": 6.0,
+    "square_area_median": 668.0,
+    "street_share": 0.232,
+    "direction_entropy": 3.65
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    107,
+    127,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.8,
+    "floors_median": 6.0,
+    "square_area_median": 495.5,
+    "street_share": 0.188,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 16.0,
+    "floors_median": 5.0,
+    "square_area_median": 329.0,
+    "street_share": 0.249,
+    "direction_entropy": 3.45
+   }
+  },
+  {
+   "map": "gdmc24_b",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    112,
+    76,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1.0,
+    "footprint_short_median": 10.6,
+    "footprint_long_median": 15.6,
+    "floors_median": 5.0,
+    "square_area_median": 431.0,
+    "street_share": 0.262,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    148,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 607.0,
+    "footprint_short_median": 9.3,
+    "footprint_long_median": 16.0,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.175,
+    "direction_entropy": 3.32
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    152,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1341.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 451.0,
+    "street_share": 0.157,
+    "direction_entropy": 3.34
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    148,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 610.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 158.0,
+    "street_share": 0.208,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    152,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 762.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.6,
+    "floors_median": 6.0,
+    "square_area_median": 165.5,
+    "street_share": 0.195,
+    "direction_entropy": 3.97
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    143,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 654.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 564.0,
+    "street_share": 0.241,
+    "direction_entropy": 3.76
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    139,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 826.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.2,
+    "floors_median": 4.0,
+    "square_area_median": 359.0,
+    "street_share": 0.227,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    148,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 378.0,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 20.0,
+    "floors_median": 6.0,
+    "square_area_median": 158.0,
+    "street_share": 0.079,
+    "direction_entropy": 2.4
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    152,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 604.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 21.7,
+    "floors_median": 6.0,
+    "square_area_median": 103.0,
+    "street_share": 0.081,
+    "direction_entropy": 2.52
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    143,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1449.0,
+    "footprint_short_median": 12.4,
+    "footprint_long_median": 19.9,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.138,
+    "direction_entropy": 3.56
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    95,
+    139,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1936.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.4,
+    "floors_median": 6.0,
+    "square_area_median": 552.0,
+    "street_share": 0.165,
+    "direction_entropy": 3.46
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    148,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 953.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.9,
+    "floors_median": 5.0,
+    "square_area_median": 361.0,
+    "street_share": 0.201,
+    "direction_entropy": 3.58
+   }
+  },
+  {
+   "map": "gdmc24_c",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    152,
+    12,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 926.5,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.7,
+    "floors_median": 5.0,
+    "square_area_median": 420.0,
+    "street_share": 0.196,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 500.0,
+    "footprint_short_median": 10.3,
+    "footprint_long_median": 16.7,
+    "floors_median": 6.0,
+    "square_area_median": 552.0,
+    "street_share": 0.165,
+    "direction_entropy": 3.33
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 570.5,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 18.2,
+    "floors_median": 6.0,
+    "square_area_median": 441.5,
+    "street_share": 0.142,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 704.5,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.4,
+    "floors_median": 6.0,
+    "square_area_median": 157.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 672.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 15.5,
+    "floors_median": 6.0,
+    "square_area_median": 170.0,
+    "street_share": 0.226,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    151,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 643.5,
+    "footprint_short_median": 6.9,
+    "footprint_long_median": 10.5,
+    "floors_median": 4.0,
+    "square_area_median": 513.0,
+    "street_share": 0.266,
+    "direction_entropy": 3.9
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    147,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 709.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.8,
+    "floors_median": 4.0,
+    "square_area_median": 504.0,
+    "street_share": 0.246,
+    "direction_entropy": 4.03
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 352.0,
+    "footprint_short_median": 12.5,
+    "footprint_long_median": 22.1,
+    "floors_median": 6.0,
+    "square_area_median": 181.0,
+    "street_share": 0.083,
+    "direction_entropy": 2.93
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 440.0,
+    "footprint_short_median": 14.0,
+    "footprint_long_median": 23.2,
+    "floors_median": 6.0,
+    "square_area_median": 225.0,
+    "street_share": 0.093,
+    "direction_entropy": 3.14
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    151,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1568.5,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 552.0,
+    "street_share": 0.179,
+    "direction_entropy": 3.9
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    147,
+    131,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1335.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 379.5,
+    "street_share": 0.17,
+    "direction_entropy": 3.69
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 690.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.4,
+    "floors_median": 5.0,
+    "square_area_median": 336.0,
+    "street_share": 0.21,
+    "direction_entropy": 3.77
+   }
+  },
+  {
+   "map": "gdmc24_d",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    88,
+    80,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 785.0,
+    "footprint_short_median": 10.5,
+    "footprint_long_median": 15.8,
+    "floors_median": 5.0,
+    "square_area_median": 286.5,
+    "street_share": 0.207,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    56,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1372.0,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 386.5,
+    "street_share": 0.151,
+    "direction_entropy": 3.44
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    52,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1053.5,
+    "footprint_short_median": 9.6,
+    "footprint_long_median": 17.2,
+    "floors_median": 6.0,
+    "square_area_median": 505.0,
+    "street_share": 0.171,
+    "direction_entropy": 3.29
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    56,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 706.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 174.0,
+    "street_share": 0.213,
+    "direction_entropy": 3.81
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    52,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 715.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.8,
+    "floors_median": 6.0,
+    "square_area_median": 141.5,
+    "street_share": 0.208,
+    "direction_entropy": 3.82
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    147,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 871.5,
+    "footprint_short_median": 6.7,
+    "footprint_long_median": 10.9,
+    "floors_median": 4.0,
+    "square_area_median": 420.0,
+    "street_share": 0.246,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    143,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 798.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.9,
+    "floors_median": 4.0,
+    "square_area_median": 403.5,
+    "street_share": 0.209,
+    "direction_entropy": 3.94
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    56,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 986.0,
+    "footprint_short_median": 12.8,
+    "footprint_long_median": 19.4,
+    "floors_median": 6.0,
+    "square_area_median": 96.5,
+    "street_share": 0.096,
+    "direction_entropy": 2.8
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    52,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1223.5,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 22.3,
+    "floors_median": 6.0,
+    "square_area_median": 185.5,
+    "street_share": 0.099,
+    "direction_entropy": 2.78
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    123,
+    147,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1377.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 572.0,
+    "street_share": 0.156,
+    "direction_entropy": 3.73
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    131,
+    143,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1799.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 19.0,
+    "floors_median": 6.0,
+    "square_area_median": 429.0,
+    "street_share": 0.163,
+    "direction_entropy": 3.63
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    56,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 940.0,
+    "footprint_short_median": 11.3,
+    "footprint_long_median": 16.7,
+    "floors_median": 5.0,
+    "square_area_median": 263.0,
+    "street_share": 0.203,
+    "direction_entropy": 3.59
+   }
+  },
+  {
+   "map": "gotic256",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    52,
+    144,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 987.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.4,
+    "floors_median": 5.0,
+    "square_area_median": 298.5,
+    "street_share": 0.196,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 770.0,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 373.0,
+    "street_share": 0.157,
+    "direction_entropy": 3.34
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 910.5,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 15.7,
+    "floors_median": 6.0,
+    "square_area_median": 468.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.44
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 699.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.7,
+    "floors_median": 6.0,
+    "square_area_median": 204.5,
+    "street_share": 0.219,
+    "direction_entropy": 3.84
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 751.0,
+    "footprint_short_median": 11.2,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 164.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    155,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 836.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 370.5,
+    "street_share": 0.236,
+    "direction_entropy": 3.96
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 790.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.6,
+    "floors_median": 4.0,
+    "square_area_median": 526.5,
+    "street_share": 0.264,
+    "direction_entropy": 3.96
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 361.0,
+    "footprint_short_median": 13.0,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 188.0,
+    "street_share": 0.102,
+    "direction_entropy": 3.19
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 581.5,
+    "footprint_short_median": 12.3,
+    "footprint_long_median": 21.0,
+    "floors_median": 6.0,
+    "square_area_median": 171.0,
+    "street_share": 0.102,
+    "direction_entropy": 3.03
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    155,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1805.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 614.0,
+    "street_share": 0.204,
+    "direction_entropy": 3.8
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    111,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1621.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 18.1,
+    "floors_median": 6.0,
+    "square_area_median": 559.0,
+    "street_share": 0.192,
+    "direction_entropy": 3.86
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 724.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.3,
+    "floors_median": 5.0,
+    "square_area_median": 317.5,
+    "street_share": 0.21,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "hills256",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    144,
+    52,
+    96,
+    80
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 978.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 15.5,
+    "floors_median": 5.0,
+    "square_area_median": 350.0,
+    "street_share": 0.205,
+    "direction_entropy": 3.5
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 390.0,
+    "footprint_short_median": 9.7,
+    "footprint_long_median": 15.4,
+    "floors_median": 6.0,
+    "square_area_median": 281.0,
+    "street_share": 0.181,
+    "direction_entropy": 3.43
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1271.5,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.5,
+    "floors_median": 6.0,
+    "square_area_median": 344.0,
+    "street_share": 0.157,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 599.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.4,
+    "floors_median": 6.0,
+    "square_area_median": 188.5,
+    "street_share": 0.212,
+    "direction_entropy": 3.66
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 602.5,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.2,
+    "floors_median": 6.0,
+    "square_area_median": 139.0,
+    "street_share": 0.19,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    139,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 698.5,
+    "footprint_short_median": 6.6,
+    "footprint_long_median": 10.4,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.279,
+    "direction_entropy": 3.87
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    135,
+    143,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 611.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 10.6,
+    "floors_median": 4.0,
+    "square_area_median": 380.0,
+    "street_share": 0.267,
+    "direction_entropy": 3.95
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 360.0,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 19.8,
+    "floors_median": 6.0,
+    "square_area_median": 111.0,
+    "street_share": 0.101,
+    "direction_entropy": 3.18
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 893.0,
+    "footprint_short_median": 12.1,
+    "footprint_long_median": 21.5,
+    "floors_median": 6.0,
+    "square_area_median": 248.0,
+    "street_share": 0.096,
+    "direction_entropy": 3.12
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    143,
+    139,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1142.0,
+    "footprint_short_median": 11.7,
+    "footprint_long_median": 18.6,
+    "floors_median": 6.0,
+    "square_area_median": 386.0,
+    "street_share": 0.161,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    135,
+    143,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1291.5,
+    "footprint_short_median": 11.5,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 346.0,
+    "street_share": 0.173,
+    "direction_entropy": 3.83
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 600.0,
+    "footprint_short_median": 10.4,
+    "footprint_long_median": 15.5,
+    "floors_median": 5.0,
+    "square_area_median": 345.0,
+    "street_share": 0.225,
+    "direction_entropy": 3.37
+   }
+  },
+  {
+   "map": "lakes256",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "full",
+   "core": [
+    16,
+    16,
+    80,
+    96
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 890.0,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 16.4,
+    "floors_median": 5.0,
+    "square_area_median": 256.0,
+    "street_share": 0.203,
+    "direction_entropy": 3.6
+   }
+  },
+  {
+   "map": "river",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    72,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 225.5,
+    "footprint_short_median": 8.6,
+    "footprint_long_median": 14.1,
+    "floors_median": 6.0,
+    "square_area_median": 290.5,
+    "street_share": 0.276,
+    "direction_entropy": 2.16
+   }
+  },
+  {
+   "map": "river",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    68,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 234.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 17.7,
+    "floors_median": 6.0,
+    "square_area_median": 108.0,
+    "street_share": 0.206,
+    "direction_entropy": 2.52
+   }
+  },
+  {
+   "map": "river",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    72,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 272.5,
+    "footprint_short_median": 11.6,
+    "footprint_long_median": 17.6,
+    "floors_median": 5.0,
+    "square_area_median": 129.5,
+    "street_share": 0.263,
+    "direction_entropy": 2.48
+   }
+  },
+  {
+   "map": "river",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    68,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 258.5,
+    "footprint_short_median": 11.1,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 128.5,
+    "street_share": 0.273,
+    "direction_entropy": 3.03
+   }
+  },
+  {
+   "map": "river",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    23,
+    71,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 454.0,
+    "footprint_short_median": 6.5,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 463.0,
+    "street_share": 0.229,
+    "direction_entropy": 3.04
+   }
+  },
+  {
+   "map": "river",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    27,
+    67,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1033.0,
+    "footprint_short_median": 7.0,
+    "footprint_long_median": 12.2,
+    "floors_median": 4.0,
+    "square_area_median": 221.0,
+    "street_share": 0.165,
+    "direction_entropy": 2.97
+   }
+  },
+  {
+   "map": "river",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    72,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 225.5,
+    "footprint_short_median": 10.0,
+    "footprint_long_median": 17.5,
+    "floors_median": 6.0,
+    "square_area_median": 138.5,
+    "street_share": 0.197,
+    "direction_entropy": 1.64
+   }
+  },
+  {
+   "map": "river",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    68,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 234.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 17.3,
+    "floors_median": 6.0,
+    "square_area_median": 54.5,
+    "street_share": 0.164,
+    "direction_entropy": 2.26
+   }
+  },
+  {
+   "map": "river",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    23,
+    71,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1188.0,
+    "footprint_short_median": 10.7,
+    "footprint_long_median": 18.0,
+    "floors_median": 6.0,
+    "square_area_median": 556.0,
+    "street_share": 0.192,
+    "direction_entropy": 3.2
+   }
+  },
+  {
+   "map": "river",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    27,
+    67,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": null,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 19.2,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.217,
+    "direction_entropy": 2.9
+   }
+  },
+  {
+   "map": "river",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    72,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 231.0,
+    "footprint_short_median": 10.2,
+    "footprint_long_median": 16.9,
+    "floors_median": 5.0,
+    "square_area_median": 143.0,
+    "street_share": 0.249,
+    "direction_entropy": 1.86
+   }
+  },
+  {
+   "map": "river",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 50%",
+   "core": [
+    8,
+    68,
+    48,
+    40
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 258.5,
+    "footprint_short_median": 9.3,
+    "footprint_long_median": 15.6,
+    "floors_median": 4.0,
+    "square_area_median": 125.0,
+    "street_share": 0.27,
+    "direction_entropy": 2.7
+   }
+  },
+  {
+   "map": "steep",
+   "profile": "barcelona",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "barcelona",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "genoa",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "genoa",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    7,
+    39,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 362.5,
+    "footprint_short_median": 6.5,
+    "footprint_long_median": 10.3,
+    "floors_median": 4.0,
+    "square_area_median": 535.0,
+    "street_share": 0.282,
+    "direction_entropy": 3.02
+   }
+  },
+  {
+   "map": "steep",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    7,
+    39,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 210.5,
+    "footprint_short_median": 6.5,
+    "footprint_long_median": 10.2,
+    "floors_median": 4.0,
+    "square_area_median": 356.0,
+    "street_share": 0.239,
+    "direction_entropy": 3.53
+   }
+  },
+  {
+   "map": "steep",
+   "profile": "naples",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "naples",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    7,
+    39,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 211.5,
+    "footprint_short_median": 11.8,
+    "footprint_long_median": 18.7,
+    "floors_median": 6.0,
+    "square_area_median": 491.0,
+    "street_share": 0.197,
+    "direction_entropy": 3.18
+   }
+  },
+  {
+   "map": "steep",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    7,
+    39,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 2.0,
+    "footprint_short_median": 12.3,
+    "footprint_long_median": 18.6,
+    "floors_median": 6.0,
+    "square_area_median": 423.5,
+    "street_share": 0.202,
+    "direction_entropy": 2.67
+   }
+  },
+  {
+   "map": "steep",
+   "profile": "valencia",
+   "seed": 0,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "steep",
+   "profile": "valencia",
+   "seed": 1,
+   "status": "failed",
+   "error": "RuntimeError: no site for the Roman core even at 50%",
+   "where": "place_core"
+  },
+  {
+   "map": "west256",
+   "profile": "barcelona",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    160,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 528.5,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 422.5,
+    "street_share": 0.176,
+    "direction_entropy": 3.17
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "barcelona",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    156,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1061.0,
+    "footprint_short_median": 9.9,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 421.5,
+    "street_share": 0.172,
+    "direction_entropy": 3.34
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "genoa",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    160,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 717.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.1,
+    "floors_median": 6.0,
+    "square_area_median": 156.5,
+    "street_share": 0.228,
+    "direction_entropy": 4.01
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "genoa",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    156,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 731.0,
+    "footprint_short_median": 10.9,
+    "footprint_long_median": 15.8,
+    "floors_median": 6.0,
+    "square_area_median": 184.0,
+    "street_share": 0.236,
+    "direction_entropy": 3.91
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "marseille",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    91,
+    135,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 612.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 10.7,
+    "floors_median": 4.0,
+    "square_area_median": 426.5,
+    "street_share": 0.267,
+    "direction_entropy": 3.78
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "marseille",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    135,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 618.0,
+    "footprint_short_median": 6.8,
+    "footprint_long_median": 11.0,
+    "floors_median": 4.0,
+    "square_area_median": 432.0,
+    "street_share": 0.261,
+    "direction_entropy": 3.8
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "naples",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    160,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 352.5,
+    "footprint_short_median": 14.0,
+    "footprint_long_median": 21.5,
+    "floors_median": 6.0,
+    "square_area_median": 103.5,
+    "street_share": 0.098,
+    "direction_entropy": 2.59
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "naples",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    156,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1061.0,
+    "footprint_short_median": 12.7,
+    "footprint_long_median": 21.7,
+    "floors_median": 6.0,
+    "square_area_median": 220.0,
+    "street_share": 0.101,
+    "direction_entropy": 3.14
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "palma",
+   "seed": 0,
+   "core_used": "none (market square)",
+   "core": [
+    91,
+    135,
+    18,
+    24
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 963.5,
+    "footprint_short_median": 12.0,
+    "footprint_long_median": 17.9,
+    "floors_median": 6.0,
+    "square_area_median": 381.5,
+    "street_share": 0.155,
+    "direction_entropy": 3.8
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "palma",
+   "seed": 1,
+   "core_used": "none (market square)",
+   "core": [
+    87,
+    135,
+    24,
+    18
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1002.0,
+    "footprint_short_median": 12.2,
+    "footprint_long_median": 18.5,
+    "floors_median": 6.0,
+    "square_area_median": 432.0,
+    "street_share": 0.165,
+    "direction_entropy": 3.71
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "valencia",
+   "seed": 0,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    160,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 731.5,
+    "footprint_short_median": 10.5,
+    "footprint_long_median": 15.2,
+    "floors_median": 5.0,
+    "square_area_median": 360.0,
+    "street_share": 0.242,
+    "direction_entropy": 3.79
+   }
+  },
+  {
+   "map": "west256",
+   "profile": "valencia",
+   "seed": 1,
+   "core_used": "shrunk to 90%",
+   "core": [
+    64,
+    156,
+    72,
+    86
+   ],
+   "status": "ok",
+   "values": {
+    "block_area_median": 1022.0,
+    "footprint_short_median": 11.0,
+    "footprint_long_median": 16.4,
+    "floors_median": 5.0,
+    "square_area_median": 297.0,
+    "street_share": 0.21,
+    "direction_entropy": 3.61
+   }
+  }
+ ]
+}

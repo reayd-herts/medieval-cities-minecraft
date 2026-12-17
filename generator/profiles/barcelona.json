@@ -1,0 +1,62 @@
+{
+ "name": "barcelona",
+ "title": "Barcelona, Barri Gotic",
+ "roman": true,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  2500,
+  6000
+ ],
+ "depth": [
+  16,
+  24
+ ],
+ "frontage": [
+  5,
+  8
+ ],
+ "square_area": [
+  150,
+  700
+ ],
+ "floors": {
+  "4": 0.038,
+  "5": 0.2,
+  "6": 0.376,
+  "7": 0.237,
+  "8": 0.042
+ },
+ "materials": [
+  "sandstone",
+  "clay_white",
+  "clay_yellow",
+  "clay_orange",
+  "clay_grey"
+ ],
+ "pitched": 0.2,
+ "derived": "gotic.py constants (tuned on gotic256 seed 0, LOG.md D41); the reference all other profiles are derived from",
+ "targets": {
+  "block_area_median": 1732.0,
+  "footprint_short_median": 10.4,
+  "footprint_long_median": 19.7,
+  "floors_median": 6.0,
+  "square_area_median": 518.5,
+  "street_share": 0.143,
+  "direction_entropy": 3.49
+ },
+ "targets_n": {
+  "buildings": null,
+  "floors": 785,
+  "blocks": 74,
+  "squares": 33
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "river",
+  "world": "Unit3/minecraft/maps/M1Original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -160,
+    "z0": -112,
+    "x1": -32,
+    "z1": 16
+  },
+  "shape": [
+    128,
+    128
+  ],
+  "scan_seconds": 13.7
+}

@@ -1,0 +1,16 @@
+{
+  "name": "steep",
+  "world": "Unit3/minecraft/maps/M1Original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -448,
+    "z0": -48,
+    "x1": -320,
+    "z1": 80
+  },
+  "shape": [
+    128,
+    128
+  ],
+  "scan_seconds": 12.8
+}

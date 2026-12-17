@@ -1,0 +1,66 @@
+{
+ "name": "genoa",
+ "title": "Genoa, centro storico",
+ "roman": true,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  839,
+  2013
+ ],
+ "depth": [
+  18,
+  27
+ ],
+ "frontage": [
+  7,
+  11
+ ],
+ "square_area": [
+  49,
+  229
+ ],
+ "floors": {
+  "1": 0.078,
+  "2": 0.056,
+  "3": 0.05,
+  "4": 0.05,
+  "5": 0.122,
+  "6": 0.217,
+  "7": 0.261,
+  "8": 0.083,
+  "9": 0.044
+ },
+ "materials": [
+  "clay_yellow",
+  "clay_orange",
+  "clay_white",
+  "clay_grey",
+  "clay_orange"
+ ],
+ "pitched": 0.8,
+ "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+ "targets": {
+  "block_area_median": 581.0,
+  "footprint_short_median": 14.8,
+  "footprint_long_median": 22.2,
+  "floors_median": 6.0,
+  "square_area_median": 169.7,
+  "street_share": 0.272,
+  "direction_entropy": 3.99
+ },
+ "targets_n": {
+  "buildings": 635,
+  "floors": 180,
+  "blocks": 165,
+  "squares": 72
+ }
+}

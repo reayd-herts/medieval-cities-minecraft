@@ -1,0 +1,432 @@
+{
+ "real": {
+  "block_area": 1732.0,
+  "plot_frontage": 10.4,
+  "plot_depth": 19.7,
+  "floors": 6.0,
+  "square_area": 518.5,
+  "street_share": 0.143,
+  "direction_entropy": 3.49
+ },
+ "rows": {
+  "0": {
+   "value": {
+    "block_area": 1372.0,
+    "plot_frontage": 10.0,
+    "plot_depth": 16.8,
+    "floors": 6.0,
+    "square_area": 386.5,
+    "street_share": 0.151,
+    "direction_entropy": 3.44
+   },
+   "dev": {
+    "block_area": -0.20785219399538107,
+    "plot_frontage": -0.03846153846153849,
+    "plot_depth": -0.1472081218274111,
+    "floors": 0.0,
+    "square_area": -0.25458052073288334,
+    "street_share": 0.055944055944056,
+    "direction_entropy": -0.01432664756446999
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 303,
+    "plots_not_on_street": 0
+   }
+  },
+  "10": {
+   "value": {
+    "block_area": 1186.0,
+    "plot_frontage": 10.4,
+    "plot_depth": 18.0,
+    "floors": 6.0,
+    "square_area": 545.0,
+    "street_share": 0.146,
+    "direction_entropy": 3.22
+   },
+   "dev": {
+    "block_area": -0.31524249422632794,
+    "plot_frontage": 0.0,
+    "plot_depth": -0.08629441624365479,
+    "floors": 0.0,
+    "square_area": 0.05110896817743491,
+    "street_share": 0.020979020979021,
+    "direction_entropy": -0.07736389684813753
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 309,
+    "plots_not_on_street": 0
+   }
+  },
+  "11": {
+   "value": {
+    "block_area": 1643.0,
+    "plot_frontage": 10.1,
+    "plot_depth": 18.5,
+    "floors": 6.0,
+    "square_area": 432.0,
+    "street_share": 0.131,
+    "direction_entropy": 3.09
+   },
+   "dev": {
+    "block_area": -0.05138568129330254,
+    "plot_frontage": -0.028846153846153914,
+    "plot_depth": -0.06091370558375631,
+    "floors": 0.0,
+    "square_area": -0.16682738669238187,
+    "street_share": -0.08391608391608381,
+    "direction_entropy": -0.1146131805157594
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 285,
+    "plots_not_on_street": 0
+   }
+  },
+  "12": {
+   "value": {
+    "block_area": 1360.5,
+    "plot_frontage": 10.0,
+    "plot_depth": 17.4,
+    "floors": 6.0,
+    "square_area": 393.0,
+    "street_share": 0.144,
+    "direction_entropy": 3.19
+   },
+   "dev": {
+    "block_area": -0.2144919168591224,
+    "plot_frontage": -0.03846153846153849,
+    "plot_depth": -0.11675126903553304,
+    "floors": 0.0,
+    "square_area": -0.2420443587270974,
+    "street_share": 0.006993006993007,
+    "direction_entropy": -0.08595988538681956
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 311,
+    "plots_not_on_street": 0
+   }
+  },
+  "13": {
+   "value": {
+    "block_area": 1166.5,
+    "plot_frontage": 9.9,
+    "plot_depth": 15.8,
+    "floors": 6.0,
+    "square_area": 398.0,
+    "street_share": 0.182,
+    "direction_entropy": 3.36
+   },
+   "dev": {
+    "block_area": -0.3265011547344111,
+    "plot_frontage": -0.04807692307692307,
+    "plot_depth": -0.19796954314720805,
+    "floors": 0.0,
+    "square_area": -0.23240115718418514,
+    "street_share": 0.2727272727272728,
+    "direction_entropy": -0.03724928366762187
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 337,
+    "plots_not_on_street": 0
+   }
+  },
+  "14": {
+   "value": {
+    "block_area": 1389.5,
+    "plot_frontage": 9.8,
+    "plot_depth": 17.1,
+    "floors": 6.0,
+    "square_area": 378.5,
+    "street_share": 0.174,
+    "direction_entropy": 3.46
+   },
+   "dev": {
+    "block_area": -0.19774826789838337,
+    "plot_frontage": -0.057692307692307654,
+    "plot_depth": -0.13197969543147198,
+    "floors": 0.0,
+    "square_area": -0.2700096432015429,
+    "street_share": 0.2167832167832168,
+    "direction_entropy": -0.00859598853868202
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 338,
+    "plots_not_on_street": 0
+   }
+  },
+  "15": {
+   "value": {
+    "block_area": 420.0,
+    "plot_frontage": 10.0,
+    "plot_depth": 18.0,
+    "floors": 6.0,
+    "square_area": 442.0,
+    "street_share": 0.125,
+    "direction_entropy": 3.05
+   },
+   "dev": {
+    "block_area": -0.7575057736720554,
+    "plot_frontage": -0.03846153846153849,
+    "plot_depth": -0.08629441624365479,
+    "floors": 0.0,
+    "square_area": -0.14754098360655737,
+    "street_share": -0.1258741258741258,
+    "direction_entropy": -0.12607449856733535
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 287,
+    "plots_not_on_street": 0
+   }
+  },
+  "16": {
+   "value": {
+    "block_area": 1298.5,
+    "plot_frontage": 10.0,
+    "plot_depth": 17.4,
+    "floors": 6.0,
+    "square_area": 404.0,
+    "street_share": 0.151,
+    "direction_entropy": 3.26
+   },
+   "dev": {
+    "block_area": -0.25028868360277134,
+    "plot_frontage": -0.03846153846153849,
+    "plot_depth": -0.11675126903553304,
+    "floors": 0.0,
+    "square_area": -0.22082931533269046,
+    "street_share": 0.055944055944056,
+    "direction_entropy": -0.06590257879656172
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 320,
+    "plots_not_on_street": 0
+   }
+  },
+  "17": {
+   "value": {
+    "block_area": 864.0,
+    "plot_frontage": 10.2,
+    "plot_depth": 18.4,
+    "floors": 6.0,
+    "square_area": 430.0,
+    "street_share": 0.147,
+    "direction_entropy": 3.35
+   },
+   "dev": {
+    "block_area": -0.5011547344110855,
+    "plot_frontage": -0.019230769230769332,
+    "plot_depth": -0.06598984771573609,
+    "floors": 0.0,
+    "square_area": -0.17068466730954676,
+    "street_share": 0.027972027972028,
+    "direction_entropy": -0.04011461318051579
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 287,
+    "plots_not_on_street": 0
+   }
+  },
+  "18": {
+   "value": {
+    "block_area": 985.0,
+    "plot_frontage": 10.0,
+    "plot_depth": 16.2,
+    "floors": 6.0,
+    "square_area": 416.0,
+    "street_share": 0.152,
+    "direction_entropy": 2.55
+   },
+   "dev": {
+    "block_area": -0.4312933025404157,
+    "plot_frontage": -0.03846153846153849,
+    "plot_depth": -0.17766497461928935,
+    "floors": 0.0,
+    "square_area": -0.19768563162970107,
+    "street_share": 0.062937062937063,
+    "direction_entropy": -0.26934097421203446
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 323,
+    "plots_not_on_street": 0
+   }
+  },
+  "19": {
+   "value": {
+    "block_area": 1319.0,
+    "plot_frontage": 9.9,
+    "plot_depth": 17.1,
+    "floors": 6.0,
+    "square_area": 432.0,
+    "street_share": 0.165,
+    "direction_entropy": 3.16
+   },
+   "dev": {
+    "block_area": -0.2384526558891455,
+    "plot_frontage": -0.04807692307692307,
+    "plot_depth": -0.13197969543147198,
+    "floors": 0.0,
+    "square_area": -0.16682738669238187,
+    "street_share": 0.153846153846154,
+    "direction_entropy": -0.09455587392550145
+   },
+   "conn": {
+    "street_components": 1,
+    "largest_share": 1.0,
+    "plots": 324,
+    "plots_not_on_street": 0
+   }
+  }
+ },
+ "criterion1": {
+  "per_seed": {
+   "10": {
+    "block_area": false,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "11": {
+    "block_area": true,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "12": {
+    "block_area": true,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "13": {
+    "block_area": false,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": false,
+    "direction_entropy": false
+   },
+   "14": {
+    "block_area": true,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": false,
+    "direction_entropy": true
+   },
+   "15": {
+    "block_area": false,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": false,
+    "direction_entropy": false
+   },
+   "16": {
+    "block_area": true,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "17": {
+    "block_area": false,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "18": {
+    "block_area": false,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": true,
+    "direction_entropy": false
+   },
+   "19": {
+    "block_area": true,
+    "plot_frontage": true,
+    "plot_depth": true,
+    "floors": true,
+    "square_area": true,
+    "street_share": false,
+    "direction_entropy": false
+   }
+  },
+  "seeds_all_pass": 0,
+  "needed": 8,
+  "met": false,
+  "per_stat_pass_count": {
+   "block_area": 5,
+   "plot_frontage": 10,
+   "plot_depth": 10,
+   "floors": 10,
+   "square_area": 10,
+   "street_share": 6,
+   "direction_entropy": 1
+  }
+ },
+ "criterion2": {
+  "direction_entropy": {
+   "seeds_within_10pct": 7,
+   "needed": 7,
+   "met": true
+  },
+  "street_share": {
+   "seeds_within_10pct": 6,
+   "needed": 7,
+   "met": false
+  }
+ },
+ "criterion3": {
+  "seeds_fully_connected": [
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "met": true
+ }
+}

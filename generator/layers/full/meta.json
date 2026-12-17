@@ -1,0 +1,16 @@
+{
+  "name": "full",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Unit3/minecraft/maps/M1Original",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -576,
+    "z0": -208,
+    "x1": 0,
+    "z1": 256
+  },
+  "shape": [
+    576,
+    464
+  ],
+  "scan_seconds": 219.6
+}

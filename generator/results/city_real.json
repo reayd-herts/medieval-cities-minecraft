@@ -1,0 +1,627 @@
+{
+ "barcelona": {
+  "source": "OpenStreetMap (ODbL), Barcelona, Barri Gotic, style_reference/barri_gotic/maps/osm_data/gotic.json",
+  "floors": {
+   "n": 785,
+   "pct": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    7.0
+   ],
+   "share": {
+    "1": 0.045,
+    "2": 0.027,
+    "3": 0.01,
+    "4": 0.038,
+    "5": 0.2,
+    "6": 0.376,
+    "7": 0.237,
+    "8": 0.042,
+    "9": 0.018,
+    "10": 0.001,
+    "11": 0.003,
+    "12": 0.001,
+    "13": 0.003
+   }
+  },
+  "footprint_short": [
+   5.0,
+   6.6,
+   10.4,
+   16.0,
+   23.8
+  ],
+  "footprint_long": [
+   9.8,
+   14.4,
+   19.7,
+   27.3,
+   37.7
+  ],
+  "footprint_area": [
+   39.1,
+   73.3,
+   132.8,
+   255.6,
+   477.0
+  ],
+  "block_area": [
+   319.6,
+   777.2,
+   1732.0,
+   3976.2,
+   5868.1
+  ],
+  "blocks_n": 74,
+  "street_share": 0.143,
+  "square_area": [
+   153.8,
+   236.9,
+   518.5,
+   2374.3,
+   6593.7
+  ],
+  "squares_n": 33,
+  "direction_hist": [
+   0.2797,
+   0.0607,
+   0.0132,
+   0.0064,
+   0.0166,
+   0.0648,
+   0.0589,
+   0.0763,
+   0.1143,
+   0.0739,
+   0.0504,
+   0.0077,
+   0.0061,
+   0.0073,
+   0.0191,
+   0.0384,
+   0.03,
+   0.0763
+  ],
+  "direction_entropy": 3.49,
+  "direction_between_peaks": 80.0,
+  "buildings_n": 844,
+  "roof_shape": {
+   "flat": 9
+  }
+ },
+ "girona": {
+  "source": "OpenStreetMap (ODbL), Girona, Barri Vell, style_reference/med_towns/girona/osm.json",
+  "floors": {
+   "n": 6,
+   "pct": [
+    1.0,
+    1.2,
+    2.0,
+    2.0,
+    3.0
+   ],
+   "share": {
+    "1": 0.333,
+    "2": 0.5,
+    "4": 0.167
+   }
+  },
+  "footprint_short": [
+   3.1,
+   4.3,
+   7.5,
+   12.2,
+   16.2
+  ],
+  "footprint_long": [
+   5.8,
+   7.4,
+   15.4,
+   21.4,
+   44.1
+  ],
+  "footprint_area": [
+   8.6,
+   25.7,
+   65.5,
+   143.5,
+   283.9
+  ],
+  "block_area": [
+   87.8,
+   198.5,
+   551.0,
+   2253.0,
+   5342.0
+  ],
+  "blocks_n": 43,
+  "street_share": 0.163,
+  "square_area": [
+   267.5,
+   489.0,
+   637.2,
+   871.0,
+   1058.7
+  ],
+  "squares_n": 5,
+  "direction_hist": [
+   0.1391,
+   0.0231,
+   0.0193,
+   0.0177,
+   0.0387,
+   0.0482,
+   0.0426,
+   0.0238,
+   0.0475,
+   0.0992,
+   0.0309,
+   0.0243,
+   0.0423,
+   0.1011,
+   0.0707,
+   0.0763,
+   0.0781,
+   0.0771
+  ],
+  "direction_entropy": 3.93,
+  "direction_between_peaks": 50.0,
+  "buildings_n": 31,
+  "roof_shape": {
+   "skillion": 1
+  }
+ },
+ "valencia": {
+  "source": "OpenStreetMap (ODbL), Valencia, Ciutat Vella (la Seu), style_reference/med_towns/valencia/osm.json",
+  "floors": {
+   "n": 226,
+   "pct": [
+    3.0,
+    4.0,
+    5.0,
+    5.0,
+    6.0
+   ],
+   "share": {
+    "1": 0.044,
+    "2": 0.022,
+    "3": 0.066,
+    "4": 0.358,
+    "5": 0.376,
+    "6": 0.058,
+    "7": 0.04,
+    "8": 0.009,
+    "9": 0.009,
+    "10": 0.009,
+    "11": 0.009
+   }
+  },
+  "footprint_short": [
+   5.5,
+   8.6,
+   13.2,
+   18.2,
+   24.8
+  ],
+  "footprint_long": [
+   10.2,
+   14.0,
+   19.4,
+   27.1,
+   36.0
+  ],
+  "footprint_area": [
+   45.8,
+   84.6,
+   162.5,
+   299.6,
+   506.9
+  ],
+  "block_area": [
+   157.0,
+   339.0,
+   836.0,
+   1693.0,
+   3464.2
+  ],
+  "blocks_n": 157,
+  "street_share": 0.185,
+  "square_area": [
+   191.9,
+   267.9,
+   428.2,
+   580.8,
+   1114.0
+  ],
+  "squares_n": 31,
+  "direction_hist": [
+   0.1572,
+   0.1067,
+   0.0501,
+   0.0143,
+   0.0055,
+   0.0155,
+   0.0185,
+   0.0613,
+   0.0386,
+   0.1036,
+   0.102,
+   0.0819,
+   0.0176,
+   0.0131,
+   0.0342,
+   0.0563,
+   0.0914,
+   0.0323
+  ],
+  "direction_entropy": 3.77,
+  "direction_between_peaks": 90.0,
+  "buildings_n": 1101,
+  "roof_shape": {
+   "flat": 4,
+   "gabled": 1
+  }
+ },
+ "marseille": {
+  "source": "OpenStreetMap (ODbL), Marseille, Le Panier, style_reference/med_towns/marseille/osm.json",
+  "floors": {
+   "n": 171,
+   "pct": [
+    2.0,
+    3.5,
+    4.0,
+    5.0,
+    6.0
+   ],
+   "share": {
+    "0": 0.012,
+    "1": 0.07,
+    "2": 0.047,
+    "3": 0.123,
+    "4": 0.287,
+    "5": 0.298,
+    "6": 0.099,
+    "7": 0.012,
+    "8": 0.012,
+    "9": 0.029,
+    "10": 0.012
+   }
+  },
+  "footprint_short": [
+   2.7,
+   5.1,
+   6.3,
+   8.9,
+   15.1
+  ],
+  "footprint_long": [
+   5.2,
+   9.0,
+   11.5,
+   15.0,
+   23.4
+  ],
+  "footprint_area": [
+   10.4,
+   37.4,
+   53.9,
+   86.0,
+   211.9
+  ],
+  "block_area": [
+   119.5,
+   300.5,
+   704.5,
+   1263.8,
+   1908.2
+  ],
+  "blocks_n": 62,
+  "street_share": 0.211,
+  "square_area": [
+   177.0,
+   258.4,
+   531.6,
+   903.0,
+   1194.2
+  ],
+  "squares_n": 24,
+  "direction_hist": [
+   0.1846,
+   0.0798,
+   0.0894,
+   0.0391,
+   0.0372,
+   0.0983,
+   0.0039,
+   0.0151,
+   0.0142,
+   0.0897,
+   0.0926,
+   0.0703,
+   0.0375,
+   0.0437,
+   0.0264,
+   0.015,
+   0.0207,
+   0.0425
+  ],
+  "direction_entropy": 3.76,
+  "direction_between_peaks": 50.0,
+  "buildings_n": 1157,
+  "roof_shape": {
+   "flat": 2,
+   "hipped": 1
+  }
+ },
+ "genoa": {
+  "source": "OpenStreetMap (ODbL), Genoa, centro storico, style_reference/med_towns/genoa/osm.json",
+  "floors": {
+   "n": 180,
+   "pct": [
+    2.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0
+   ],
+   "share": {
+    "0": 0.006,
+    "1": 0.078,
+    "2": 0.056,
+    "3": 0.05,
+    "4": 0.05,
+    "5": 0.122,
+    "6": 0.217,
+    "7": 0.261,
+    "8": 0.083,
+    "9": 0.044,
+    "10": 0.017,
+    "11": 0.006,
+    "12": 0.006,
+    "15": 0.006
+   }
+  },
+  "footprint_short": [
+   6.5,
+   9.3,
+   14.8,
+   20.3,
+   28.2
+  ],
+  "footprint_long": [
+   9.8,
+   15.1,
+   22.2,
+   32.2,
+   44.0
+  ],
+  "footprint_area": [
+   46.7,
+   92.7,
+   206.6,
+   397.4,
+   652.8
+  ],
+  "block_area": [
+   115.4,
+   296.0,
+   581.0,
+   1196.0,
+   2210.6
+  ],
+  "blocks_n": 165,
+  "street_share": 0.272,
+  "square_area": [
+   69.5,
+   109.9,
+   169.7,
+   304.8,
+   652.5
+  ],
+  "squares_n": 72,
+  "direction_hist": [
+   0.1189,
+   0.0739,
+   0.0414,
+   0.0438,
+   0.0258,
+   0.0548,
+   0.0533,
+   0.0474,
+   0.1155,
+   0.0845,
+   0.0581,
+   0.0339,
+   0.029,
+   0.0206,
+   0.02,
+   0.0558,
+   0.0429,
+   0.0804
+  ],
+  "direction_entropy": 3.99,
+  "direction_between_peaks": 80.0,
+  "buildings_n": 635,
+  "roof_shape": {
+   "dome": 2,
+   "flat": 1,
+   "gabled": 3,
+   "hi": 1,
+   "hipped": 26,
+   "pyramidal": 5
+  }
+ },
+ "naples": {
+  "source": "OpenStreetMap (ODbL), Naples, centro storico (decumani), style_reference/med_towns/naples/osm.json",
+  "floors": {
+   "n": 11,
+   "pct": [
+    3.0,
+    4.0,
+    4.0,
+    5.0,
+    6.0
+   ],
+   "share": {
+    "1": 0.091,
+    "3": 0.091,
+    "4": 0.455,
+    "5": 0.182,
+    "6": 0.091,
+    "9": 0.091
+   }
+  },
+  "footprint_short": [
+   7.0,
+   9.7,
+   13.7,
+   18.5,
+   24.8
+  ],
+  "footprint_long": [
+   11.6,
+   15.8,
+   21.6,
+   30.1,
+   40.8
+  ],
+  "footprint_area": [
+   63.4,
+   106.4,
+   181.3,
+   308.7,
+   507.2
+  ],
+  "block_area": [
+   405.1,
+   1235.0,
+   4485.0,
+   7143.5,
+   12989.1
+  ],
+  "blocks_n": 38,
+  "street_share": 0.115,
+  "square_area": [
+   99.3,
+   125.5,
+   154.6,
+   274.6,
+   1183.8
+  ],
+  "squares_n": 10,
+  "direction_hist": [
+   0.5007,
+   0.023,
+   0.0157,
+   0.0038,
+   0.0055,
+   0.0052,
+   0.0033,
+   0.0076,
+   0.0175,
+   0.3175,
+   0.0429,
+   0.0059,
+   0.0067,
+   0.0047,
+   0.0015,
+   0.0024,
+   0.0035,
+   0.0326
+  ],
+  "direction_entropy": 2.09,
+  "direction_between_peaks": 90.0,
+  "buildings_n": 845,
+  "roof_shape": {
+   "flat": 4
+  }
+ },
+ "palma": {
+  "source": "OpenStreetMap (ODbL), Palma, old town (Cort, Calatrava), style_reference/med_towns/palma/osm.json",
+  "floors": {
+   "n": 17,
+   "pct": [
+    2.6,
+    3.0,
+    4.0,
+    5.0,
+    5.0
+   ],
+   "share": {
+    "1": 0.059,
+    "2": 0.059,
+    "3": 0.235,
+    "4": 0.353,
+    "5": 0.235,
+    "6": 0.059
+   }
+  },
+  "footprint_short": [
+   5.8,
+   8.5,
+   12.7,
+   18.2,
+   25.5
+  ],
+  "footprint_long": [
+   10.4,
+   13.9,
+   19.4,
+   26.7,
+   36.0
+  ],
+  "footprint_area": [
+   46.4,
+   79.5,
+   152.9,
+   283.5,
+   499.4
+  ],
+  "block_area": [
+   263.0,
+   725.2,
+   1497.5,
+   2817.2,
+   4479.6
+  ],
+  "blocks_n": 104,
+  "street_share": 0.157,
+  "square_area": [
+   243.7,
+   354.6,
+   633.9,
+   689.5,
+   1208.1
+  ],
+  "squares_n": 17,
+  "direction_hist": [
+   0.0943,
+   0.0764,
+   0.059,
+   0.0382,
+   0.0221,
+   0.0524,
+   0.0626,
+   0.0459,
+   0.0663,
+   0.085,
+   0.0717,
+   0.0481,
+   0.0281,
+   0.0195,
+   0.0296,
+   0.0779,
+   0.0625,
+   0.0606
+  ],
+  "direction_entropy": 4.06,
+  "direction_between_peaks": 90.0,
+  "buildings_n": 1340,
+  "roof_shape": {
+   "flat": 3,
+   "skillion": 4
+  }
+ }
+}

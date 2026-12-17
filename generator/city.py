@@ -1,0 +1,375 @@
+"""City mode: gotic.plan driven by a profile (profiles/<city>.json), robust to terrain.
+
+    from city import plan, profile
+    P = plan("hills256", seed=0, prof=profile("naples"))
+
+Differences from gotic.py (frozen; this is a profile-driven copy, every RNG call in the same order):
+  - the constants that describe a town (CORE, FORUM, BLOCK_T, DEPTH, FRONTAGE, FLOORS, MATERIALS,
+    PITCHED, SQUARE_AREA, DROP) come from the profile;
+  - the walled core is tried at full size first, exactly as gotic.place_core; only if no site exists it is
+    shrunk in steps of 10% down to profile["core_min"] (default 50%) before failing; the forum shrinks with it;
+  - roman: false gives an organic core: a market square (FORUM) on the flattest central site, with a
+    street stub on each side from which the gate lanes leave; no wall, towers or grid.
+With profiles/barcelona.json and a full-size core the plan equals gotic.plan (selftest: seeds 0, 10, 14).
+
+  ../../.venv/bin/python city.py --selftest
+  ../../.venv/bin/python city.py --figure MAP PROFILE SEED     # images/city_<map>_<profile>_s<seed>.png
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from gotic import (GATE_W, GRID_W, JITTER, MAIN_W, MIN_BLOCK, MIN_PLOT, NEIGHBOURS, RING_W, SELF, SLIVER,
+                   SQUARE_EVERY, SQUARE_SPACING, TOWER, TOWER_EVERY, WALL_T, CUT_TRIES, LANE_W,
+                   connect, cut, gate_lanes, groups, rect, stamp, touching)
+from gotic_stats import label
+from layers import bfs, load
+from village import border
+
+HERE = Path(__file__).resolve().parent
+STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5)
+
+
+def profile(name):
+    p = json.loads((HERE / "profiles" / f"{name}.json").read_text())
+    p["floors"] = {int(k): v for k, v in p["floors"].items()}   # JSON keys are strings; order kept
+    return SimpleNamespace(**p)
+
+
+def sites(L, rng, size, margin):
+    """gotic.place_core for any rectangle size and margin: list of candidates scored on relief and
+    distance to the map centre (rng used only when there is at least one candidate)."""
+    W, D = L["h"].shape
+    m = margin
+    rows = []
+    for cw, cd in (size, size[::-1]):
+        for x0 in range(m, W - cw - m + 1, 4):
+            for z0 in range(m, D - cd - m + 1, 4):
+                if L["buildable"][x0 - m:x0 + cw + m, z0 - m:z0 + cd + m].mean() < 0.98:
+                    continue
+                rows.append((float(L["h"][x0:x0 + cw, z0:z0 + cd].std()),
+                             math.hypot(x0 + cw / 2 - W / 2, z0 + cd / 2 - D / 2), x0, z0, cw, cd))
+    if not rows:
+        return None
+    a = np.array([r[:2] for r in rows])
+    score = a[:, 0] / max(a[:, 0].max(), 1e-9) + a[:, 1] / max(a[:, 1].max(), 1e-9) + 0.2 * rng.random(len(rows))
+    return rows[int(score.argmin())][2:]
+
+
+def place_core(L, rng, p):
+    """Full size first (as gotic), then shrink. Returns (site, scale) or raises."""
+    base = tuple(p.core) if p.roman else tuple(p.forum)
+    m = WALL_T + 2 + RING_W + 1 if p.roman else GATE_W + 4
+    lo = getattr(p, "core_min", 0.5)
+    for s in STEPS:
+        if s < lo - 1e-9:
+            break
+        size = tuple(int(round(v * s / 2)) * 2 for v in base) if s < 1 else base
+        site = sites(L, rng, size, m)
+        if site is not None:
+            return site, s
+    raise RuntimeError("no site for the " + ("Roman core" if p.roman else "market square") + f" even at {lo:.0%}")
+
+
+def roman_core(st, rng, p, forum):
+    """gotic.roman_core with DROP and the (possibly scaled) forum from the profile."""
+    x0, z0, cw, cd = st.core
+    shape = st.street.shape
+    j = lambda: int(rng.integers(-JITTER, JITTER + 1))
+    cx, cz = x0 + cw // 2 + j(), z0 + cd // 2 + j()
+    st.forum = (cx, cz)
+    gx = sorted([x0 + cw // 4 + j(), x0 + 3 * cw // 4 + j()])
+    gz = sorted([z0 + cd // 4 + j(), z0 + 3 * cd // 4 + j()])
+    st.street |= rect(shape, cx - MAIN_W // 2, z0 - WALL_T, MAIN_W, cd + 2 * WALL_T)
+    st.street |= rect(shape, x0 - WALL_T, cz - MAIN_W // 2, cw + 2 * WALL_T, MAIN_W)
+    st.segs += [((cx, z0), (cx, z0 + cd)), ((x0, cz), (x0 + cw, cz))]
+    for x in gx:
+        cuts = [z0] + sorted(gz + [cz]) + [z0 + cd]
+        for a, b in zip(cuts, cuts[1:]):
+            if rng.random() >= p.drop:
+                st.street |= rect(shape, x - GRID_W // 2, a, GRID_W, b - a)
+                st.segs.append(((x, a), (x, b)))
+    for z in gz:
+        cuts = [x0] + sorted(gx + [cx]) + [x0 + cw]
+        for a, b in zip(cuts, cuts[1:]):
+            if rng.random() >= p.drop:
+                st.street |= rect(shape, a, z - GRID_W // 2, b - a, GRID_W)
+                st.segs.append(((a, z), (b, z)))
+    st.square |= rect(shape, cx - forum[0] // 2, cz - forum[1] // 2, *forum)
+    lab, _, _ = label(st.street | st.square)
+    st.street &= lab == lab[cx, cz]
+    st.segs = [sg for sg in st.segs if st.street[(sg[0][0] + sg[1][0]) // 2, (sg[0][1] + sg[1][1]) // 2]]
+    inner = rect(shape, x0, z0, cw, cd)
+    st.wall = rect(shape, x0 - WALL_T, z0 - WALL_T, cw + 2 * WALL_T, cd + 2 * WALL_T) & ~inner
+    st.wall &= ~st.street
+    st.gates = [((cx, z0 - WALL_T - 1), (0, -1)), ((cx, z0 + cd + WALL_T), (0, 1)),
+                ((x0 - WALL_T - 1, cz), (-1, 0)), ((x0 + cw + WALL_T, cz), (1, 0))]
+    t = WALL_T + 2
+    ring = [(x, z0 - t) for x in range(x0 - t, x0 + cw + t - TOWER + 1, TOWER_EVERY)] + \
+           [(x, z0 + cd + t - TOWER) for x in range(x0 - t, x0 + cw + t - TOWER + 1, TOWER_EVERY)] + \
+           [(x0 - t, z) for z in range(z0 - t, z0 + cd + t - TOWER + 1, TOWER_EVERY)] + \
+           [(x0 + cw + t - TOWER, z) for z in range(z0 - t, z0 + cd + t - TOWER + 1, TOWER_EVERY)]
+    st.tower = np.zeros(shape, dtype=bool)
+    for x, z in ring:
+        if all(abs(x + TOWER / 2 - g[0][0]) + abs(z + TOWER / 2 - g[0][1]) > 2 * TOWER + 2 for g in st.gates):
+            st.tower |= rect(shape, x, z, TOWER, TOWER)
+    st.tower &= ~inner
+    st.wall &= ~st.tower
+    st.walled = rect(shape, x0 - t, z0 - t, cw + 2 * t, cd + 2 * t)
+    r = t + RING_W
+    lane = rect(shape, x0 - r, z0 - r, cw + 2 * r, cd + 2 * r) & ~st.walled
+    st.street |= lane & ~st.L["water"]
+    for g, _ in st.gates:
+        st.street |= stamp(shape, [g], GATE_W) & ~st.wall & ~st.tower
+
+
+def market_core(st):
+    """Organic core: the market square itself, a street stub on each side reaching past the point
+    where gotic.gate_lanes starts its routes. No wall, towers or grid."""
+    x0, z0, cw, cd = st.core
+    shape = st.street.shape
+    st.forum = (x0 + cw // 2, z0 + cd // 2)
+    cx, cz = st.forum
+    st.square |= rect(shape, x0, z0, cw, cd)
+    n = WALL_T + RING_W + 3
+    h = GATE_W // 2
+    st.street |= rect(shape, cx - h, z0 - n, GATE_W, n) | rect(shape, cx - h, z0 + cd, GATE_W, n)
+    st.street |= rect(shape, x0 - n, cz - h, n, GATE_W) | rect(shape, x0 + cw, cz - h, n, GATE_W)
+    st.street &= ~st.L["water"]
+    st.gates = [((cx, z0 - 1), (0, -1)), ((cx, z0 + cd), (0, 1)), ((x0 - 1, cz), (-1, 0)), ((x0 + cw, cz), (1, 0))]
+    st.wall = np.zeros(shape, dtype=bool)
+    st.tower = np.zeros(shape, dtype=bool)
+    st.walled = np.zeros(shape, dtype=bool)
+
+
+def subdivide(st, rng, p):
+    """gotic.subdivide with BLOCK_T from the profile."""
+    shape = st.street.shape
+    free = ~st.street & ~st.square & ~st.L["water"] & ~st.walled
+    lab, _, _ = label(free)
+    queue = list(groups(lab).values())
+    while queue:
+        cells = queue.pop()
+        if len(cells) <= rng.uniform(*p.block_t):
+            continue
+        x0, z0 = cells.min(0)
+        x1, z1 = cells.max(0) + 1
+        comp = np.zeros(shape, dtype=bool)
+        comp[tuple(cells.T)] = True
+        for _ in range(CUT_TRIES):
+            pts = cut(cells, comp, rng)
+            if pts is not None:
+                break
+        else:
+            continue
+        lane = stamp(shape, pts, int(rng.integers(LANE_W[0], LANE_W[1] + 1))) & comp
+        st.street |= lane
+        st.segs.append((pts[0], pts[-1]))
+        sub, _, _ = label((comp & ~lane)[x0:x1, z0:z1])
+        queue += [g + (x0, z0) for g in groups(sub).values()]
+
+
+def squares(st, rng, n_blocks, p):
+    """gotic.squares with SQUARE_AREA from the profile."""
+    shape = st.street.shape
+    s = st.street
+    arms = sum(np.roll(s, (dx * 4, dz * 4), (0, 1)).astype(int) for dx, dz in NEIGHBOURS)
+    e = WALL_T + 2 + RING_W + 6
+    x0, z0, cw, cd = st.core
+    near_wall = rect(shape, x0 - e, z0 - e, cw + 2 * e, cd + 2 * e)
+    cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall)
+    chosen = [st.forum]
+    for c in rng.permutation(cand):
+        if len(chosen) > n_blocks // SQUARE_EVERY:
+            break
+        if min(abs(c[0] - a) + abs(c[1] - b) for a, b in chosen) < SQUARE_SPACING:
+            continue
+        chosen.append(tuple(c))
+        area = rng.uniform(*p.square_area)
+        for k in range(int(rng.integers(2, 4))):
+            side = math.sqrt(area / (k + 1))
+            sx = int(side * rng.uniform(0.7, 1.4))
+            sz = max(4, int(area / (k + 1) / max(sx, 1)))
+            ox, oz = rng.integers(-4, 5, size=2)
+            st.square |= rect(shape, c[0] - sx // 2 + ox, c[1] - sz // 2 + oz, sx, sz) & ~st.L["water"] & ~st.walled
+    lab, _, _ = label(st.square)
+    st.square &= np.isin(lab, np.unique(lab[touching(st.street) & st.square]))
+
+
+def plots(st, rng, p):
+    """gotic.plots with DEPTH and FRONTAGE from the profile."""
+    shape = st.street.shape
+    inner = rect(shape, *st.core)
+    free = ~st.street & ~st.square & ~st.L["water"] & (~st.walled | inner) & ~st.wall & ~st.tower
+    blab, bsizes, _ = label(free)
+    reach = np.unique(blab[touching(st.street | st.square) & free])
+    sliver = np.isin(blab, np.intersect1d(1 + np.flatnonzero(bsizes < SLIVER), reach))
+    small = np.isin(blab, np.intersect1d(1 + np.flatnonzero((bsizes >= SLIVER) & (bsizes < MIN_BLOCK)), reach))
+    st.street |= sliver
+    st.square |= small
+    free &= ~sliver & ~small
+    blab, _, _ = label(free)
+    st.block = blab
+    front = free & touching(st.street | st.square)
+    dist, _, _ = bfs(front, allowed=free)
+    depth = rng.integers(p.depth[0], p.depth[1] + 1, size=blab.max() + 1)
+    band = free & (dist < depth[blab])
+    seed_id = np.zeros(shape, dtype=np.int32)
+    taken = np.zeros(shape, dtype=bool)
+    for x, z in rng.permutation(np.argwhere(front)):
+        if taken[x, z]:
+            continue
+        seed_id[x, z] = seed_id.max() + 1
+        r = int(rng.integers(p.frontage[0], p.frontage[1] + 1))
+        box = (slice(max(x - r, 0), x + r + 1), slice(max(z - r, 0), z + r + 1))
+        taken[box] |= blab[box] == blab[x, z]
+    d, nx, nz = bfs(seed_id > 0, allowed=band)
+    lab = np.where(np.isfinite(d), seed_id[np.clip(nx, 0, None), np.clip(nz, 0, None)], 0)
+    sizes = np.bincount(lab.ravel())
+    lab[(sizes < MIN_PLOT)[lab]] = 0
+    st.plots = lab
+    st.courtyard = free & (lab == 0)
+
+
+def heights(st, rng, p):
+    """gotic.heights with FLOORS from the profile."""
+    lab = st.plots
+    ids = np.unique(lab[lab > 0])
+    keys, pr = list(p.floors), np.array(list(p.floors.values()))
+    f = np.zeros(lab.max() + 1)
+    f[ids] = rng.choice(keys, size=len(ids), p=pr / pr.sum())
+    pairs = set()
+    for a, b in ((lab[:-1], lab[1:]), (lab[:, :-1], lab[:, 1:])):
+        m = (a != b) & (a > 0) & (b > 0)
+        pairs |= set(zip(a[m].tolist(), b[m].tolist()))
+    nbr = {i: [] for i in ids.tolist()}
+    for a, b in pairs:
+        nbr[a].append(b)
+        nbr[b].append(a)
+    f = np.array([f[i] if i not in nbr or not nbr[i] else SELF * f[i] + (1 - SELF) * np.mean(f[nbr[i]])
+                  for i in range(len(f))])
+    return np.clip(np.rint(f), min(keys), max(keys)).astype(int)
+
+
+def plan(name, seed=0, prof=None, L=None):
+    p = prof if prof is not None else profile("barcelona")
+    L = L if L is not None else load(name)
+    rng = np.random.default_rng(seed)
+    shape = L["h"].shape
+    st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
+    st.core, scale = place_core(L, rng, p)
+    forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
+    if p.roman:
+        roman_core(st, rng, p, forum)
+    else:
+        forum = st.core[2:]
+        market_core(st)
+    gate_lanes(st, rng)
+    subdivide(st, rng, p)
+    connect(st)
+    n_blocks = len(groups(label(~st.street & ~st.square & ~L["water"] & ~st.walled)[0]))
+    squares(st, rng, n_blocks, p)
+    plots(st, rng, p)
+    floors = heights(st, rng, p)
+    st.placed = [{"type": "square", "fp": [st.forum[0] - forum[0] // 2, st.forum[1] - forum[1] // 2, *forum]}]
+    for i, cells in groups(st.plots).items():
+        (x0, z0), (x1, z1) = cells.min(0), cells.max(0)
+        st.placed.append({"type": "plot", "id": i, "fp": [int(x0), int(z0), int(x1 - x0 + 1), int(z1 - z0 + 1)],
+                          "floors": int(floors[i]), "material": p.materials[int(rng.integers(len(p.materials)))],
+                          "roof": "pitched" if rng.random() < p.pitched else "flat"})
+    core = "none (market square)" if not p.roman else ("full" if scale == 1 else f"shrunk to {scale:.0%}")
+    return {"map": name, "seed": seed, "method": f"city_{p.name}", "state": st, "profile": p.name,
+            "core_used": core, "core_scale": scale}
+
+
+def check(P, p):
+    """gotic.check with the profile's block limit, plus a forum on the street network."""
+    st = P["state"]
+    _, sizes, _ = label(st.street | st.square)
+    assert len(sizes) == 1, f"street network in {len(sizes)} pieces: {sorted(sizes)[-5:]}"
+    near_street = touching(st.street | st.square)
+    for i, cells in groups(st.plots).items():
+        assert near_street[tuple(cells.T)].any(), f"plot {i} has no street frontage"
+    out = np.bincount(st.block[~rect(st.street.shape, *st.core)].ravel())[1:]
+    assert out.max() <= p.block_t[1], f"block of {out.max()} cells outside the core"
+    assert not (st.plots > 0)[st.street | st.square | st.L["water"] | st.wall | st.tower].any()
+    assert (st.street | st.square)[st.forum], "forum not on the street network"
+
+
+def same(a, b):
+    sa, sb = a["state"], b["state"]
+    for k in ("street", "square", "wall", "tower", "walled", "plots", "block", "courtyard"):
+        assert np.array_equal(getattr(sa, k), getattr(sb, k)), k
+    assert sa.segs == sb.segs and sa.placed == sb.placed and tuple(sa.core) == tuple(sb.core) \
+        and tuple(sa.forum) == tuple(sb.forum) and sa.gates == sb.gates
+
+
+def selftest():
+    import gotic
+    L = load("gotic256")
+    for s in (0, 10, 14):
+        a, b = gotic.plan("gotic256", s, L), plan("gotic256", s, profile("barcelona"), L)
+        assert b["core_used"] == "full"
+        same(a, b)
+        check(b, profile("barcelona"))
+        print(f"seed {s}: city.plan(barcelona) == gotic.plan")
+    # shrink: a map with no room for the full core still gets one
+    L2 = load("west256")
+    P = plan("west256", 0, profile("barcelona"), L2)
+    assert P["core_scale"] < 1, P["core_used"]
+    check(P, profile("barcelona"))
+    print("city selftest ok; west256:", P["core_used"])
+
+
+def image(st):
+    W, D = st.street.shape
+    img = np.ones((W, D, 3)) * (0.78, 0.86, 0.70)
+    rng = np.random.default_rng(1)
+    pal = rng.uniform(0.45, 0.85, size=(st.plots.max() + 1, 3)) * (1.0, 0.8, 0.6)
+    img[st.plots > 0] = pal[st.plots[st.plots > 0]]
+    img[st.courtyard] = (0.62, 0.74, 0.52)
+    img[st.street] = (0.97, 0.95, 0.88)
+    img[st.square] = (0.93, 0.85, 0.60)
+    img[st.L["water"]] = (0.35, 0.55, 0.85)
+    img[st.street & st.L["water"]] = (0.55, 0.40, 0.25)
+    img[st.wall] = (0.30, 0.30, 0.30)
+    img[st.tower] = (0.10, 0.10, 0.10)
+    return img
+
+
+def figure(P, out, M=None):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    st = P["state"]
+    fig, ax = plt.subplots(figsize=(8, 8.4))
+    ax.imshow(image(st).transpose(1, 0, 2), origin="lower", interpolation="nearest")
+    t = f"{P['map']}, profile {P['profile']}, seed {P['seed']}; core {P['core_used']}"
+    if M:
+        b = f"{M['block_area'][2]:.0f}" if M["block_area"] else "n/a (no closed block)"
+        t += f"\nblock median {b}, plots {M['floors']['n']}, street share {M['street_share']}, " \
+             f"entropy {M['direction_entropy']}"
+    ax.set_title(t, fontsize=10)
+    ax.set_xlabel("x (blocks)")
+    ax.set_ylabel("z (blocks)")
+    fig.tight_layout()
+    fig.savefig(out, dpi=90)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a == ["--selftest"]:
+        selftest()
+    elif a[:1] == ["--figure"] and len(a) == 4:
+        P = plan(a[1], int(a[3]), profile(a[2]))
+        out = HERE / "images" / f"city_{a[1]}_{a[2]}_s{a[3]}.png"
+        figure(P, out)
+        print(out.relative_to(HERE), P["core_used"])
+    else:
+        sys.exit(__doc__)

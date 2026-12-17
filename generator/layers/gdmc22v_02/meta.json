@@ -1,0 +1,16 @@
+{
+  "name": "gdmc22v_02",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Unit11/generator/worlds/gdmc2022_volcanolarge",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -336,
+    "z0": -176,
+    "x1": -80,
+    "z1": 80
+  },
+  "shape": [
+    256,
+    256
+  ],
+  "scan_seconds": 254.3
+}

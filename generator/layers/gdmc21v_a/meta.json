@@ -1,0 +1,21 @@
+{
+  "name": "gdmc21v_a",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Unit11/generator/worlds/gdmc2021_volcano_base",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -288,
+    "z0": -208,
+    "x1": -32,
+    "z1": 48
+  },
+  "shape": [
+    256,
+    256
+  ],
+  "scan_seconds": 293.6,
+  "cropped_from": "full scan x -400..-32, z -288..64 (not kept)",
+  "offset_in_full": [
+    112,
+    80
+  ]
+}

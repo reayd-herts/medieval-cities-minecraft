@@ -1,0 +1,4 @@
+# Second environment: Python 3.8, for writing Minecraft worlds (write_world*.py, export_layers.py, gdmc_survey.py).
+amulet-core==1.9.19
+amulet-nbt==2.1.1
+numpy==1.23.5

@@ -1,0 +1,81 @@
+{
+ "lakes256": {
+  "offset_in_full": [
+   320,
+   160
+  ],
+  "overlap_with_gotic256": 0.281,
+  "overlap_with_others": {
+   "hills256": 0.141,
+   "west256": 0.0
+  },
+  "seed": 0,
+  "status": "ok",
+  "values": {
+   "block_area_median": 390.0,
+   "footprint_short_median": 9.7,
+   "footprint_long_median": 15.4,
+   "floors_median": 6.0,
+   "square_area_median": 281.0,
+   "street_share": 0.181,
+   "direction_entropy": 3.43
+  },
+  "core": [
+   16,
+   16,
+   80,
+   96
+  ]
+ },
+ "hills256": {
+  "offset_in_full": [
+   112,
+   96
+  ],
+  "overlap_with_gotic256": 0.273,
+  "overlap_with_others": {
+   "lakes256": 0.141,
+   "west256": 0.316
+  },
+  "seed": 0,
+  "status": "ok",
+  "values": {
+   "block_area_median": 770.0,
+   "footprint_short_median": 9.9,
+   "footprint_long_median": 16.1,
+   "floors_median": 6.0,
+   "square_area_median": 373.0,
+   "street_share": 0.157,
+   "direction_entropy": 3.34
+  },
+  "core": [
+   144,
+   52,
+   96,
+   80
+  ]
+ },
+ "west256": {
+  "offset_in_full": [
+   0,
+   208
+  ],
+  "overlap_with_gotic256": 0.0,
+  "overlap_with_others": {
+   "lakes256": 0.0,
+   "hills256": 0.316
+  },
+  "seed": 0,
+  "status": "failed",
+  "error": "RuntimeError: no site for the Roman core"
+ },
+ "real_targets": {
+  "block_area_median": 1732.0,
+  "footprint_short_median": 10.4,
+  "footprint_long_median": 19.7,
+  "floors_median": 6.0,
+  "square_area_median": 518.5,
+  "street_share": 0.143,
+  "direction_entropy": 3.49
+ }
+}
