@@ -1,0 +1,163 @@
+"""Inner evolutionary loop for houses (architecture.md section 12, MSCAI-23).
+
+    python3 generator/judging/loop.py --city barcelona --generations 5 --pop 8 --seed 0
+    python3 generator/judging/loop.py --city barcelona --map toy          # one plot on a flat 32 x 32 map, fast
+
+A population of house genomes is built one house at a time on the same plot and scored by the panel of
+judges (mean of the judges that return a score). The best `elites` go to the next generation unchanged;
+the rest are children from an Operator:
+  RandomMutation   uniform crossover of two parents, then each gene changed with probability `rate`
+  LLMOperator      LMX / OPRO prompt (parents worst to best, with scores and the judges' reasons);
+                   needs an injected client(prompt) -> str, never called otherwise
+One row per generation is appended to results/elements_houses.csv.
+"""
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # run as a script: generator/ on the path
+
+import citypack  # noqa: E402
+from judging.elements import TRIMS, build_house, clean, floor_range, plot_context, random_genome, toy_state  # noqa: E402
+from judging.judges import mean_score, panel  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "results" / "elements_houses.csv"
+FIELDS = ["city", "map", "plot", "seed", "operator", "generation", "best", "mean", "genome", "reasons"]
+
+
+class RandomMutation:
+    name = "random"
+
+    def __init__(self, rate=0.3):
+        self.rate = rate
+
+    def propose(self, parents, n, rng, prof):
+        """parents: [(genome, score, results)] best first. Returns n child genomes."""
+        lo, hi = floor_range(prof)
+        top = parents[:max(2, len(parents) // 2)]
+        out = []
+        for _ in range(n):
+            a, b = (top[int(i)][0] for i in rng.integers(len(top), size=2))
+            g = {k: (a if rng.random() < 0.5 else b)[k] for k in a}
+            for k in g:
+                if rng.random() >= self.rate:
+                    continue
+                if k == "balcony":
+                    g[k] = float(np.clip(g[k] + rng.normal(0, 0.2), 0, 1))
+                elif k == "floors":
+                    g[k] = g[k] + int(rng.choice([-1, 1]))
+                elif k == "trim":
+                    g[k] = int(rng.integers(len(TRIMS)))
+                else:
+                    g[k] = not g[k]
+            g["floors"] = min(max(g["floors"], lo), hi)
+            out.append(clean(g, prof))
+        return out
+
+
+class LLMOperator:
+    """Children from a language model, following LMX (Meyerson et al.) with OPRO's scores in the prompt."""
+
+    name = "llm"
+
+    def __init__(self, client=None, title="a medieval city", n_parents=4, tries=3):
+        self.client, self.title, self.n_parents, self.tries = client, title, n_parents, tries
+
+    def prompt(self, parents):
+        lines = [f"House settings for {self.title}, sorted from worst to best score (0-10), "
+                 "each with the judges' comments. Write one better house as a JSON line."]
+        for g, s, res in reversed(parents[:self.n_parents]):
+            notes = "; ".join(f"{k}: {r['reason']}" for k, r in res.items() if r["score"] is not None)
+            lines += [f"# score {s:.2f}: {notes}", json.dumps(g, sort_keys=True)]
+        return "\n".join(lines) + "\n"
+
+    def propose(self, parents, n, rng, prof):
+        if self.client is None:
+            raise RuntimeError("no language-model client configured: LLMOperator(client=callable(prompt) -> str)")
+        out = []
+        for _ in range(n * self.tries):
+            for line in self.client(self.prompt(parents)).splitlines():
+                try:
+                    out.append(clean(json.loads(line), prof))
+                except (ValueError, KeyError, TypeError):
+                    continue                     # LMX: invalid lines are rejected
+            if len(out) >= n:
+                return out[:n]
+        raise RuntimeError(f"language model gave {len(out)} valid children of {n}")
+
+
+def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None):
+    """Returns the rows written. Each genome is built with the same seed, so its score is fixed and the
+    elites carried over mean the best score never falls."""
+    rng = np.random.default_rng(seed)
+    operator = operator or RandomMutation()
+    judges = judges or panel()
+    cache = {}
+
+    def evaluate(g):
+        key = json.dumps(g, sort_keys=True)
+        if key not in cache:
+            e = build_house(ctx, g, seed)
+            res = {j.name: j.score(e) for j in judges}
+            cache[key] = (mean_score(res), res)
+        return cache[key]
+
+    population = [random_genome(rng, ctx.profile) for _ in range(pop)]
+    rows = []
+    for gen in range(generations):
+        scored = sorted(((g, *evaluate(g)) for g in population), key=lambda t: -t[1])
+        g, s, res = scored[0]
+        rows.append({**(tags or {}), "plot": ctx.pid, "seed": seed, "operator": operator.name, "generation": gen,
+                     "best": s, "mean": round(float(np.mean([t[1] for t in scored])), 3),
+                     "genome": json.dumps(g, sort_keys=True),
+                     "reasons": json.dumps({k: r["reason"] for k, r in res.items()})})
+        if gen < generations - 1:
+            population = [t[0] for t in scored[:elites]] + operator.propose(scored, pop - elites, rng, ctx.profile)
+    if out:
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        new = not out.exists()
+        with out.open("a", newline="") as f:
+            w = csv.DictWriter(f, FIELDS)
+            if new:
+                w.writeheader()
+            w.writerows({k: r.get(k, "") for k in FIELDS} for r in rows)
+    return rows
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("--city", default="barcelona")
+    a.add_argument("--map", default="gotic256", help="a map in generator/layers/, or 'toy'")
+    a.add_argument("--plot", type=int, help="plot id; default a plot with typical frontage (plot_context)")
+    a.add_argument("--generations", type=int, default=5)
+    a.add_argument("--pop", type=int, default=8)
+    a.add_argument("--seed", type=int, default=0)
+    a.add_argument("--out", default=str(OUT))
+    o = a.parse_args(argv)
+    C = citypack.load(o.city, for_tuning=True)          # refuses the held-out city
+    prof = citypack.profile(o.city, for_tuning=True)
+    if o.map == "toy":
+        st = toy_state()
+    else:
+        from city import plan
+        st = plan(o.map, o.seed, prof)["state"]
+    try:
+        photos = C["photos"]("09")
+    except OSError:
+        photos = []                                      # photo folder not on this machine
+    ctx = plot_context(st, o.plot, prof, photos)
+    rows = run(ctx, o.generations, o.pop, o.seed, out=o.out, tags={"city": o.city, "map": o.map})
+    for r in rows:
+        print(f"generation {r['generation']}: best {r['best']:.2f}, mean {r['mean']:.2f}  {r['genome']}")
+    print(f"best house's reasons: {rows[-1]['reasons']}")
+    print(f"-> {o.out}")
+
+
+if __name__ == "__main__":
+    main()

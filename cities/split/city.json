@@ -1,0 +1,15 @@
+{
+ "name": "split",
+ "title": "Split, Diocletian's Palace",
+ "centre": [
+  43.5082,
+  16.4402
+ ],
+ "centre_source": "Peristyle, style_reference/split/scripts/osm_draw.py",
+ "roman": true,
+ "layout": "to measure",
+ "photos": "split/assets",
+ "build": {},
+ "outer_wall": {},
+ "held_out": true
+}

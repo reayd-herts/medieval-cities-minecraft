@@ -1,0 +1,73 @@
+{
+ "name": "barcelona",
+ "title": "Barcelona, Barri Gotic",
+ "centre": [
+  41.383,
+  2.1765
+ ],
+ "centre_source": "generator/city_stats.py TOWNS",
+ "roman": true,
+ "layout": {
+  "core": [
+   96,
+   80
+  ],
+  "core_min": 0.5,
+  "forum": [
+   24,
+   18
+  ],
+  "drop": 0.5,
+  "block_t": [
+   2500,
+   6000
+  ],
+  "depth": [
+   16,
+   24
+  ],
+  "frontage": [
+   5,
+   8
+  ],
+  "square_area": [
+   150,
+   700
+  ],
+  "floors": {
+   "4": 0.038,
+   "5": 0.2,
+   "6": 0.376,
+   "7": 0.237,
+   "8": 0.042
+  },
+  "materials": [
+   "sandstone",
+   "clay_white",
+   "clay_yellow",
+   "clay_orange",
+   "clay_grey"
+  ],
+  "pitched": 0.2,
+  "targets": {
+   "block_area_median": 1732.0,
+   "footprint_short_median": 10.4,
+   "footprint_long_median": 19.7,
+   "floors_median": 6.0,
+   "square_area_median": 518.5,
+   "street_share": 0.143,
+   "direction_entropy": 3.49
+  },
+  "targets_n": {
+   "buildings": null,
+   "floors": 785,
+   "blocks": 74,
+   "squares": 33
+  }
+ },
+ "layout_source": "copy of generator/profiles/barcelona.json",
+ "photos": "barri_gotic/assets",
+ "build": {},
+ "outer_wall": {},
+ "held_out": false
+}

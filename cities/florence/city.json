@@ -1,0 +1,15 @@
+{
+ "name": "florence",
+ "title": "Florence, centro storico",
+ "centre": [
+  43.7714,
+  11.2542
+ ],
+ "centre_source": "Piazza della Repubblica, site of the Roman forum (entered by hand; inside the OSM box 43.760-43.780 N, 11.240-11.266 E of style_reference/florence/scripts/osm_get.py)",
+ "roman": true,
+ "layout": "to measure",
+ "photos": "florence/assets",
+ "build": {},
+ "outer_wall": {},
+ "held_out": false
+}
