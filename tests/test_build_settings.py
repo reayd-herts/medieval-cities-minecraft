@@ -45,3 +45,25 @@ def test_default_build_unchanged_v2_furnished():
 
     m = build(plan_v2("gotic256", 14), 14, furnish=True)
     assert model_hash(m) == "f7bdc0800a20c69a6f969a7b98f5f607d26f40467fefaf2a70804128121bca8a"
+
+
+def test_bays_default_spacing_matches_old_formula():
+    from gotic_build import bays
+
+    def old(n):                       # gotic_build.bays before MSCAI-21
+        if n < 3:
+            return [n // 2]
+        k = (n + 1) // 3
+        return [(n - (3 * k - 2)) // 2 + 3 * i for i in range(k)]
+
+    assert all(bays(n) == bays(n, 3) == old(n) for n in range(1, 100))
+    assert bays(9, 4) == [2, 6]          # piers at both ends
+
+
+def test_build_settings_merge():
+    from style import DEFAULT_BUILD, build_settings
+
+    assert build_settings(None) == DEFAULT_BUILD
+    assert build_settings({"build": {"bay": 4}})["bay"] == 4
+    with pytest.raises(KeyError):
+        build_settings({"build": {"bays": 4}})

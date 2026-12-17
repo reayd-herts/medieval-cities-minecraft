@@ -14,6 +14,7 @@ Only M1Original maps can be written: write_world.py writes Minecraft 1.12.2 lega
 For a profile with no Roman core, gotic_build.roman_wall would still put a gate lintel over the
 streets round st.core (the market square); the build gets a copy of the state with the core moved
 off the map, so the wall pass draws nothing. The plan itself is unchanged.
+The profile's optional "build" section sets the building and terrain settings (style.py).
 """
 
 import json
@@ -27,6 +28,7 @@ import numpy as np
 from build import save
 from city import check as check_plan, plan, profile
 from gotic_build import build, check
+from style import build_settings
 
 HERE = Path(__file__).resolve().parent
 
@@ -40,7 +42,7 @@ def main(name, prof, seed):
     if not p.roman:
         Pb["state"] = SimpleNamespace(**vars(st))
         Pb["state"].core = (-100, -100, 0, 0)
-    m = build(Pb, seed)
+    m = build(Pb, seed, settings=build_settings(p))
     check(m, st)
     out = save(m, P, f"city_{name}_{prof}_s{seed}")
     np.save(out / "plots.npy", st.plots)
@@ -85,14 +87,14 @@ def main_v2(name, prof, seed):
         plan_ok = f"fail: {e}"
     tag = f"city_{name}_{prof}_s{seed}_v2"
     assert not (HERE / "builds" / tag).exists(), f"builds/{tag} exists; not overwritten"
-    m = build(for_build(P, p), seed, furnish=True)
+    m = build(for_build(P, p), seed, furnish=True, settings=build_settings(p))
     check(m, st)
     F = m.furniture
     reached = check_furniture(m, st, F)
     net = st.street | st.square
     f = feet_light(m, st, m.hs, net)
     walk = walkable(m, net, m.hs)
-    m0 = build(for_build(P0, p), seed)
+    m0 = build(for_build(P0, p), seed, settings=build_settings(p))
     r0 = door_reach(m0, P0["state"], m0.hs)
     r1 = door_reach(m, st, m.hs, F.walk0)
     r2 = door_reach(m, st, m.hs, F.walk)

@@ -425,7 +425,7 @@ cities/<city>/
 
 ## 11. Settings and the judge each affects
 
-Today the layout settings are in the profile, but the building and terrain settings are constants in `gotic_build.py` (MSCAI-21 moves them into a `build` section of the profile). The genome is everything in this table.
+The layout settings are in the profile. The building and terrain settings are in `generator/style.py` (`DEFAULT_BUILD`, with a comment naming the judge each mainly affects); a profile may override any of them in an optional `build` section, merged by `style.build_settings` and passed as `gotic_build.build(..., settings=...)` (`city_build.py` does this). With the defaults the build is unchanged: `tests/test_build_settings.py` checks the block model's hash. The genome is everything in this table.
 
 | Setting | Current value | Where | Judge mainly affected |
 |---|---|---|---|
@@ -435,13 +435,13 @@ Today the layout settings are in the profile, but the building and terrain setti
 | Square sizes | 150–700 | profile | Functionality, Likeness |
 | Floor distribution | real shares, 4–8 | profile | Likeness, Aesthetics |
 | Materials, pitched-roof share | 5 materials, 0.2 | profile | Likeness, Aesthetics |
-| Ground floor, storey height | 5, 4 | constant (MSCAI-21) | Aesthetics |
-| Bay spacing | 3 | constant (MSCAI-21) | Aesthetics, Likeness |
-| Balcony / shop / shutter / long-balcony shares | 0.3–0.9, 0.7, 0.6, 0.4 | constant (MSCAI-21) | Likeness, Aesthetics |
-| Roof steps | 2 | constant (MSCAI-21) | Aesthetics |
-| Roman wall, tower height | 10, 14 | constant (MSCAI-21) | Narrative, Likeness |
-| Lamp spacing | 8 | constant (MSCAI-21) | Functionality (light at night) |
-| Street smoothing window, maximum step | 5 × 5, 1 | constant (MSCAI-21) | Adaptability, Functionality |
+| Ground floor, storey height | 5, 4 | build: `ground_floor`, `storey` | Aesthetics |
+| Bay spacing | 3 | build: `bay` | Aesthetics, Likeness |
+| Balcony / shop / shutter / long-balcony shares | 0.8 any, 0.3–0.9, 0.7, 0.6, 0.4 | build: `balcony_chance`, `balcony_share`, `shop`, `shutters`, `long_balcony` | Likeness, Aesthetics |
+| Roof steps | 2 | build: `roof_steps` | Aesthetics |
+| Roman wall, tower height | 10, 14 | build: `wall_h`, `tower_h` | Narrative, Likeness |
+| Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
+| Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
 | Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | new (MSCAI-22) | Adaptability |
 | Outer wall: height, tower spacing, distance from houses, follow water, keep Roman wall | — | new (MSCAI-24) | Narrative, Likeness, Adaptability |
 

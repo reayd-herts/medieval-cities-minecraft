@@ -28,14 +28,11 @@ import numpy as np
 from build import Model, save
 from gotic import NEIGHBOURS, groups, plan, rect
 from layers import bfs
+from style import DEFAULT_BUILD
 
 HERE = Path(__file__).resolve().parent
 
-GF, STOREY = 5, 4                 # ground floor and upper floor heights (D37)
-WALL_H, TOWER_H = 10, 14
-LAMP_EVERY = 8
-ROOF_STEPS = 2                    # low hipped roofs: at most 2 steps up from the eaves
-STREET_CLEAR = 4                  # air above the paving
+# heights, shares and spacings are settings (style.DEFAULT_BUILD; build(..., settings=...))
 
 # legacy data -> modern state, checked with PyMCTranslate (1.12.2)
 STAIRS = {"+x": 0, "-x": 1, "+z": 2, "-z": 3}     # facing = tall side; +4 upside down
@@ -63,16 +60,18 @@ PALETTE = {
 }
 
 
-def street_heights(st, flats=()):
+def street_heights(st, flats=(), settings=None):
     """Street surface height: terrain on land, one above the water on bridges, smoothed by
-    the median of the street cells within 2 (removes one-cell bumps and dips), each mask in
-    `flats` (v2: the plaza, each park) set to its own median, then raised where needed so no
-    step between street cells exceeds 1."""
+    the median of the street cells within `street_smooth` (2: removes one-cell bumps and dips),
+    each mask in `flats` (v2: the plaza, each park) set to its own median, then raised where
+    needed so no step between street cells exceeds `street_step` (1)."""
+    s = settings or DEFAULT_BUILD
+    r = s["street_smooth"]
     from numpy.lib.stride_tricks import sliding_window_view
     L = st.L
     net = st.street | st.square
     raw = np.where(net, np.where(L["water"], L["h_w"] + 1, L["h"]), np.nan).astype(float)
-    win = sliding_window_view(np.pad(raw, 2, constant_values=np.nan), (5, 5))
+    win = sliding_window_view(np.pad(raw, r, constant_values=np.nan), (2 * r + 1, 2 * r + 1))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)          # all-NaN windows away from streets
         hs = np.where(L["water"], raw, np.round(np.nanmedian(win, axis=(2, 3))))
@@ -81,7 +80,7 @@ def street_heights(st, flats=()):
     hs[~net] = -np.inf
     for _ in range(64):
         p = np.pad(hs, 1, constant_values=-np.inf)
-        lift = np.maximum.reduce([p[2:, 1:-1], p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2]]) - 1
+        lift = np.maximum.reduce([p[2:, 1:-1], p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2]]) - s["street_step"]
         new = np.where(net, np.maximum(hs, lift), hs)
         if (new == hs).all():
             break
@@ -89,7 +88,7 @@ def street_heights(st, flats=()):
     return np.where(net, hs, np.nan)
 
 
-def pave(m, st, hs, area):
+def pave(m, st, hs, area, settings=None):
     """Stone paving (smooth stone; squares in a stone-brick grid), bridges with a low wall."""
     L = st.L
     W, D = hs.shape
@@ -102,7 +101,7 @@ def pave(m, st, hs, area):
             m.set(x, y, z, "stonebrick")
         else:
             m.set(x, y, z, "double_stone_slab", 8)
-        m.column_air(x, z, y + 1, max(y, int(L["h"][x, z])) + STREET_CLEAR)
+        m.column_air(x, z, y + 1, max(y, int(L["h"][x, z])) + (settings or DEFAULT_BUILD)["street_clear"])
         m.surf[x, z] = y
         if L["water"][x, z]:
             for dx, dz in NEIGHBOURS:
@@ -137,14 +136,14 @@ def runs(cells, d):
     return out + [cur]
 
 
-def bays(n):
-    """Window positions in a run of n cells: one every 3, centred, piers at both ends.
+def bays(n, every=3):
+    """Window positions in a run of n cells: one every `every`, centred, piers at both ends.
     Runs of 1-2 cells (the steps of a diagonal street front) get one window each."""
     if n < 3:
         return [n // 2]
-    k = (n + 1) // 3
-    start = (n - (3 * k - 2)) // 2
-    return [start + 3 * i for i in range(k)]
+    k = (n - 2 + every) // every
+    start = (n - (every * (k - 1) + 1)) // 2
+    return [start + every * i for i in range(k)]
 
 
 def ahead(st, x, z, d, need=3):
@@ -158,9 +157,11 @@ def ahead(st, x, z, d, need=3):
     return True
 
 
-def building(m, st, pid, cells, info, hs, rng, log):
+def building(m, st, pid, cells, info, hs, rng, log, settings=None):
     """One plot: levelled ground, walls, floors, façades, roof. Records doors and
     balconies in `log` for the self-test."""
+    S = settings or DEFAULT_BUILD
+    GF, STOREY, LAMP_EVERY = S["ground_floor"], S["storey"], S["lamp_every"]
     W, D = st.plots.shape
     net = st.street | st.square
     cellset = set(map(tuple, cells))
@@ -197,8 +198,10 @@ def building(m, st, pid, cells, info, hs, rng, log):
     yr = base + GF + STOREY * (F - 1)
     wall = WALLS[info["material"]]
     trim, cornice, tslab = TRIMS[int(rng.integers(len(TRIMS)))]
-    style = {"balcony": float(rng.uniform(0.3, 0.9)) if rng.random() < 0.8 else 0.0,
-             "long1": rng.random() < 0.4, "shop": rng.random() < 0.7, "shutters": rng.random() < 0.6}
+    # the draw order is fixed (the default build's hash depends on it): any-balconies, share, long, shop, shutters
+    style = {"balcony": float(rng.uniform(*S["balcony_share"])) if rng.random() < S["balcony_chance"] else 0.0,
+             "long1": rng.random() < S["long_balcony"], "shop": rng.random() < S["shop"],
+             "shutters": rng.random() < S["shutters"]}
     if info.get("plaza"):             # v2: the plaza's uniform façades (balconies on every upper window, shops, shutters)
         trim, cornice, tslab = TRIMS[0]
         style = {"balcony": 1.0, "long1": False, "shop": True, "shutters": True}
@@ -224,7 +227,7 @@ def building(m, st, pid, cells, info, hs, rng, log):
             if kind != "party":
                 bykey.setdefault((d, kind), []).append(c)
     bay_cells = {(run[i], d) for (d, kind), cs in bykey.items() if kind == "street"
-                 for run in runs(cs, d) for i in bays(len(run))}
+                 for run in runs(cs, d) for i in bays(len(run), S["bay"])}
     door = min(front, key=lambda cd: (abs(hs[cd[0][0] + cd[1][0], cd[0][1] + cd[1][1]] - base), cd not in bay_cells, cd))
     (x, z), d = door
     opening(x, z, d, range(base + 1, base + 4), [("dark_oak_door", DOOR[DIR[d]]), ("dark_oak_door", 8), ("glass_pane", 0)])
@@ -233,7 +236,7 @@ def building(m, st, pid, cells, info, hs, rng, log):
     for (d, kind), cs in bykey.items():
         n = DIR[d]
         for run in runs(cs, d):
-            pos = set(bays(len(run)))
+            pos = set(bays(len(run), S["bay"]))
             long1 = kind == "street" and style["long1"] and len(floors) > 2
             for i, (x, z) in enumerate(run):
                 ox, oz = x + d[0], z + d[1]
@@ -295,17 +298,17 @@ def building(m, st, pid, cells, info, hs, rng, log):
         if kind != "street":
             continue
         for run in runs(cs, d):
-            pos = set(bays(len(run)))
+            pos = set(bays(len(run), S["bay"]))
             for j in {0, len(run) - 1} - pos:
                 x, z = run[j]
                 for y in range(base + GF + 1, yr):
                     m.set(x, y, z, *trim)
 
-    roof(m, st, cells, faces, yr, wall, info["roof"], rng)
+    roof(m, st, cells, faces, yr, wall, info["roof"], rng, S["roof_steps"])
     return base
 
 
-def roof(m, st, cells, faces, yr, wall, kind, rng):
+def roof(m, st, cells, faces, yr, wall, kind, rng, steps=2):
     """Flat roof terrace (parapet, stair hut, chimney) or a low hipped roof of brick stairs."""
     shape = st.plots.shape
     perim = np.zeros(shape, dtype=bool)
@@ -336,10 +339,10 @@ def roof(m, st, cells, faces, yr, wall, kind, rng):
                 m.set(x, y, z, "brick_block")
         return
     for x, z in cells:
-        k = int(min(d[x, z], ROOF_STEPS))
+        k = int(min(d[x, z], steps))
         for y in range(yr + 1, yr + 1 + k):
             m.set(x, y, z, "brick_block")
-        if k == ROOF_STEPS:
+        if k == steps:
             m.set(x, yr + 1 + k, z, "brick_block")
             continue
         v = (x - nx[x, z], z - nz[x, z])
@@ -349,8 +352,10 @@ def roof(m, st, cells, faces, yr, wall, kind, rng):
         m.set(x, yr + 1 + k, z, "brick_stairs", STAIRS[DIR[up]])
 
 
-def roman_wall(m, st, hs, rng):
+def roman_wall(m, st, hs, rng, settings=None):
     """Stone wall 10 high with a crenellated walk, towers 14 high, a lintel over each gate."""
+    S = settings or DEFAULT_BUILD
+    WALL_H, TOWER_H = S["wall_h"], S["tower_h"]
     L = st.L
     for mask, top in ((st.wall, WALL_H), (st.tower, TOWER_H)):
         for x, z in zip(*np.nonzero(mask)):
@@ -382,31 +387,33 @@ def test_block(st):
     return best
 
 
-def build(P, seed=0, block=None, furnish=False):
-    """P from gotic.plan, or from landmarks.plan_v2 (then the arcade, church and v2 furniture are built)."""
+def build(P, seed=0, block=None, furnish=False, settings=None):
+    """P from gotic.plan, or from landmarks.plan_v2 (then the arcade, church and v2 furniture are built).
+    `settings`: building and terrain settings over style.DEFAULT_BUILD (style.build_settings)."""
+    S = {**DEFAULT_BUILD, **(settings or {})}
     st = P["state"]
     v2 = getattr(st, "v2", False)
     m = Model(st.L)
     rng = np.random.default_rng(seed)
-    hs = street_heights(st, [st.plaza] + [st.park == i for i in range(1, int(st.park.max()) + 1)] if v2 else ())
+    hs = street_heights(st, [st.plaza] + [st.park == i for i in range(1, int(st.park.max()) + 1)] if v2 else (), S)
     area = np.ones(st.plots.shape, dtype=bool)
     if block is not None:
         own = st.block == block
         area = rect(own.shape, *(np.argwhere(own).min(0) - 6), *(np.ptp(np.argwhere(own), 0) + 13))
-    pave(m, st, hs, area)
+    pave(m, st, hs, area, S)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
     for pid, cells in groups(st.plots).items():
         if block is not None and st.block[tuple(cells[0])] != block:
             continue
-        log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log)
+        log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, S)
     for b, cells in groups(st.block * (st.courtyard & area)).items():   # courtyards: grass at the block's median ground
         y = int(np.median([log["base"].get(int(i), np.nan) for i in np.unique(st.plots[st.block == b]) if i]
                           or [np.median(st.L["h"][tuple(cells.T)])]))
         for x, z in cells:
             level(m, x, z, y, ("grass", 0))
     if block is None:
-        roman_wall(m, st, hs, rng)
+        roman_wall(m, st, hs, rng, S)
     if v2:                            # before the furniture, so its walk map sees piers and church walls
         import landmarks
         log.update(arcade_piers=0, arcade_lanterns=0)
