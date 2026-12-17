@@ -1,16 +1,16 @@
-"""Build one element alone, from a plan and a small genome (architecture.md section 12).
+"""Build one element alone, from a plan and a genome (architecture.md section 12).
 
 Only houses so far. A house is gotic_build.building() on a single plot, with the street around it paved.
 
     ctx = plot_context(P["state"], prof=citypack.profile("barcelona"))   # once per plan (street heights)
-    e = build_house(ctx, {"balcony": 0.6, "long_balcony": False, "shop": True, "shutters": True,
-                          "trim": 0, "floors": 6})
+    e = build_house(ctx, default_genome(ctx))
 
-The house genome is passed WITHOUT editing gotic_build.py (another ticket owns it, MSCAI-21): building()
-draws its façade style from the RNG at the start (trim, balcony gate, balcony share, long balcony, shop,
-shutters, in that order), so GenomeRNG answers those draws from the genome and hands every later draw to
-a seeded numpy generator. The number of floors goes in through a copy of the plot's info dict.
-When MSCAI-21 moves these settings into the profile, GenomeRNG can go.
+The house genome (GENES) holds every build setting of style.DEFAULT_BUILD that changes a single house,
+made deterministic: a share becomes 0 or 1 (on/off) and the balcony range a single value. It goes in through
+building()'s `settings` argument; gotic_build.py is not edited. Only the trim has no setting: building() draws
+it first with rng.integers, so GenomeRNG answers that one draw from the genome and hands every later draw
+(which windows get a balcony) to a seeded numpy generator. The number of floors goes in through a copy of
+the plot's info dict.
 """
 
 from types import SimpleNamespace
@@ -19,53 +19,105 @@ import numpy as np
 from build import Model
 from gotic import NEIGHBOURS, groups
 from gotic_build import TRIMS, building, pave, street_heights
-
-# ground-floor and upper-floor heights as gotic_build uses them (constants there today; style.DEFAULT_BUILD
-# after MSCAI-21, whose defaults are the same), kept here so this file imports from either version
-GF, STOREY = 5, 4
+from style import DEFAULT_BUILD
 
 ASSET = "09_facades"          # the photographs a likeness judge compares a house with
 
+# gene: ("int", lo, hi) | ("float", lo, hi) | ("bool",) | ("choice", options); floors come from the profile
+GENES = {
+    "floors": ("int", None, None),
+    "ground_floor": ("int", 4, 7),
+    "storey": ("int", 4, 6),           # 3 would put the upper windows into the next floor
+    "bay": ("int", 2, 6),
+    "balcony": ("float", 0.0, 1.0),    # share of upper windows with a balcony; 0 = no balconies
+    "long_balcony": ("bool",),
+    "shop": ("bool",),
+    "shutters": ("bool",),
+    "trim": ("int", 0, len(TRIMS) - 1),
+    "lamp_every": ("int", 2, 12),
+    "roof_steps": ("int", 1, 4),
+    "plot_levels": ("int", 1, 3),
+    "foundation": ("choice", ("cut_fill", "plinth")),
+}
+
 
 class GenomeRNG:
-    """numpy Generator stand-in: the first draws of building() come from the genome, the rest from `seed`."""
+    """numpy Generator stand-in: the trim draw comes from the genome, every other draw from `seed`."""
 
     def __init__(self, genome, seed=0):
         self._rng = np.random.default_rng(seed)
-        on = genome["balcony"] > 0
-        self._q = {"integers": [int(genome["trim"])],
-                   "uniform": [float(genome["balcony"])] if on else [],
-                   "random": [0.0 if x else 1.0 for x in (on, genome["long_balcony"], genome["shop"],
-                                                          genome["shutters"])]}
+        self._trim = [int(genome["trim"])]
+
+    def integers(self, *a, **k):
+        return self._trim.pop() if self._trim else self._rng.integers(*a, **k)
 
     def __getattr__(self, name):
-        q = self._q.get(name)
-        if q:
-            return lambda *a, **k: q.pop(0)
         return getattr(self._rng, name)
+
+
+def settings(genome):
+    """building()'s settings for one house: DEFAULT_BUILD with the genome over it, every share 0 or 1."""
+    b = float(genome["balcony"])
+    on = lambda k: 1.0 if genome[k] else 0.0  # noqa: E731
+    return {**DEFAULT_BUILD, **{k: genome[k] for k in ("ground_floor", "storey", "bay", "lamp_every", "roof_steps",
+                                                       "plot_levels", "foundation")},
+            "balcony_chance": 1.0 if b > 0 else 0.0, "balcony_share": (b, b),
+            "long_balcony": on("long_balcony"), "shop": on("shop"), "shutters": on("shutters")}
 
 
 def floor_range(prof):
     return min(prof.floors), max(prof.floors)
 
 
+def bounds(k, prof):
+    kind, *r = GENES[k]
+    return floor_range(prof) if k == "floors" else r
+
+
+def default_genome(ctx):
+    """The house the default settings describe on ctx's plot: each share above one half is on, the balcony
+    share is the middle of its range, floors as planned."""
+    D = DEFAULT_BUILD
+    return {"floors": int(ctx.info["floors"]), "ground_floor": D["ground_floor"], "storey": D["storey"],
+            "bay": D["bay"], "balcony": round(sum(D["balcony_share"]) / 2, 2),
+            "long_balcony": D["long_balcony"] > 0.5, "shop": D["shop"] > 0.5, "shutters": D["shutters"] > 0.5,
+            "trim": 0, "lamp_every": D["lamp_every"], "roof_steps": D["roof_steps"], "plot_levels": D["plot_levels"],
+            "foundation": D["foundation"]}
+
+
 def random_genome(rng, prof):
-    """A house as gotic_build would draw it, with floors from the city's real floor distribution."""
-    fl = list(prof.floors)
-    p = np.array([prof.floors[k] for k in fl], dtype=float)
-    return {"balcony": round(float(rng.uniform(0.3, 0.9)), 2) if rng.random() < 0.8 else 0.0,
-            "long_balcony": bool(rng.random() < 0.4), "shop": bool(rng.random() < 0.7),
-            "shutters": bool(rng.random() < 0.6), "trim": int(rng.integers(len(TRIMS))),
-            "floors": int(rng.choice(fl, p=p / p.sum()))}
+    """Every gene uniform in its range, except floors (the city's real floor distribution)."""
+    g = {}
+    for k, (kind, *r) in GENES.items():
+        if k == "floors":
+            fl = list(prof.floors)
+            p = np.array([prof.floors[f] for f in fl], dtype=float)
+            g[k] = int(rng.choice(fl, p=p / p.sum()))
+        elif kind == "int":
+            g[k] = int(rng.integers(r[0], r[1] + 1))
+        elif kind == "float":
+            g[k] = round(float(rng.uniform(*r)), 2) if rng.random() < 0.8 else 0.0
+        elif kind == "bool":
+            g[k] = bool(rng.random() < 0.5)
+        else:
+            g[k] = r[0][int(rng.integers(len(r[0])))]
+    return g
 
 
 def clean(genome, prof):
     """Validate and clip a proposed genome (e.g. from a language model); raises on missing keys."""
-    lo, hi = floor_range(prof)
-    return {"balcony": round(min(max(float(genome["balcony"]), 0.0), 1.0), 2),
-            "long_balcony": bool(genome["long_balcony"]), "shop": bool(genome["shop"]),
-            "shutters": bool(genome["shutters"]), "trim": min(max(int(genome["trim"]), 0), len(TRIMS) - 1),
-            "floors": min(max(int(genome["floors"]), lo), hi)}
+    g = {}
+    for k, (kind, *_) in GENES.items():
+        v = genome[k]
+        if kind in ("int", "float"):
+            lo, hi = bounds(k, prof)
+            g[k] = min(max(int(v), lo), hi) if kind == "int" else round(min(max(float(v), lo), hi), 2)
+        elif kind == "bool":
+            g[k] = bool(v)
+        else:
+            opts = GENES[k][1]
+            g[k] = v if v in opts else opts[0]
+    return g
 
 
 def street_fronts(st, cells):
@@ -78,9 +130,10 @@ def street_fronts(st, cells):
                   and net[x + d[0], z + d[1]])
 
 
-def plot_context(st, pid=None, prof=None, photos=(), margin=6):
+def plot_context(st, pid=None, prof=None, photos=(), targets=None, margin=6):
     """What every house build on one plot shares. pid None: a typical plot, the one whose street frontage is
-    closest to the top of the city's frontage range (lowest id on a tie)."""
+    closest to the top of the city's frontage range (lowest id on a tie). `targets`: the city pack's
+    "house_targets" (what the judges compare a house with)."""
     plots = groups(st.plots)
     if pid is None:
         top = max(prof.frontage) if prof is not None else 8
@@ -92,7 +145,8 @@ def plot_context(st, pid=None, prof=None, photos=(), margin=6):
     area[lo[0]:hi[0], lo[1]:hi[1]] = True
     info = next(p for p in st.placed if p["type"] == "plot" and p["id"] == pid)
     return SimpleNamespace(st=st, hs=street_heights(st), pid=int(pid), cells=cells, info=info, area=area,
-                           profile=prof, photos=list(photos), fronts=street_fronts(st, cells))
+                           profile=prof, photos=list(photos), fronts=street_fronts(st, cells),
+                           targets=dict(targets or {}))
 
 
 def build_house(ctx, genome, seed=0):
@@ -102,14 +156,16 @@ def build_house(ctx, genome, seed=0):
     pave(m, st, ctx.hs, ctx.area)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = dict(ctx.info, floors=int(genome["floors"]))
-    base = building(m, st, ctx.pid, ctx.cells, info, ctx.hs, GenomeRNG(genome, seed), log)
+    S = settings(genome)
+    base = building(m, st, ctx.pid, ctx.cells, info, ctx.hs, GenomeRNG(genome, seed), log, S)
     log["base"][ctx.pid] = base
     m.log, m.hs = log, ctx.hs
     F = info["floors"]
     return SimpleNamespace(kind="house", asset=ASSET, m=m, st=st, hs=ctx.hs, pid=ctx.pid, cells=ctx.cells,
                            area=ctx.area, fronts=ctx.fronts, profile=ctx.profile, genome=dict(genome),
-                           base=base, floors=[base] + [base + GF + STOREY * k for k in range(F - 1)],
-                           photos=ctx.photos, renders=[])
+                           base=base, settings=S, gf=S["ground_floor"], storey=S["storey"],
+                           floors=[base] + [base + S["ground_floor"] + S["storey"] * k for k in range(F - 1)],
+                           photos=ctx.photos, renders=[], targets=ctx.targets)
 
 
 def toy_state(size=32, front=8, depth=12, street=5):
