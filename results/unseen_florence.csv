@@ -1,0 +1,19 @@
+judge,setting,mean,sd,n
+Proportion,start,6.412,0.506,69
+Proportion,evolved,7.463,0.525,69
+Rhythm,start,4.238,1.129,69
+Rhythm,evolved,8.949,0.769,69
+Features,start,8.201,0.881,69
+Features,evolved,9.53,0.0,69
+Light,start,6.336,0.872,69
+Light,evolved,8.947,0.755,69
+Door,start,10.0,0.0,69
+Door,evolved,10.0,0.0,69
+Walk,start,9.893,0.311,69
+Walk,evolved,10.0,0.0,69
+Earth,start,7.031,2.197,69
+Earth,evolved,7.903,1.917,69
+Panel,start,4.399,1.516,69
+Panel,evolved,6.891,1.696,69
+Panel (no light),start,4.393,1.514,69
+Panel (no light),evolved,6.828,1.666,69

@@ -1,0 +1,194 @@
+{
+ "plots": {
+  "n": 69,
+  "p": 6.494193889902272e-13,
+  "rank_biserial": 0.996,
+  "mean_diff": 2.492,
+  "median_diff": 2.356,
+  "cohen_dz": 1.863,
+  "better": 68,
+  "worse": 1
+ },
+ "maps": {
+  "n": 23,
+  "p": 2.384185791015625e-07,
+  "rank_biserial": 1.0,
+  "mean_diff": 2.492,
+  "median_diff": 2.67,
+  "cohen_dz": 2.815,
+  "better": 23,
+  "worse": 0
+ },
+ "plots_no_light": {
+  "n": 69,
+  "p": 6.494193889902272e-13,
+  "rank_biserial": 0.996,
+  "mean_diff": 2.434,
+  "median_diff": 2.203,
+  "cohen_dz": 1.835,
+  "better": 68,
+  "worse": 1
+ },
+ "per_seed": {
+  "0": {
+   "n": 69,
+   "p": 5.449217180142782e-13,
+   "rank_biserial": 0.999,
+   "mean_diff": 2.484,
+   "median_diff": 2.221,
+   "cohen_dz": 1.889,
+   "better": 68,
+   "worse": 1
+  },
+  "1": {
+   "n": 69,
+   "p": 7.08809103233079e-13,
+   "rank_biserial": 0.994,
+   "mean_diff": 2.496,
+   "median_diff": 2.432,
+   "cohen_dz": 1.842,
+   "better": 68,
+   "worse": 1
+  },
+  "2": {
+   "n": 69,
+   "p": 7.08809103233079e-13,
+   "rank_biserial": 0.994,
+   "mean_diff": 2.496,
+   "median_diff": 2.432,
+   "cohen_dz": 1.842,
+   "better": 68,
+   "worse": 1
+  }
+ },
+ "judges": {
+  "proportion": {
+   "n": 69,
+   "p": 4.852307137858509e-13,
+   "rank_biserial": 1.0,
+   "mean_diff": 1.051,
+   "median_diff": 1.03,
+   "cohen_dz": 18.286,
+   "better": 69,
+   "worse": 0
+  },
+  "rhythm": {
+   "n": 69,
+   "p": 3.4730072727749834e-13,
+   "rank_biserial": 1.0,
+   "mean_diff": 4.711,
+   "median_diff": 4.65,
+   "cohen_dz": 4.452,
+   "better": 69,
+   "worse": 0
+  },
+  "features": {
+   "n": 69,
+   "p": 1.4570524749160617e-11,
+   "rank_biserial": 0.967,
+   "mean_diff": 1.329,
+   "median_diff": 1.63,
+   "cohen_dz": 1.508,
+   "better": 60,
+   "worse": 4
+  },
+  "light": {
+   "n": 69,
+   "p": 5.213689578840621e-13,
+   "rank_biserial": 1.0,
+   "mean_diff": 2.611,
+   "median_diff": 2.62,
+   "cohen_dz": 2.819,
+   "better": 69,
+   "worse": 0
+  },
+  "door": {
+   "n": 69,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0
+  },
+  "walk": {
+   "n": 69,
+   "p": 0.005033508200606249,
+   "rank_biserial": 1.0,
+   "mean_diff": 0.107,
+   "median_diff": 0.0,
+   "cohen_dz": 0.343,
+   "better": 10,
+   "worse": 0
+  },
+  "earth": {
+   "n": 69,
+   "p": 0.00037850284640449057,
+   "rank_biserial": 0.519,
+   "mean_diff": 0.872,
+   "median_diff": 0.44,
+   "cohen_dz": 0.517,
+   "better": 40,
+   "worse": 22
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.0,
+   "bay": 4,
+   "floors": 3,
+   "foundation": "plinth",
+   "ground_floor": 6,
+   "lamp_every": 3,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 2,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 1
+  },
+  "1": {
+   "balcony": 0.0,
+   "bay": 4,
+   "floors": 6,
+   "foundation": "plinth",
+   "ground_floor": 6,
+   "lamp_every": 6,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 1,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 1
+  },
+  "2": {
+   "balcony": 0.0,
+   "bay": 4,
+   "floors": 3,
+   "foundation": "plinth",
+   "ground_floor": 6,
+   "lamp_every": 6,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 2,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 0
+  }
+ },
+ "city": "florence",
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "split": "not judged: Split pack has no layout and no house_targets"
+}
