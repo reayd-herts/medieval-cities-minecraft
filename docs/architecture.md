@@ -380,10 +380,10 @@ Check with `sha256sum generator/gotic.py generator/gotic_stats.py generator/laye
 The project aim (README) includes parts that are **not in the code yet**. They are listed here so the design above can be read against them.
 
 - **Genetic algorithm with a language-model operator (planned; Jira epic MSCAI-3).** The genome would be the numeric style settings of a profile (`block_t`, `depth`, `frontage`, `square_area`, `floors`, `materials`, `pitched`, `drop`, ...). A language model would propose changed settings from the best parents, and the fitness would come from the judging panel. `city.plan` already takes a profile, so a GA would sit above it: profile → `city.plan` → `city_build` → render → judge.
-- **Judging panel (planned; epic MSCAI-4).** Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
+- **Judging panel (planned; epic MSCAI-4).** Element-level program judges for houses and an inner loop now exist (section 12); the city-level panel does not. Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
 - **Aqueduct (planned; Jira MSCAI-20).** No aqueduct code exists. The route finder (`village.dijkstra`) and the terrain layers are what it would build on.
 - **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone bridges are not built.
-- **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet. Split, the unseen test city, must not be used for tuning.
+- **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet (its city pack, section 10, has its layout still to measure). Split, the unseen test city, must not be used for tuning.
 
 ## 9. How a building is made
 
@@ -422,6 +422,12 @@ cities/<city>/
 - **Style settings** (section 11) start from defaults and are evolved.
 - **Photos do not become geometry.** They are used by the likeness judges, shown to the language model when it proposes settings, and used in the final human test. Geometry always comes from the rules and the settings.
 - Split's pack is the held-out test city: never used for tuning.
+
+**Built (MSCAI-23).** `cities/barcelona`, `cities/florence` and `cities/split` each hold a `city.json`: name, title, centre (with its source), `roman`, `layout`, `build` and `outer_wall` (empty = defaults), `held_out` (true for Split) and `photos`, the photo folder relative to a root. The photographs are not in the repository yet: the root is `$CITY_PHOTOS`, by default the coursework `style_reference/` folder. Barcelona's `layout` is a copy of `generator/profiles/barcelona.json`; Florence and Split have `"layout": "to measure"` (no profile exists for either).
+
+`generator/citypack.py`: `load(city, for_tuning=False)` returns the pack, with `photos(asset_id)` giving each photo's path and credits from `assets.csv`; `profile(city)` returns the profile `city.plan` takes. Both raise `PermissionError` for Split when `for_tuning=True`, and `profile` raises `ValueError` while a layout is still to measure.
+
+*Still planned:* measure Florence's layout with `city_stats.py` (Split's only for the final test), move the photos and `map/osm.json` into the packs, fill `build` once MSCAI-21 moves the building constants into settings, and `outer_wall` from MSCAI-24.
 
 ## 11. Settings and the judge each affects
 
@@ -475,6 +481,18 @@ flowchart TB
 - Element judges give specific comments ("balconies too regular"), which tell the language model which setting to change.
 - The city-level panel stays, because good parts can make a poor whole (for example a monotonous street); the final verdict is always at city level.
 - Judges are pluggable: program-measure judges work now; vision-language judges are added when the model is chosen.
+
+**Built (MSCAI-23): the inner loop for houses**, in `generator/judging/`:
+
+| File | What it does |
+|---|---|
+| `elements.py` | `plot_context(state, pid, profile)` prepares one plot of a plan (street heights, paved area); `build_house(ctx, genome)` builds that house alone with `gotic_build.building`. House genome: balcony share, long balcony, shop, shutters, trim, floors. `gotic_build.py` is not edited: `GenomeRNG` answers building()'s first random draws (its façade style) from the genome, and floors go in through a copy of the plot's info. `toy_state()` is a flat 32 × 32 map with one plot, for fast tests. |
+| `judges.py` | `Judge` protocol, `score(element) -> {"score": 0-10 or None, "reason"}`. Program judges: `DoorJudge` (door at street level and on a 2-wide walkable street, from `check` and `door_reach`), `VarietyJudge` (distinct window/balcony patterns across the upper floors), `ProportionJudge` (floors and height against frontage, compared with the city's real floor shares), `LightJudge` (a lamp within 8 cells of the door). `LikenessJudge` is a stub: it passes renders and the asset's photos (`09_facades`) to an injected vision function, else returns None, "vision judge not configured". `panel()` gives all five. |
+| `loop.py` | Population of house genomes, mean panel score, elites kept, children from an `Operator`: `RandomMutation` (crossover and mutation), or `LLMOperator` (LMX prompt: parents worst to best with scores and the judges' reasons, one JSON genome per line; needs an injected client, no network call otherwise). One row per generation in `results/elements_houses.csv`. Refuses Split. `python3 generator/judging/loop.py --city barcelona --generations 5 --pop 8 --seed 0` (`--map toy` for the flat test map). |
+
+What the first runs show: on Barcelona (gotic256, seed 0) the best house scores 7.26 in generation 0 and a grid over the genome (balcony 0, 0.3, 0.6, 0.9; floors 5-7; every on/off choice) finds nothing higher, because door and variety are already at 10 and this plot's street front gets no lamp. The judges need finer measures before this loop can show progress. The light judge also found a fault in `gotic_build.building`: on a house with a long balcony, the bracket under cell 4 of the balcony is placed on the same block as the street-front torch (cell 4 of every 8) and replaces it, so on street fronts shorter than 13 cells such houses have no lamp (left for MSCAI-21, which owns that file).
+
+*Still planned:* vision-language likeness judges and renders of single elements, a language-model client for `LLMOperator`, other element types (street, square, church, wall, bridge, aqueduct), and passing the elements that pass into the outer, whole-city loop.
 
 ## 13. The medieval outer wall
 
