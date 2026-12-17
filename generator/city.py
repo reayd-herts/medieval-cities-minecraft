@@ -8,6 +8,10 @@ Differences from gotic.py (frozen; this is a profile-driven copy, every RNG call
     PITCHED, SQUARE_AREA, DROP) come from the profile;
   - the walled core is tried at full size first, exactly as gotic.place_core; only if no site exists it is
     shrunk in steps of 10% down to profile["core_min"] (default 50%) before failing; the forum shrinks with it;
+  - growth_radius (optional, blocks; default none): the town grows only within this distance of the core
+    centre, made irregular by growth_soft (0-1, share of the radius; seeded noise) and kept GROWTH_EDGE
+    blocks from the map edge; outside it the land stays natural and only the gate lanes run on to the
+    edge, so an outer wall (outer_wall.py) can close round the town. With no radius the plan is unchanged;
   - roman: false gives an organic core: a market square (FORUM) on the flattest central site, with a
     street stub on each side from which the gate lanes leave; no wall, towers or grid.
 With profiles/barcelona.json and a full-size core the plan equals gotic.plan (selftest: seeds 0, 10, 14).
@@ -33,6 +37,7 @@ from village import border
 
 HERE = Path(__file__).resolve().parent
 STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5)
+GROWTH_EDGE = 12            # with a growth radius, the town keeps this many blocks from the map edge
 
 
 def profile(name):
@@ -41,15 +46,17 @@ def profile(name):
     return SimpleNamespace(**p)
 
 
-def sites(L, rng, size, margin):
+def sites(L, rng, size, margin, edge=None):
     """gotic.place_core for any rectangle size and margin: list of candidates scored on relief and
-    distance to the map centre (rng used only when there is at least one candidate)."""
+    distance to the map centre (rng used only when there is at least one candidate). `edge` (default
+    `margin`) is the least distance from the rectangle to the map edge."""
     W, D = L["h"].shape
     m = margin
+    e = m if edge is None else edge
     rows = []
     for cw, cd in (size, size[::-1]):
-        for x0 in range(m, W - cw - m + 1, 4):
-            for z0 in range(m, D - cd - m + 1, 4):
+        for x0 in range(e, W - cw - e + 1, 4):
+            for z0 in range(e, D - cd - e + 1, 4):
                 if L["buildable"][x0 - m:x0 + cw + m, z0 - m:z0 + cd + m].mean() < 0.98:
                     continue
                 rows.append((float(L["h"][x0:x0 + cw, z0:z0 + cd].std()),
@@ -62,18 +69,43 @@ def sites(L, rng, size, margin):
 
 
 def place_core(L, rng, p):
-    """Full size first (as gotic), then shrink. Returns (site, scale) or raises."""
+    """Full size first (as gotic), then shrink. Returns (site, scale) or raises. With a growth radius the
+    core is first kept GROWTH_EDGE further from the map edge (room for the outer wall); if no size fits
+    that way, the usual margin is tried."""
     base = tuple(p.core) if p.roman else tuple(p.forum)
     m = WALL_T + 2 + RING_W + 1 if p.roman else GATE_W + 4
     lo = getattr(p, "core_min", 0.5)
-    for s in STEPS:
-        if s < lo - 1e-9:
-            break
-        size = tuple(int(round(v * s / 2)) * 2 for v in base) if s < 1 else base
-        site = sites(L, rng, size, m)
-        if site is not None:
-            return site, s
+    edges = (None,) if getattr(p, "growth_radius", None) is None else (m + GROWTH_EDGE, None)
+    for edge in edges:
+        for s in STEPS:
+            if s < lo - 1e-9:
+                break
+            size = tuple(int(round(v * s / 2)) * 2 for v in base) if s < 1 else base
+            site = sites(L, rng, size, m, edge)
+            if site is not None:
+                return site, s
     raise RuntimeError("no site for the " + ("Roman core" if p.roman else "market square") + f" even at {lo:.0%}")
+
+
+def outside(shape, centre, p, seed):
+    """Cells beyond the growth limit: farther than growth_radius * (1 + growth_soft * noise(angle)) from
+    the centre, or within GROWTH_EDGE of the map edge. All False when the profile has no growth_radius.
+    The noise is a sum of four low harmonics with random phases (own rng, so the plan's draws are unchanged)."""
+    r = getattr(p, "growth_radius", None)
+    if r is None:
+        return np.zeros(shape, dtype=bool)
+    rng = np.random.default_rng(50_000 + seed)
+    x, z = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
+    th = np.arctan2(z - centre[1], x - centre[0])
+    k = np.arange(2, 6)
+    amp, ph = rng.normal(0, 1, k.size) / k, rng.uniform(0, 2 * math.pi, k.size)
+    wob = sum(a * np.cos(n * th + f) for a, n, f in zip(amp, k, ph))
+    wob /= max(np.abs(wob).max(), 1e-9)
+    out = np.hypot(x - centre[0], z - centre[1]) > r * (1 + getattr(p, "growth_soft", 0.0) * wob)
+    e = GROWTH_EDGE
+    out[:e] = out[-e:] = True
+    out[:, :e] = out[:, -e:] = True
+    return out
 
 
 def roman_core(st, rng, p, forum):
@@ -150,7 +182,7 @@ def market_core(st):
 def subdivide(st, rng, p):
     """gotic.subdivide with BLOCK_T from the profile."""
     shape = st.street.shape
-    free = ~st.street & ~st.square & ~st.L["water"] & ~st.walled
+    free = ~st.street & ~st.square & ~st.L["water"] & ~st.walled & ~st.outside
     lab, _, _ = label(free)
     queue = list(groups(lab).values())
     while queue:
@@ -182,7 +214,7 @@ def squares(st, rng, n_blocks, p):
     e = WALL_T + 2 + RING_W + 6
     x0, z0, cw, cd = st.core
     near_wall = rect(shape, x0 - e, z0 - e, cw + 2 * e, cd + 2 * e)
-    cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall)
+    cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall & ~st.outside)
     chosen = [st.forum]
     for c in rng.permutation(cand):
         if len(chosen) > n_blocks // SQUARE_EVERY:
@@ -196,7 +228,7 @@ def squares(st, rng, n_blocks, p):
             sx = int(side * rng.uniform(0.7, 1.4))
             sz = max(4, int(area / (k + 1) / max(sx, 1)))
             ox, oz = rng.integers(-4, 5, size=2)
-            st.square |= rect(shape, c[0] - sx // 2 + ox, c[1] - sz // 2 + oz, sx, sz) & ~st.L["water"] & ~st.walled
+            st.square |= rect(shape, c[0] - sx // 2 + ox, c[1] - sz // 2 + oz, sx, sz) & ~st.L["water"] & ~st.walled & ~st.outside
     lab, _, _ = label(st.square)
     st.square &= np.isin(lab, np.unique(lab[touching(st.street) & st.square]))
 
@@ -205,7 +237,7 @@ def plots(st, rng, p):
     """gotic.plots with DEPTH and FRONTAGE from the profile."""
     shape = st.street.shape
     inner = rect(shape, *st.core)
-    free = ~st.street & ~st.square & ~st.L["water"] & (~st.walled | inner) & ~st.wall & ~st.tower
+    free = ~st.street & ~st.square & ~st.L["water"] & (~st.walled | inner) & ~st.wall & ~st.tower & ~st.outside
     blab, bsizes, _ = label(free)
     reach = np.unique(blab[touching(st.street | st.square) & free])
     sliver = np.isin(blab, np.intersect1d(1 + np.flatnonzero(bsizes < SLIVER), reach))
@@ -264,6 +296,7 @@ def plan(name, seed=0, prof=None, L=None):
     st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
     st.core, scale = place_core(L, rng, p)
     forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
+    st.outside = outside(shape, (st.core[0] + st.core[2] / 2, st.core[1] + st.core[3] / 2), p, seed)
     if p.roman:
         roman_core(st, rng, p, forum)
     else:
@@ -296,9 +329,11 @@ def check(P, p):
     for i, cells in groups(st.plots).items():
         assert near_street[tuple(cells.T)].any(), f"plot {i} has no street frontage"
     out = np.bincount(st.block[~rect(st.street.shape, *st.core)].ravel())[1:]
-    assert out.max() <= p.block_t[1], f"block of {out.max()} cells outside the core"
+    assert out.size == 0 or out.max() <= p.block_t[1], f"block of {out.max()} cells outside the core"
     assert not (st.plots > 0)[st.street | st.square | st.L["water"] | st.wall | st.tower].any()
     assert (st.street | st.square)[st.forum], "forum not on the street network"
+    if getattr(st, "outside", None) is not None:
+        assert not ((st.plots > 0) | st.square)[st.outside].any(), "plot or square beyond the growth limit"
 
 
 def same(a, b):

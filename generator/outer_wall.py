@@ -5,7 +5,11 @@
     outer_wall.build_wall(m, P, hs, masks, settings, rng)
     outer_wall.apply(m, P, hs, settings=None, seed=0)    # both, at the end of gotic_build.build
 
-  python3 generator/outer_wall.py --figure MAP SEED [PROFILE]   # -> generator/images/outer_wall_<MAP>_s<SEED>.png
+  python3 generator/outer_wall.py --figure MAP SEED [PROFILE] [RADIUS]   # -> generator/images/outer_wall_<MAP>_s<SEED>.png
+  python3 generator/outer_wall.py --survey [RADIUS]    # Barcelona, seed 0, every map -> results/outer_wall_growth.csv
+
+With RADIUS the city is planned with growth_radius = RADIUS and growth_soft = SOFT (city.py), so it
+stops short of the map edge and the wall can close; the survey's default radius is GROWTH.
 
 1. Outline. The town (plots, squares, the Roman wall zone) is padded by `distance`
    blocks, closed (so the river and narrow gaps do not cut into it) and its holes are
@@ -50,6 +54,7 @@ CORNER = 60                 # degrees of turn over CORNER_K cells that counts as
 CORNER_K = 4
 TOWER_GAP = 8               # least wall cells between two towers
 GATE_CLEAR = 4              # least wall cells between a tower and a gate
+GROWTH, SOFT = 95, 0.15     # growth radius and softness for the survey (chosen in MSCAI-24 on seed 0)
 TOWER_W = 3
 GATE_H = 3
 STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -374,18 +379,56 @@ def figure(P, masks, out):
     plt.close(fig)
 
 
-def plan_city(name, seed, prof=None):
-    if name == "gotic256" and prof is None:
+def plan_city(name, seed, prof=None, growth=None):
+    if name == "gotic256" and prof is None and growth is None:
         import gotic
         return gotic.plan(name, seed)
     import city
-    return city.plan(name, seed, city.profile(prof or "barcelona"))
+    p = city.profile(prof or "barcelona")
+    if growth is not None:
+        p.growth_radius, p.growth_soft = growth, SOFT
+    return city.plan(name, seed, p)
+
+
+def survey_one(job):
+    name, growth = job
+    row = {"map": name, "seed": 0, "profile": "barcelona", "growth_radius": growth, "growth_soft": SOFT}
+    try:
+        P = plan_city(name, 0, "barcelona", growth)
+        sm = plan_wall(P)["summary"]
+        row.update(core=P["core_used"], status="ok", **{k: sm[k] for k in
+                   ("closed", "arcs", "gates", "towers", "length", "failed_segments")})
+    except RuntimeError as e:                          # no site for the core
+        row.update(status=f"no plan: {e}")
+    print(row, flush=True)
+    return row
+
+
+def survey(growth=GROWTH):
+    """Plan Barcelona (seed 0) with the growth limit on every map city_runs.py uses, plan the wall,
+    write one row per map to results/outer_wall_growth.csv."""
+    import csv
+    from multiprocessing import Pool
+
+    from city_runs import MAPS
+    with Pool(8) as pool:
+        rows = pool.map(survey_one, [(m, growth) for m in MAPS], chunksize=1)
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with open(HERE / "results" / "outer_wall_growth.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, keys)
+        w.writeheader()
+        w.writerows(rows)
+    ok = [r for r in rows if r["status"] == "ok"]
+    print(f"planned {len(ok)}/{len(rows)}; closed {sum(r['closed'] for r in ok)}; "
+          f"closed with >= 3 gates {sum(r['closed'] and r['gates'] >= 3 for r in ok)}")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[:1] == ["--figure"] and len(a) in (3, 4):
-        P = plan_city(a[1], int(a[2]), a[3] if len(a) == 4 else None)
+    if a[:1] == ["--survey"] and len(a) <= 2:
+        survey(float(a[1]) if len(a) == 2 else GROWTH)
+    elif a[:1] == ["--figure"] and len(a) in (3, 4, 5):
+        P = plan_city(a[1], int(a[2]), a[3] if len(a) >= 4 else None, float(a[4]) if len(a) == 5 else None)
         masks = plan_wall(P)
         (HERE / "images").mkdir(exist_ok=True)
         out = HERE / "images" / f"outer_wall_{a[1]}_s{a[2]}.png"

@@ -3,9 +3,11 @@
 Fast tests use a synthetic 64 x 64 town (a walled-in block of plots with four lanes
 running out to the map edge, a hill and a river), so closure, gates and towers are tested
 on a case where a closed ring must exist. The slow tests run the real planners on two
-maps, where the town fills most of the map and the wall comes out in arcs open at the edge.
+maps, where the town fills most of the map and the wall comes out in arcs open at the edge,
+and with the growth limit (city.py growth_radius), where it closes.
 """
 
+import hashlib
 from types import SimpleNamespace
 
 import numpy as np
@@ -163,3 +165,46 @@ def test_build_with_wall_hook():
     m = gotic_build.build(P, 14, wall={})
     assert "outer_wall" in m.log
     gotic_build.check(m, P["state"])
+
+
+def plan_hash(P):
+    st = P["state"]
+    h = hashlib.sha256()
+    for k in ("street", "square", "wall", "tower", "walled", "plots", "block", "courtyard"):
+        h.update(np.ascontiguousarray(getattr(st, k)).tobytes())
+    h.update(repr(st.placed).encode())
+    return h.hexdigest()
+
+
+def test_no_growth_radius_leaves_the_plan_unchanged():
+    """Hash of city.plan("flat", 0, barcelona) taken from main before growth_radius was added."""
+    P = ow.plan_city("flat", 0, "barcelona")
+    assert plan_hash(P) == "e5ae6023a7093ad88bbcd661d5d0bf7468e098b94852a0d1ba4766fc48290dd8"
+
+
+def test_growth_radius_keeps_plots_inside():
+    import city
+    P = ow.plan_city("flat", 0, "barcelona", growth=60)
+    st = P["state"]
+    check_wall(P, ow.plan_wall(P))
+    city.check(P, city.profile("barcelona"))
+    assert st.outside.any() and ((st.plots > 0) & ~st.walled).any(), "no houses outside the Roman wall"
+    assert not ((st.plots > 0) | st.square)[st.outside].any(), "plot or square beyond the growth limit"
+    assert st.street[st.outside].any(), "no lane runs on through the open country"
+
+
+@pytest.mark.slow
+def test_no_growth_radius_leaves_gotic256_unchanged():
+    P = ow.plan_city("gotic256", 14, "barcelona")
+    assert plan_hash(P) == "87deb001555e5f275c771869f7383f51fa0621cb9a985d4efb9892c11a8ce4b2"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["gotic256", "hills256", "lakes256"])
+def test_growth_limit_closes_the_wall(name):
+    import city
+    P = ow.plan_city(name, 0, "barcelona", growth=ow.GROWTH)
+    city.check(P, city.profile("barcelona"))
+    masks = ow.plan_wall(P)
+    check_wall(P, masks)
+    assert masks["summary"]["closed"] and masks["summary"]["gates"] >= 3, masks["summary"]

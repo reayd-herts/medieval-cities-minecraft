@@ -174,6 +174,7 @@ It returns the distance field and a parent array, and `path_to_source` (`village
 - `place_core` (`city.py:64`) tries the core at full size, then shrinks it in 10% steps down to `core_min` (default 50%) before failing.
 - A profile with `"roman": false` gets `market_core` (`city.py:131`): a market square with a street stub on each side and no wall.
 - `subdivide`, `squares`, `plots` and `heights` (`city.py:150`, `:177`, `:204`, `:239`) read their sizes from the profile; `gate_lanes`, `connect` and `cut` are imported from `gotic.py` unchanged.
+- An optional growth limit (MSCAI-24): `growth_radius` (blocks from the core centre) and `growth_soft` (0 to 1, seeded wobble of the radius, so the outline is irregular). Blocks, plots and squares are made only inside it and at least `GROWTH_EDGE` (12) blocks from the map edge; the core is first sought that far from the edge too. Outside, the land stays natural and only the gate lanes run on to the map edge. With no radius (the default, and every profile today) the plan is unchanged.
 - `city.check` (`city.py:290`) defines a successful run: one connected network, every plot on a street, every block outside the core within `block_t[1]`, and the forum on the network.
 
 Six profiles exist: Barcelona, Genoa, Marseille, Naples, Palma and Valencia. Barcelona's values are the tuned `gotic.py` constants. The others are derived by `city_stats.derive` (`city_stats.py:166`): each size is Barcelona's constant times the ratio of the town's real median to Barcelona's, with the town's own floor shares where at least 50 buildings carry a level tag. They are not fitted. There is no Florence or Split profile yet.
@@ -450,6 +451,7 @@ The layout settings are in the profile. The building and terrain settings are in
 | Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
 | Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
 | Plot levels (terraces), foundation (cut-fill or plinth), street stairs | 1, cut-fill, none | build: `plot_levels`, `foundation`, `street_stairs` | Adaptability |
+| Growth radius, softness | none (survey: 95, 0.15) | profile: `growth_radius`, `growth_soft` (MSCAI-24) | Narrative, Adaptability |
 | Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
@@ -515,3 +517,13 @@ Today only the Roman wall round the core is built (`roman_wall`). The medieval w
 ![Outer wall on gdmc23_04, seed 0](img/outer_wall_example.png)
 
 `python3 generator/outer_wall.py --figure gdmc23_04 0` makes this figure (wall red, towers black, gates yellow). It is one of the more favourable maps (3 arcs, 4 gates); most maps look like `gotic256`, with short arcs round unbuilt pockets near the edge.
+
+**Growth limit (MSCAI-24).** With `growth_radius` set in the profile (section 3, City plan) the town stops short of the map edge, and the wall closes. `python3 generator/outer_wall.py --survey` plans Barcelona, seed 0, with radius 95 and softness 0.15 on every map `city_runs.py` uses and writes `generator/results/outer_wall_growth.csv`. Of the 35 maps, 33 plan (`gdmc24_a` and `steep` have no site for the core even at 50%, as without the limit). The wall is a closed ring on 32 of the 33 and a closed ring with at least three gates on 31. The exceptions: `river` (128 × 128) has no core site far enough from the edge, falls back to the usual margin and its wall stays open at the edge (3 gates); `gdmc24_05` closes with 2 gates. `gdmc24_11` has 12 gates because its lanes wind across the wall line. No change to `outer_wall.py`'s routing was needed. Radius 80, 90, 100 and 110 were also tried (on the 32 maps without `full`): 29, 30, 30 and 31 closed rings with at least three gates; 95 was kept as the middle of the 90 to 100 range, which leaves more open country than 110.
+
+| Without the limit (`gotic256`, seed 0) | With radius 95 (same map and seed) |
+|---|---|
+| ![no growth limit](img/growth_before_gotic256.png) | ![radius 95](img/walled_city_gotic256.png) |
+
+![hills256, radius 95](img/walled_city_hills256.png) ![lakes256, radius 95](img/walled_city_lakes256.png)
+
+`python3 generator/outer_wall.py --figure MAP 0 barcelona 95` makes these figures. The core is often not at the map centre (it is placed on the flattest site), so on one side the town is cut by the edge margin rather than the radius, as on `hills256`.
