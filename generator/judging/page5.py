@@ -1,6 +1,8 @@
 """Page 5 experiment (MSCAI-14): do evolved house settings beat the starting settings on unseen maps?
 
     python3 generator/judging/page5.py                 # about 5 minutes; writes the results/ files below
+    python3 generator/judging/page5.py --city florence # same experiment with Florence's profile and targets
+    python3 generator/judging/page5.py --cross         # each city's evolved genomes against both cities' targets
 
 Training: one house style (genome) is scored on every training plot; fitness = mean panel score. Training
 plots come from development maps only (TRAIN). Test: every other GDMC map in generator/layers/, plan seed 0,
@@ -10,9 +12,12 @@ Split is not judged: it has no layout profile and no house_targets, and every qu
 
 Writes: results/evolution.csv (mean over seeds), evolution_seeds.csv, page5_plots.csv (plots used),
 unseen_plots.csv (raw: one row per plot, setting and search seed), unseen.csv (judge,setting,mean,sd,n),
-unseen_stats.json (Wilcoxon signed-rank tests and effect sizes).
+unseen_stats.json (Wilcoxon signed-rank tests and effect sizes). For a city other than Barcelona every file
+name gets a _<city> suffix (results/evolution_florence.csv, ...), so the Barcelona files stay as they are.
+--cross writes results/cross_city.csv and cross_city.json from both cities' unseen_stats files.
 """
 
+import argparse
 import csv
 import json
 import sys
@@ -27,8 +32,8 @@ import citypack  # noqa: E402
 from gotic import groups  # noqa: E402
 from gotic_build import runs  # noqa: E402
 
-from judging.elements import default_genome, plot_context, street_fronts  # noqa: E402
-from judging.judges import mean_score  # noqa: E402
+from judging.elements import build_house, default_genome, plot_context, street_fronts  # noqa: E402
+from judging.judges import mean_score, panel  # noqa: E402
 from judging.loop import evaluate, run  # noqa: E402
 
 RES = Path(__file__).resolve().parents[2] / "results"
@@ -98,29 +103,49 @@ def no_light(res):
     return mean_score({k: v for k, v in res.items() if k != "light"})
 
 
-def main():
-    C = citypack.load("barcelona", for_tuning=True)
-    prof, targets = citypack.profile("barcelona", for_tuning=True), C["house_targets"]
+def suffix(city):
+    return "" if city == "barcelona" else f"_{city}"
+
+
+def test_maps(train=TRAIN):
+    names = {m for m, _ in train}
+    return sorted(p.name for p in LAYERS.iterdir() if p.name.startswith("gdmc") and p.name not in names)
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("--city", default="barcelona")
+    a.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
+    a.add_argument("--generations", type=int, default=GENS)
+    a.add_argument("--pop", type=int, default=POP)
+    a.add_argument("--train", nargs="+", help="training plans as map:plan_seed (default TRAIN)")
+    a.add_argument("--test", nargs="+", help="test maps (default every other gdmc map)")
+    a.add_argument("--cross", action="store_true", help="cross-city check from the saved genomes, then stop")
+    o = a.parse_args(argv)
+    if o.cross:
+        return cross()
+    city, sfx, seeds, gens = o.city, suffix(o.city), tuple(o.seeds), o.generations
+    TR = [(m, int(s)) for m, s in (t.split(":") for t in o.train)] if o.train else TRAIN
+    C = citypack.load(city, for_tuning=True)              # refuses the held-out city
+    prof, targets = citypack.profile(city, for_tuning=True), C["house_targets"]
     log = []
-    train = [c for m, s in TRAIN for c in contexts(m, s, 1, prof, targets, "train", log)]
-    train_maps = {m for m, _ in TRAIN}
-    test_maps = sorted(p.name for p in LAYERS.iterdir() if p.name.startswith("gdmc") and p.name not in train_maps)
-    test = [c for m in test_maps for c in contexts(m, 0, 3, prof, targets, "test", log)]
-    write(RES / "page5_plots.csv", log, ["role", "map", "plan_seed", "plot", "longest_run", "rise", "floors", "note"])
+    train = [c for m, s in TR for c in contexts(m, s, 1, prof, targets, "train", log)]
+    test = [c for m in (o.test or test_maps(TR)) for c in contexts(m, 0, 3, prof, targets, "test", log)]
+    write(RES / f"page5_plots{sfx}.csv", log, ["role", "map", "plan_seed", "plot", "longest_run", "rise", "floors", "note"])
     print(f"{len(train)} training plots, {len(test)} test plots on {len({c.map for c in test})} maps")
 
     # evolution: one search per seed on all training plots together
     seed_rows, best = [], {}
-    for s in SEEDS:
-        rows = run(train, GENS, POP, s, out=None)
+    for s in seeds:
+        rows = run(train, gens, o.pop, s, out=None)
         best[s] = json.loads(rows[-1]["genome"])
         seed_rows += rows
         print(f"seed {s}: default {rows[0]['default']:.2f}, best {rows[0]['best']:.2f} -> {rows[-1]['best']:.2f}")
-    write(RES / "evolution_seeds.csv", seed_rows, ["seed", "generation", "best", "mean", "default", "plot", "genome",
+    write(RES / f"evolution_seeds{sfx}.csv", seed_rows, ["seed", "generation", "best", "mean", "default", "plot", "genome",
                                                    "scores"])
-    write(RES / "evolution.csv", [{"generation": g, **{k: round(float(np.mean([float(r[k]) for r in seed_rows
+    write(RES / f"evolution{sfx}.csv", [{"generation": g, **{k: round(float(np.mean([float(r[k]) for r in seed_rows
                                                                                if r["generation"] == g])), 3)
-                                                       for k in ("best", "mean", "default")}} for g in range(GENS)])
+                                                       for k in ("best", "mean", "default")}} for g in range(gens)])
 
     # test: default genome vs each seed's evolved genome on every unseen plot
     raw, per_plot = [], []
@@ -135,10 +160,10 @@ def main():
             ev.append({"panel": s, "panel_no_light": no_light(res), **{j: res[j]["score"] for j in JUDGES}})
             raw.append({**tag, "setting": "evolved", "search_seed": seed, **ev[-1], "genome": json.dumps(g)})
         per_plot.append({**tag, "start": d, "evolved": {k: float(np.mean([e[k] for e in ev])) for k in d}})
-    write(RES / "unseen_plots.csv", raw, ["map", "plan_seed", "plot", "setting", "search_seed", "panel",
+    write(RES / f"unseen_plots{sfx}.csv", raw, ["map", "plan_seed", "plot", "setting", "search_seed", "panel",
                                           "panel_no_light", *JUDGES, "genome"])
     names = {**{j: j.capitalize() for j in JUDGES}, "panel": "Panel", "panel_no_light": "Panel (no light)"}
-    write(RES / "unseen.csv", [{"judge": names[k], "setting": st, "mean": round(float(np.mean(v)), 3),
+    write(RES / f"unseen{sfx}.csv", [{"judge": names[k], "setting": st, "mean": round(float(np.mean(v)), 3),
                                 "sd": round(float(np.std(v, ddof=1)), 3), "n": len(v)}
                                for k in names for st in ("start", "evolved")
                                for v in [[p[st][k] for p in per_plot]]])
@@ -151,13 +176,49 @@ def main():
         "maps": paired(by_map("start", "panel"), by_map("evolved", "panel")),
         "plots_no_light": paired([p["start"]["panel_no_light"] for p in per_plot],
                                  [p["evolved"]["panel_no_light"] for p in per_plot]),
-        "per_seed": {str(s): paired(a, [r["panel"] for r in raw if r["search_seed"] == s]) for s in SEEDS},
+        "per_seed": {str(s): paired(a, [r["panel"] for r in raw if r["search_seed"] == s]) for s in seeds},
         "judges": {j: paired([p["start"][j] for p in per_plot], [p["evolved"][j] for p in per_plot]) for j in JUDGES},
         "genomes": {str(s): g for s, g in best.items()},
+        "city": city, "search": {"seeds": list(seeds), "generations": gens, "pop": o.pop},
         "split": split_note(),
     }
-    (RES / "unseen_stats.json").write_text(json.dumps(stats, indent=1))
+    (RES / f"unseen_stats{sfx}.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps({k: stats[k] for k in ("plots", "maps", "plots_no_light", "split")}, indent=1))
+
+
+def cross(cities=("barcelona", "florence")):
+    """Likeness check: on each city's test plots (same rule and maps as main), build every saved evolved genome
+    of both cities once and score it against both cities' targets. If the targets carry the style, each city's
+    genomes should score best against its own targets. Writes cross_city.csv (one row per plots, targets,
+    genomes) and cross_city.json (Wilcoxon: own genomes against the other city's, per plot, under own targets)."""
+    G = {c: json.loads((RES / f"unseen_stats{suffix(c)}.json").read_text())["genomes"] for c in cities}
+    T = {c: citypack.load(c, for_tuning=True)["house_targets"] for c in cities}
+    rows, out = [], {}
+    for pc in cities:
+        prof = citypack.profile(pc, for_tuning=True)
+        test = [c for m in test_maps() for c in contexts(m, 0, 3, prof, T[pc], "test", [])]
+        score = {(t, gc): [] for t in cities for gc in cities}           # per plot: mean over that city's genomes
+        for c in test:
+            per = {k: [] for k in score}
+            for gc in cities:
+                for g in G[gc].values():
+                    e = build_house(c, dict(g, floors=int(c.info["floors"])))
+                    for t in cities:
+                        e.targets = T[t]
+                        per[(t, gc)].append(mean_score({j.name: j.score(e) for j in panel()}))
+            for k in score:
+                score[k].append(float(np.mean(per[k])))
+        for (t, gc), v in score.items():
+            rows.append({"plots": pc, "targets": t, "genomes": gc, "mean": round(float(np.mean(v)), 3),
+                         "sd": round(float(np.std(v, ddof=1)), 3), "n": len(v)})
+        for t in cities:
+            other = [gc for gc in cities if gc != t][0]
+            out[f"plots_{pc}_targets_{t}"] = {"own": t, "other": other, **paired(score[(t, other)], score[(t, t)])}
+    write(RES / "cross_city.csv", rows)
+    (RES / "cross_city.json").write_text(json.dumps(out, indent=1))
+    print("\n".join(f"{r['plots']:>9} plots, {r['targets']:>9} targets, {r['genomes']:>9} genomes: {r['mean']:.2f}"
+                    for r in rows))
+    return rows
 
 
 def split_note():

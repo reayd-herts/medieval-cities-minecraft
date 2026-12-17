@@ -179,3 +179,29 @@ def test_loop_cli_real_plan(tmp_path):
     assert len(rows) == 8
     best, mean, default = (float(rows[-1]["best"]), float(rows[-1]["mean"]), float(rows[0]["default"]))
     assert best > float(rows[0]["best"]) and mean > float(rows[0]["mean"]) and best > default + 2
+
+
+def test_page5_city_florence(tmp_path, monkeypatch):
+    """page5 --city florence plans with Florence's profile, selects plots by the same rule, runs one generation
+    and writes _florence files only."""
+    import city
+    from judging import page5
+    used = []
+
+    def plan(name, seed, prof):
+        used.append(prof.name)
+        st = toy_state()
+        st.L["h"][:, 15:] += 3
+        return {"state": st}
+    monkeypatch.setattr(city, "plan", plan)
+    monkeypatch.setattr(page5, "RES", tmp_path)
+    page5.main(["--city", "florence", "--seeds", "0", "--generations", "1", "--pop", "2",
+                "--train", "toy:0", "--test", "toy"])
+    assert set(used) == {"florence"}
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
+        f"{n}_florence.{e}" for n, e in [("page5_plots", "csv"), ("evolution_seeds", "csv"), ("evolution", "csv"),
+                                        ("unseen_plots", "csv"), ("unseen", "csv"), ("unseen_stats", "json")])
+    stats = json.loads((tmp_path / "unseen_stats_florence.json").read_text())
+    assert stats["city"] == "florence" and stats["plots"]["n"] == 1
+    plots = list(csv.DictReader((tmp_path / "page5_plots_florence.csv").open()))
+    assert [(r["role"], r["plot"], r["rise"]) for r in plots] == [("train", "1", "3"), ("test", "1", "3")]

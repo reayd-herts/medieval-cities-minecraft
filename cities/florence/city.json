@@ -68,5 +68,30 @@
  "photos": "florence/assets",
  "build": {},
  "outer_wall": {},
- "held_out": false
+ "held_out": false,
+ "house_targets": {
+  "source": "by eye from seven photographs: asset 09_facades (Maisons_Arno_Florence, Piazza_di_Santo_Spirito_2, Via_Maggio_20 Casa Ponsson, Via_del_Corso_5 Casa Landini, Via_torta_3) and asset 08_streets (Via_maggio_veduta, Via dei Benci View NE); 1 block = 1 m; Split not used",
+  "ground_floor": 6,
+  "storey": 4,
+  "bay": 3.5,
+  "balcony_share": 0.1,
+  "long_balcony_share": 0.15,
+  "shop_share": 0.6,
+  "shutter_share": 0.85,
+  "distinct_floors": 0.35,
+  "lit_level": 8,
+  "lamp_spacing_min": 4,
+  "notes": {
+   "ground_floor": "tall arched ground floors of about 5.5 to 6.5 m below a string course (Santo Spirito 2, Casa Landini, Casa Ponsson, Via torta 3)",
+   "storey": "upper storeys about 3.5 to 4.5 m between string courses (Santo Spirito 2, Casa Landini, Maisons Arno)",
+   "bay": "one window every 3 to 4 m, regular columns (Santo Spirito 2: 4 windows on about 13 m; Casa Landini, Via Maggio veduta)",
+   "balcony_share": "balconies rare overall: none at Santo Spirito 2, Casa Landini, Via torta 3, Via Maggio veduta; Casa Ponsson has railings on most upper windows and a full-width first-floor balcony; a few on Maisons Arno; about 1 window in 10 over the seven photographs",
+   "long_balcony_share": "one first-floor balcony along the front in seven houses seen (Casa Ponsson); a single balcony on the tower in Via dei Benci",
+   "shop_share": "shop fronts in arched ground floors at Santo Spirito 2, Casa Landini, Casa Ponsson; doors and grilles only at Via torta 3 and the Via Maggio palazzi",
+   "shutter_share": "louvred shutters on nearly every house (Santo Spirito 2, Casa Ponsson, Casa Landini, Via torta 3, Via Maggio veduta, Via dei Benci)",
+   "distinct_floors": "upper floors repeat one window row; the first floor sometimes differs (Casa Ponsson balconies, Santo Spirito 2 larger windows)",
+   "lit_level": "iron wall lanterns on brackets at first-floor level (Santo Spirito 2, Casa Landini, Via torta 3); no measurement, kept equal to Barcelona",
+   "lamp_spacing_min": "kept equal to Barcelona; the photographs show about one lantern per house front"
+  }
+ }
 }
