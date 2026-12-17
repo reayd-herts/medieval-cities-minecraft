@@ -39,6 +39,8 @@ TOWNS = {
     "genoa": {"name": "Genoa, centro storico", "centre": (44.4083, 8.9320), "window": 500, "roman": True},
     "naples": {"name": "Naples, centro storico (decumani)", "centre": (40.8513, 14.2577), "window": 600, "roman": True},
     "palma": {"name": "Palma, old town (Cort, Calatrava)", "centre": (39.5700, 2.6510), "window": 600, "roman": False},
+    # development city 2 (Florentia's grid; forum = Piazza della Repubblica)
+    "florence": {"name": "Florence, centro storico", "centre": (43.7714, 11.2542), "window": 600, "roman": True},
 }
 THIN = {"girona": "only 31 building outlines and 6 level tags in the window: too thin to derive a profile"}
 SEVEN = {
@@ -149,6 +151,8 @@ STYLE = {   # material list (repeats weight the uniform draw), share of pitched 
     "genoa": (("clay_yellow", "clay_orange", "clay_white", "clay_grey", "clay_orange"), 0.8),
     "palma": (("sandstone", "sandstone", "clay_yellow", "clay_white", "clay_orange"), 0.2),
     "naples": (("clay_grey", "clay_yellow", "clay_white", "clay_orange", "sandstone"), 0.1),
+    # Florence: pietra forte and ochre or cream plaster, terracotta pitched roofs (from the mood-board photos)
+    "florence": (("sandstone", "clay_yellow", "clay_yellow", "clay_orange", "clay_white"), 0.9),
 }
 
 

@@ -623,5 +623,96 @@
    "flat": 3,
    "skillion": 4
   }
+ },
+ "florence": {
+  "source": "OpenStreetMap (ODbL), Florence, centro storico, style_reference/med_towns/florence/osm.json",
+  "floors": {
+   "n": 333,
+   "pct": [
+    3.0,
+    4.0,
+    5.0,
+    5.0,
+    6.0
+   ],
+   "share": {
+    "1": 0.006,
+    "2": 0.018,
+    "3": 0.105,
+    "4": 0.36,
+    "5": 0.339,
+    "6": 0.15,
+    "7": 0.018,
+    "8": 0.003
+   }
+  },
+  "footprint_short": [
+   6.3,
+   9.0,
+   13.4,
+   18.7,
+   24.2
+  ],
+  "footprint_long": [
+   12.3,
+   15.5,
+   20.0,
+   26.8,
+   34.4
+  ],
+  "footprint_area": [
+   63.4,
+   100.1,
+   169.3,
+   309.6,
+   486.2
+  ],
+  "block_area": [
+   77.6,
+   135.5,
+   806.0,
+   1843.5,
+   3153.0
+  ],
+  "blocks_n": 155,
+  "street_share": 0.226,
+  "square_area": [
+   43.2,
+   73.9,
+   161.6,
+   249.8,
+   1369.2
+  ],
+  "squares_n": 34,
+  "direction_hist": [
+   0.1584,
+   0.0929,
+   0.02,
+   0.001,
+   0.0076,
+   0.0539,
+   0.0419,
+   0.0832,
+   0.0435,
+   0.1333,
+   0.0711,
+   0.0146,
+   0.0062,
+   0.0138,
+   0.0242,
+   0.0726,
+   0.1059,
+   0.0558
+  ],
+  "direction_entropy": 3.69,
+  "direction_between_peaks": 90.0,
+  "buildings_n": 978,
+  "roof_shape": {
+   "flat": 2,
+   "gabled": 1,
+   "mansard": 1,
+   "many": 1,
+   "pyramidal": 1
+  }
  }
 }

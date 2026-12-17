@@ -7,7 +7,64 @@
  ],
  "centre_source": "Piazza della Repubblica, site of the Roman forum (entered by hand; inside the OSM box 43.760-43.780 N, 11.240-11.266 E of style_reference/florence/scripts/osm_get.py)",
  "roman": true,
- "layout": "to measure",
+ "layout": {
+  "core": [
+   96,
+   80
+  ],
+  "core_min": 0.5,
+  "forum": [
+   24,
+   18
+  ],
+  "drop": 0.5,
+  "block_t": [
+   1163,
+   2792
+  ],
+  "depth": [
+   16,
+   24
+  ],
+  "frontage": [
+   6,
+   10
+  ],
+  "square_area": [
+   47,
+   218
+  ],
+  "floors": {
+   "3": 0.105,
+   "4": 0.36,
+   "5": 0.339,
+   "6": 0.15
+  },
+  "materials": [
+   "sandstone",
+   "clay_yellow",
+   "clay_yellow",
+   "clay_orange",
+   "clay_white"
+  ],
+  "pitched": 0.9,
+  "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+  "targets": {
+   "block_area_median": 806.0,
+   "footprint_short_median": 13.4,
+   "footprint_long_median": 20.0,
+   "floors_median": 5.0,
+   "square_area_median": 161.6,
+   "street_share": 0.226,
+   "direction_entropy": 3.69
+  },
+  "targets_n": {
+   "buildings": 978,
+   "floors": 333,
+   "blocks": 155,
+   "squares": 34
+  }
+ },
  "photos": "florence/assets",
  "build": {},
  "outer_wall": {},

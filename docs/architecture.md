@@ -551,3 +551,7 @@ Today only the Roman wall round the core is built (`roman_wall`). The medieval w
 ![hills256, radius 95](img/walled_city_hills256.png) ![lakes256, radius 95](img/walled_city_lakes256.png)
 
 `python3 generator/outer_wall.py --figure MAP 0 barcelona 95` makes these figures. The core is often not at the map centre (it is placed on the flattest site), so on one side the town is cut by the edge margin rather than the radius, as on `hills256`.
+
+**Florence measured (17 Dec).** `city_stats.py` now includes Florence (centre Piazza della Repubblica, 600 m window). From 978 OpenStreetMap buildings (333 with levels, 34 squares): median block 806 m² (Barcelona 1,732), median floors 5 (6), street share 0.23 (0.14), direction entropy 3.69 (3.49). `profiles/florence.json` is derived from these by the same rule as the other towns and copied into `cities/florence/city.json`. Materials and pitched-roof share (0.9) are descriptive, from the mood-board photos. The OSM extracts for Barcelona and Florence are now in `style_reference/` (ODbL), so the `city_stats` self-test runs.
+
+![Barcelona and Florence profiles on the same map](img/barcelona_vs_florence_gdmc23_04.png)

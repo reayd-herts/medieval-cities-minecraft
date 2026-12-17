@@ -27,8 +27,9 @@ def test_profile_matches_city_profile():
     for k in ("core", "forum", "block_t", "depth", "frontage", "square_area", "floors", "materials", "pitched",
               "roman", "drop", "core_min"):
         assert a[k] == b[k], k
-    with pytest.raises(ValueError):
-        citypack.profile("florence")                         # layout still to measure
+    f, g = vars(citypack.profile("florence")), vars(profile("florence"))   # measured 17 Dec (city_stats)
+    for k in ("block_t", "frontage", "square_area", "floors", "pitched"):
+        assert f[k] == g[k], k
 
 
 def test_photos(tmp_path, monkeypatch):
