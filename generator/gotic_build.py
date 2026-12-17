@@ -475,7 +475,7 @@ def test_block(st):
     return best
 
 
-def build(P, seed=0, block=None, furnish=False, settings=None, wall=None):
+def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aqueduct=None):
     """P from gotic.plan, or from landmarks.plan_v2 (then the arcade, church and v2 furniture are built).
     `settings`: building and terrain settings over style.DEFAULT_BUILD (style.build_settings).
     `wall`: None (no medieval wall, the default) or a dict over outer_wall.DEFAULTS ({} for the defaults)."""
@@ -517,6 +517,9 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None):
     if wall is not None and block is None:   # before the furniture, so it sees the wall and the gates
         import outer_wall
         outer_wall.apply(m, P, hs, wall, seed)
+    if aqueduct is not None and block is None:   # after the outer wall (the route passes through it), before the furniture
+        import aqueduct as aq
+        aq.apply(m, P, hs, aqueduct, seed)
     if furnish:                       # build stage only, after everything else, with its own RNG
         from gotic_furniture import furnish as add_furniture
         m.furniture = add_furniture(m, st, hs, area, seed)
