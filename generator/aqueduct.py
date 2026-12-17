@@ -1,0 +1,389 @@
+"""MSCAI-20: a Roman aqueduct from high ground outside the town to a fountain in a square (numpy only).
+
+    import aqueduct
+    route = aqueduct.plan(P, settings, hs, surf, busy)        # P from gotic.plan or city.plan
+    aqueduct.build(m, P, route, settings)
+    aqueduct.apply(m, P, hs, settings=None, seed=0)           # both, in gotic_build.build after the outer wall
+
+  python3 generator/aqueduct.py --figure MAP SEED [RADIUS]    # -> docs/img/aqueduct_<MAP>.png
+  python3 generator/aqueduct.py --survey [RADIUS]             # Barcelona, seed 0, every map -> results/aqueduct_survey.csv
+
+1. Source. Any dry cell at least `source_distance` cells from the town (plots, squares, the Roman
+   wall zone) and EDGE cells from the map edge. The channel starts RAISE blocks above its ground.
+   Every such cell seeds the search, with a start cost of HEIGHT_W per block below the highest one,
+   so the search takes the highest source that can still reach the town.
+2. Route. A* over states (x, z, channel height y, cells since the last fall k). Each step moves one
+   cell (4-connected); the channel stays level or falls one block, and may fall again only after
+   `gradient` cells, so it never rises and falls at most 1 block per `gradient` cells. Step cost:
+   1, plus ARCH per block of arch above 2, TUNNEL per block of cutting or tunnel, WALL to cut
+   through a wall, WATER over water, STREET on or beside a street (cross lanes, do not follow them:
+   there are no piers there). Plots (and the cell beside them, where the trough's side wall
+   would stand), towers and a church cannot be entered; the channel must stay within `max_height`
+   above and DEPTH below the ground; over water it is at least 2 above. On and beside streets the
+   channel is either high enough for a clear arch (underside >= street + 1 + STREET_CLEAR) or buried
+   under the paving. The heuristic is the larger of the 4-connected distance to the nearest
+   fountain cell (BFS) and the steps the channel needs to fall to `max_height` above the highest
+   fountain cell, times the least step cost 1, so it never overestimates.
+3. Goal. A fountain cell: a square cell with a 5 x 5 square round it, reached with the water at
+   least one block above the ground.
+4. Build. Water in a 1-wide trough (stone-brick floor and side walls); below it a solid wall where
+   the channel is 1-2 above the ground, piers every `arch_spacing` cells with an arch between them
+   (upside-down stone-brick stairs beside each pier) where it is 3 or more above, a covered channel
+   where it is at or below the ground. Streets get no piers. At the end a fountain: a pillar with the
+   water on top, a 3 x 3 pool and a stone-brick rim.
+"""
+
+import heapq
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from layers import bfs
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+DEFAULTS = {
+    "enabled": True,          # build an aqueduct at all (Narrative)
+    "gradient": 4,            # cells per block of fall at the steepest; Roman aqueducts fell gently (Likeness)
+    "max_height": 20,         # highest the channel may stand above the ground, i.e. the tallest arch (Likeness, Adaptability)
+    "arch_spacing": 4,        # cells from pier to pier (Likeness, Aesthetics)
+    "source_distance": 30,    # least cells from the town to the source (Narrative, Adaptability)
+}
+RAISE = 3                     # the channel starts this many blocks above the source's ground
+EDGE = 4                      # source at least this far from the map edge
+DEPTH = 8                     # deepest cutting or tunnel below the ground
+STREET_CLEAR = 4              # clear blocks above a street under an arch
+OVER_STREET = STREET_CLEAR + 3   # channel height above a street: floor y-1, crown y-2, clear y-3 .. hs+1
+HEIGHT_W = 2.0                # start cost per block of source below the highest candidate
+ARCH, TUNNEL, WALL, WATER, STREET = 0.1, 0.6, 15.0, 2.0, 3.0
+WEIGHT = 1.0                  # heuristic weight: 1 is plain A*; above 1 is weighted A*, cost at most WEIGHT x the least
+MAX_EXPAND = 2_500_000        # give up after this many A* expansions
+STAIRS = {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}   # gotic_build.STAIRS by direction (tall side); +4 upside down
+STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def grow4(mask):
+    p = np.pad(mask, 1)
+    return mask | p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2]
+
+
+def grow8(mask, r):
+    out = mask.copy()
+    for _ in range(r):
+        p = np.pad(out, 1)
+        out = out | p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2] | p[2:, 2:] | p[:-2, :-2] | p[2:, :-2] | p[:-2, 2:]
+    return out
+
+
+def ground(st, hs=None, surf=None):
+    """Ground under the channel: paved street height, else the water surface, else the (built) ground."""
+    L = st.L
+    g = (L["h"] if surf is None else surf).astype(float)
+    g = np.where(L["water"], L["h_w"], g)
+    if hs is not None:
+        g = np.where(np.isfinite(hs), hs, g)
+    return g.astype(int)
+
+
+def goals(st, busy):
+    """Fountain cells: square cells with a 5 x 5 square round them, clear of walls."""
+    W, D = st.square.shape
+    sq = st.square & ~busy
+    ok = np.zeros_like(sq)
+    p = np.pad(sq, 2)
+    ok[:] = np.logical_and.reduce([p[2 + dx:2 + dx + W, 2 + dz:2 + dz + D] for dx in range(-2, 3) for dz in range(-2, 3)])
+    return ok
+
+
+def search(g, block, soft, street, water, goal, starts, s):
+    """A* over (x, z, y, k). `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
+    W, D = g.shape
+    G, top = s["gradient"], s["max_height"]
+    dist, _, _ = bfs(goal, ~block)
+    gl, bl, sl, stl, wl, gol, hl = (a.tolist() for a in (g, block, soft, street, water, goal, dist))
+    ceiling = int(g[goal].max()) + top                     # the channel must be at or below this at the fountain
+    fall = lambda y: 0 if y <= ceiling else (y - ceiling - 1) * G + 1
+    best, parent, heap = {}, {}, []
+    for c0, x, z, y in starts:
+        if hl[x][z] == np.inf:
+            continue
+        st0 = (x, z, y, G - 1)
+        if c0 < best.get(st0, np.inf):
+            best[st0], parent[st0] = c0, None
+            heap.append((c0 + WEIGHT * max(hl[x][z], fall(y)), -c0, st0))
+    heapq.heapify(heap)
+    n = 0
+    while heap:
+        _, c, cur = heapq.heappop(heap)
+        c = -c
+        if c > best[cur]:
+            continue
+        x, z, y, k = cur
+        if gol[x][z] and y - gl[x][z] >= 1:
+            path = []
+            while cur is not None:
+                path.append(cur[:3])
+                cur = parent[cur]
+            return path[::-1], c, n
+        n += 1
+        if n > MAX_EXPAND:
+            break
+        moves = ((y, min(k + 1, G - 1)),) + (((y - 1, 0),) if k == G - 1 else ())
+        for dx, dz in STEPS:
+            nx, nz = x + dx, z + dz
+            if not (0 <= nx < W and 0 <= nz < D) or bl[nx][nz]:
+                continue
+            h = hl[nx][nz]
+            if h == np.inf:
+                continue
+            for ny, nk in moves:
+                a = ny - gl[nx][nz]
+                if a > top or a < -DEPTH or (wl[nx][nz] and a < 2) or (stl[nx][nz] and -1 < a < OVER_STREET):
+                    continue
+                step = 1.0 + (ARCH * (a - 2) if a > 2 else 0.0) + (TUNNEL * (1 - a) if a <= 0 else 0.0) \
+                    + (WALL if sl[nx][nz] else 0.0) + (WATER if wl[nx][nz] else 0.0) + (STREET if stl[nx][nz] else 0.0)
+                nc = c + step
+                ns = (nx, nz, ny, nk)
+                if nc < best.get(ns, np.inf):
+                    best[ns], parent[ns] = nc, cur
+                    heapq.heappush(heap, (nc + WEIGHT * max(h, fall(ny)), -nc, ns))   # ties: deepest first
+    return None, None, n
+
+
+def plan(P, settings=None, hs=None, surf=None, busy=None):
+    """Source, route and fountain for a plan. `busy`: (soft, hard) masks of walls that may be cut
+    through and of towers or buildings that may not. Returns a dict with the route as (x, z, y) cells
+    and a summary; route is None when there is no source or no route."""
+    s = {**DEFAULTS, **(settings or {})}
+    st = P["state"]
+    L = st.L
+    W, D = st.square.shape
+    no = np.zeros((W, D), dtype=bool)
+    soft = (getattr(st, "wall", no) | (no if busy is None else busy[0])).copy()
+    hard = getattr(st, "tower", no) | getattr(st, "church", no) | (no if busy is None else busy[1])
+    soft &= ~hard
+    g = ground(st, hs, surf)
+    plots = st.plots > 0
+    block = grow8(plots, 1) | hard
+    street = grow4(st.street) & ~plots
+    goal = goals(st, soft | hard)
+    summary = {"status": "", "settings": s}
+    out = {"route": None, "summary": summary, "ground": g, "goal": goal}
+    if not s["enabled"]:
+        summary["status"] = "disabled"
+        return out
+    if not goal.any():
+        summary["status"] = "no square with room for a fountain"
+        return out
+    town = plots | st.square | getattr(st, "walled", no)
+    far, _, _ = bfs(town)
+    x, z = np.meshgrid(np.arange(W), np.arange(D), indexing="ij")
+    edge = np.minimum.reduce([x, z, W - 1 - x, D - 1 - z])
+    lo = int(g[goal].min()) + 1
+    cand = (far >= s["source_distance"]) & (edge >= EDGE) & ~L["water"] & ~block & ~street & ~soft \
+        & (g + RAISE >= lo)
+    if not cand.any():
+        summary["status"] = "no high ground far enough from the town"
+        return out
+    hmax = int(g[cand].max())
+    starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE) for c in map(tuple, np.argwhere(cand))]
+    t = time.time()
+    path, cost, n = search(g, block, soft, street, L["water"], goal, starts, s)
+    summary.update(expansions=n, seconds=round(time.time() - t, 1), candidates=len(starts))
+    if path is None:
+        summary["status"] = "no route" + (" (search limit)" if n > MAX_EXPAND else "")
+        return out
+    a = np.array([y - g[x, z] for x, z, y in path])
+    ys = [y for _, _, y in path]
+    summary.update(status="ok", length=len(path), cost=round(cost, 1), source=path[0][:2], source_ground=int(g[path[0][:2]]),
+                   fountain=path[-1][:2], drop=ys[0] - ys[-1], max_above=int(a.max()), arch_cells=int((a >= 3).sum()),
+                   wall_cells=int(((a >= 1) & (a < 3)).sum()), covered_cells=int((a <= 0).sum()),
+                   street_cells=int(sum(bool(st.street[c[:2]]) for c in path)),
+                   wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)))
+    out["route"] = path
+    return out
+
+
+def build(m, P, pl, settings=None, rng=None):
+    """Write the aqueduct and its fountain into the block model m. Returns the cells written."""
+    s = {**DEFAULTS, **(settings or {})}
+    rng = rng if rng is not None else np.random.default_rng(0)
+    st = P["state"]
+    L = st.L
+    path, g = pl["route"], pl["ground"]
+    W, D = g.shape
+    on = {(x, z) for x, z, _ in path}
+    near = grow4(st.street)
+    written = set()
+
+    def put(x, y, z, name, data=0):
+        m.set(x, y, z, name, data)
+        written.add((int(x), int(y), int(z)))
+
+    stone = lambda: int(rng.choice([0, 0, 0, 1, 2]))       # plain, mossy, cracked
+    base = lambda x, z: int(L["h"][x, z]) + 1 if L["water"][x, z] else int(g[x, z]) + 1
+
+    fx, fz, fy = path[-1]                                  # fountain: pool and rim on the square
+    gf = int(g[fx, fz])
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            if (fx + dx, fz + dz) not in on:
+                put(fx + dx, gf + 1, fz + dz, "stonebrick" if max(abs(dx), abs(dz)) == 2 else "water")
+
+    piers, since = set(), s["arch_spacing"]
+    for i, (x, z, y) in enumerate(path):
+        a = y - int(g[x, z])
+        if a >= 3 and not near[x, z] and (since >= s["arch_spacing"] or i in (0, len(path) - 1)):
+            piers.add(i)
+            since = 0
+        since += 1
+    piers.add(len(path) - 1)                               # the fountain's pillar
+    for i, (x, z, y) in enumerate(path):
+        a = y - int(g[x, z])
+        put(x, y - 1, z, "stonebrick", stone())
+        put(x, y, z, "water")
+        for dx, dz in STEPS:                               # side walls, not over a street lower than the arch
+            nx, nz = x + dx, z + dz
+            if 0 <= nx < W and 0 <= nz < D and (nx, nz) not in on and st.plots[nx, nz] == 0 \
+                    and (not near[nx, nz] or a <= -1 or y - 1 - g[nx, nz] > STREET_CLEAR):
+                put(nx, y - 1, nz, "stonebrick", stone())
+                put(nx, y, nz, "stonebrick", stone())
+        if a <= 0:
+            put(x, y + 1, z, "stonebrick", 0)              # covered channel
+        elif a < 3 or i in piers:
+            for yy in range(base(x, z), y - 1):
+                put(x, yy, z, "stonebrick", stone())
+        else:
+            put(x, y - 2, z, "stonebrick", 0)              # arch crown
+            for j in (i - 1, i + 1):
+                if j in piers and not near[x, z] and a >= 4:
+                    d = (path[j][0] - x, path[j][1] - z)
+                    if d in STAIRS:
+                        put(x, y - 3, z, "stone_brick_stairs", STAIRS[d] + 4)
+                    break
+    return written
+
+
+def outer_wall_busy(m, P):
+    """Walls (soft) and towers (hard) of the outer wall, when the build has one (re-planned from its settings)."""
+    log = getattr(m, "log", None)
+    if not isinstance(log, dict) or "outer_wall" not in log:
+        return None
+    import outer_wall as ow
+    masks = ow.plan_wall(P, log["outer_wall"]["settings"])
+    return masks["wall"] | masks["gate"], masks["tower"]
+
+
+def apply(m, P, hs, settings=None, seed=0):
+    """Plan and build the aqueduct into m; never raises for want of a site. The summary goes in m.log["aqueduct"]."""
+    pl = plan(P, settings, hs, m.surf, outer_wall_busy(m, P))
+    if pl["route"] is not None:
+        pl["written"] = build(m, P, pl, settings, np.random.default_rng(50_000 + seed))
+    if isinstance(getattr(m, "log", None), dict):
+        m.log["aqueduct"] = pl["summary"]
+    return pl
+
+
+def plan_city(name, seed, radius=None):
+    """Plan as the survey does: Barcelona profile with growth radius (city.plan), or gotic.plan for gotic256
+    without one; streets at gotic_build.street_heights; outer wall from outer_wall.plan_wall when radius is set."""
+    import outer_wall as ow
+    from gotic_build import street_heights
+    P = ow.plan_city(name, seed, "barcelona" if radius is not None else None, radius)
+    st = P["state"]
+    hs = street_heights(st)
+    walls = ow.plan_wall(P) if radius is not None else None
+    busy = (walls["wall"] | walls["gate"], walls["tower"]) if walls else None
+    return P, hs, walls, busy
+
+
+def figure(P, pl, walls, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from city import image
+    st = P["state"]
+    img = image(st)
+    if walls is not None:
+        img[walls["wall"]] = (0.55, 0.10, 0.10)
+        img[walls["tower"]] = (0.05, 0.05, 0.05)
+        img[walls["gate"]] = (1.0, 0.80, 0.0)
+    sm, g = pl["summary"], pl["ground"]
+    fig, (ax, ex) = plt.subplots(1, 2, figsize=(11, 5.4), gridspec_kw={"width_ratios": [1, 1.25]})
+    ax.imshow(img.transpose(1, 0, 2), origin="lower", interpolation="nearest")
+    ax.set_xlabel("x (blocks)")
+    ax.set_ylabel("z (blocks)")
+    if pl["route"] is None:
+        ax.set_title(f"{P['map']}, seed {P['seed']}: no aqueduct ({sm['status']})", fontsize=9)
+        ex.axis("off")
+    else:
+        r = np.array(pl["route"])
+        a = r[:, 2] - g[r[:, 0], r[:, 1]]
+        sc = ax.scatter(r[:, 0], r[:, 1], c=a, cmap="viridis", s=4, marker="s", linewidths=0)
+        ax.plot(*r[0, :2], "^", color="k", ms=7)
+        ax.plot(*r[-1, :2], "o", mfc="none", mec="k", ms=8)
+        fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.02, label="channel above ground (blocks)")
+        ax.set_title(f"{P['map']}, seed {P['seed']}: aqueduct {sm['length']} cells, source (triangle)\n"
+                     f"to fountain (circle); {sm['arch_cells']} on arches, {sm['covered_cells']} covered", fontsize=9)
+        d = np.arange(len(r))
+        ex.fill_between(d, g[r[:, 0], r[:, 1]] - 3, g[r[:, 0], r[:, 1]], color=(0.6, 0.5, 0.35), label="ground")
+        ex.plot(d, r[:, 2], color=(0.2, 0.4, 0.85), lw=1.5, label="channel (water level)")
+        st_ = st.street[r[:, 0], r[:, 1]]
+        ex.plot(d[st_], g[r[st_, 0], r[st_, 1]], "|", color="k", ms=6, label="street crossed")
+        ex.set_xlabel("distance along the route (cells)")
+        ex.set_ylabel("height (blocks)")
+        ex.set_title(f"Side elevation: falls {sm['drop']} blocks, at most {sm['max_above']} above the ground", fontsize=9)
+        ex.legend(fontsize=8, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(out, dpi=72)
+    plt.close(fig)
+
+
+def survey_one(job):
+    name, radius = job
+    row = {"map": name, "seed": 0, "profile": "barcelona", "growth_radius": radius}
+    try:
+        P, hs, _, busy = plan_city(name, 0, radius)
+    except RuntimeError as e:                              # no site for the core
+        row.update(status=f"no plan: {e}", aqueduct=False)
+        print(row, flush=True)
+        return row
+    sm = plan(P, None, hs, None, busy)["summary"]
+    row.update(aqueduct=sm["status"] == "ok", **{k: v for k, v in sm.items() if k != "settings"})
+    print(row, flush=True)
+    return row
+
+
+def survey(radius=95):
+    """Barcelona, seed 0, growth radius 95 on every map city_runs.py uses -> results/aqueduct_survey.csv."""
+    import csv
+    from multiprocessing import Pool
+
+    from city_runs import MAPS
+    with Pool(8) as pool:
+        rows = pool.map(survey_one, [(m, radius) for m in MAPS], chunksize=1)
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with open(HERE / "results" / "aqueduct_survey.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, keys)
+        w.writeheader()
+        w.writerows(rows)
+    planned = [r for r in rows if not str(r["status"]).startswith("no plan")]
+    print(f"planned {len(planned)}/{len(rows)}; aqueduct {sum(r['aqueduct'] for r in rows)}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["--survey"] and len(a) <= 2:
+        survey(float(a[1]) if len(a) == 2 else 95)
+    elif a[:1] == ["--figure"] and len(a) in (3, 4):
+        P, hs, walls, busy = plan_city(a[1], int(a[2]), float(a[3]) if len(a) == 4 else None)
+        pl = plan(P, None, hs, None, busy)
+        out = ROOT / "docs" / "img" / f"aqueduct_{a[1]}.png"
+        figure(P, pl, walls, out)
+        print(out.relative_to(ROOT), {k: v for k, v in pl["summary"].items() if k != "settings"})
+    else:
+        sys.exit(__doc__)
