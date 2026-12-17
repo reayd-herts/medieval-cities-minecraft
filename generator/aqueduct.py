@@ -1,4 +1,5 @@
-"""MSCAI-20: a Roman aqueduct from high ground outside the town to a fountain in a square (numpy only).
+"""MSCAI-20: a Roman aqueduct from high ground outside the town to a castellum (distribution tank) at
+the town edge, then a buried conduit to a fountain in a square (numpy only).
 
     import aqueduct
     route = aqueduct.plan(P, settings, hs, surf, busy)        # P from gotic.plan or city.plan
@@ -16,21 +17,26 @@
    cell (4-connected); the channel stays level or falls one block, and may fall again only after
    `gradient` cells, so it never rises and falls at most 1 block per `gradient` cells. Step cost:
    1, plus ARCH per block of arch above 2, TUNNEL per block of cutting or tunnel, WALL to cut
-   through a wall, WATER over water, STREET on or beside a street (cross lanes, do not follow them:
-   there are no piers there). Plots (and the cell beside them, where the trough's side wall
+   through a wall, WATER over water, STREET on or beside a street. An elevated channel may stand over
+   at most SPAN street cells in a row (one arch across a street, piers off it), so it never runs
+   along a street. Plots (and the cell beside them, where the trough's side wall
    would stand), towers and a church cannot be entered; the channel must stay within `max_height`
    above and DEPTH below the ground; over water it is at least 2 above. On and beside streets the
    channel is either high enough for a clear arch (underside >= street + 1 + STREET_CLEAR) or buried
    under the paving. The heuristic is the larger of the 4-connected distance to the nearest
-   fountain cell (BFS) and the steps the channel needs to fall to `max_height` above the highest
-   fountain cell, times the least step cost 1, so it never overestimates.
-3. Goal. A fountain cell: a square cell with a 5 x 5 square round it, reached with the water at
-   least one block above the ground.
+   castellum cell (BFS) and the steps the channel needs to fall to `max_height` above the highest
+   castellum cell, times the least step cost 1, so it never overestimates.
+3. Goal. A castellum cell: the centre of a 3 x 3 patch of open ground (off streets, squares, plots,
+   water and walls) within CASTELLUM cells of the town, reached with the water at least one block
+   above the ground. From there a buried conduit (no blocks) follows the shortest 4-connected path
+   (BFS) under streets and open ground, never under plots or water, to a fountain cell: a square cell
+   with a 5 x 5 square round it, as the Romans piped water from the castellum into the town.
 4. Build. Water in a 1-wide trough (stone-brick floor and side walls); below it a solid wall where
    the channel is 1-2 above the ground, piers every `arch_spacing` cells with an arch between them
    (upside-down stone-brick stairs beside each pier) where it is 3 or more above, a covered channel
-   where it is at or below the ground. Streets get no piers. At the end a fountain: a pillar with the
-   water on top, a 3 x 3 pool and a stone-brick rim.
+   where it is at or below the ground. Streets get no piers. At the end a castellum: a 3 x 3 stone-brick
+   tank house round the last cell with a slab roof. At the end of the conduit a fountain: a spout
+   with the water on top, a 3 x 3 pool and a stone-brick rim.
 """
 
 import heapq
@@ -52,6 +58,8 @@ DEFAULTS = {
     "arch_spacing": 4,        # cells from pier to pier (Likeness, Aesthetics)
     "source_distance": 30,    # least cells from the town to the source (Narrative, Adaptability)
 }
+SPAN = 2                      # most street cells in a row under an elevated channel: one short arch across a lane
+CASTELLUM = 8                 # castellum (distribution tank) at most this many cells from the town
 RAISE = 3                     # the channel starts this many blocks above the source's ground
 EDGE = 4                      # source at least this far from the map edge
 DEPTH = 8                     # deepest cutting or tunnel below the ground
@@ -89,28 +97,63 @@ def ground(st, hs=None, surf=None):
 
 
 def goals(st, busy):
-    """Fountain cells: square cells with a 5 x 5 square (not street) round them, clear of walls."""
+    """Fountain cells: square cells with a 5 x 5 square (not street) round them, clear of walls and at least
+    2 cells from any plot, so walkers keep a 2-wide way past the basin to every door on the square."""
     W, D = st.square.shape
-    sq = st.square & ~st.street & ~busy             # the forum is crossed by the main streets
+    sq = st.square & ~st.street & ~busy & ~grow8(st.plots > 0, 2)   # the forum is crossed by the main streets
     ok = np.zeros_like(sq)
     p = np.pad(sq, 2)
     ok[:] = np.logical_and.reduce([p[2 + dx:2 + dx + W, 2 + dz:2 + dz + D] for dx in range(-2, 3) for dz in range(-2, 3)])
     return ok
 
 
-def search(g, block, soft, street, water, goal, starts, s):
-    """A* over (x, z, y, k). `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
+def castellums(st, free, town):
+    """Castellum cells: the centre of a 3 x 3 patch of open ground (off streets, plots, squares, water and walls)
+    within CASTELLUM cells of the town (plots, squares, the Roman wall zone), at its edge."""
+    W, D = free.shape
+    p = np.pad(free, 1)
+    ok = np.logical_and.reduce([p[1 + dx:1 + dx + W, 1 + dz:1 + dz + D] for dx in (-1, 0, 1) for dz in (-1, 0, 1)])
+    near, _, _ = bfs(town)
+    return ok & (near <= CASTELLUM)
+
+
+def conduit(dist, x, z):
+    """Buried conduit from the castellum down the BFS distance field to the nearest fountain cell."""
+    W, D = dist.shape
+    out = [(x, z)]
+    while dist[x, z] > 0:
+        x, z = min(((x + dx, z + dz) for dx, dz in STEPS if 0 <= x + dx < W and 0 <= z + dz < D),
+                   key=lambda c: dist[c])
+        out.append((x, z))
+    return out
+
+
+def street_run(path, g, street):
+    """Longest run of consecutive route cells on `street` with the channel above the ground (on arches)."""
+    best = run = 0
+    for x, z, y in path:
+        run = run + 1 if street[x, z] and y > g[x, z] else 0
+        best = max(best, run)
+    return best
+
+
+def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None):
+    """A* over (x, z, y, k, r); r counts consecutive cells on `lane` (the streets themselves) with the channel above
+    the ground, at most SPAN, so it crosses a street on one arch and never runs along it. `need`: the least
+    water level at each goal cell (default one above its ground). `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
     W, D = g.shape
     G, top = s["gradient"], s["max_height"]
     dist, _, _ = bfs(goal, ~block)
-    gl, bl, sl, stl, wl, gol, hl = (a.tolist() for a in (g, block, soft, street, water, goal, dist))
+    lane = street if lane is None else lane
+    need = (g + 1 if need is None else need).tolist()
+    gl, bl, sl, stl, wl, gol, hl, ll = (a.tolist() for a in (g, block, soft, street, water, goal, dist, lane))
     ceiling = int(g[goal].max()) + top                     # the channel must be at or below this at the fountain
     fall = lambda y: 0 if y <= ceiling else (y - ceiling - 1) * G + 1
     best, parent, heap = {}, {}, []
     for c0, x, z, y in starts:
         if hl[x][z] == np.inf:
             continue
-        st0 = (x, z, y, G - 1)
+        st0 = (x, z, y, G - 1, 0)
         if c0 < best.get(st0, np.inf):
             best[st0], parent[st0] = c0, None
             heap.append((c0 + WEIGHT * max(hl[x][z], fall(y)), -c0, st0))
@@ -121,8 +164,8 @@ def search(g, block, soft, street, water, goal, starts, s):
         c = -c
         if c > best[cur]:
             continue
-        x, z, y, k = cur
-        if gol[x][z] and y - gl[x][z] >= 1:
+        x, z, y, k, r = cur
+        if gol[x][z] and y >= need[x][z]:
             path = []
             while cur is not None:
                 path.append(cur[:3])
@@ -143,10 +186,13 @@ def search(g, block, soft, street, water, goal, starts, s):
                 a = ny - gl[nx][nz]
                 if a > top or a < -DEPTH or (wl[nx][nz] and a < 2) or (stl[nx][nz] and -1 < a < OVER_STREET):
                     continue
+                nr = r + 1 if ll[nx][nz] and a > 0 else 0
+                if nr > SPAN:
+                    continue
                 step = 1.0 + (ARCH * (a - 2) if a > 2 else 0.0) + (TUNNEL * (1 - a) if a <= 0 else 0.0) \
                     + (WALL if sl[nx][nz] else 0.0) + (WATER if wl[nx][nz] else 0.0) + (STREET if stl[nx][nz] else 0.0)
                 nc = c + step
-                ns = (nx, nz, ny, nk)
+                ns = (nx, nz, ny, nk, nr)
                 if nc < best.get(ns, np.inf):
                     best[ns], parent[ns] = nc, cur
                     heapq.heappush(heap, (nc + WEIGHT * max(h, fall(ny)), -nc, ns))   # ties: deepest first
@@ -169,16 +215,23 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     plots = st.plots > 0
     block = grow8(plots, 1) | hard
     street = grow4(st.street) & ~plots
-    goal = goals(st, soft | hard)
+    fountain = goals(st, soft | hard)
     summary = {"status": "", "settings": s}
-    out = {"route": None, "summary": summary, "ground": g, "goal": goal}
+    out = {"route": None, "summary": summary, "ground": g, "goal": fountain, "conduit": None}
     if not s["enabled"]:
         summary["status"] = "disabled"
         return out
-    if not goal.any():
+    if not fountain.any():
         summary["status"] = "no square with room for a fountain"
         return out
     town = plots | st.square | getattr(st, "walled", no)
+    pipe, px, pz = bfs(fountain, ~plots & ~hard & ~L["water"])   # buried conduit: under streets and open ground
+    need = np.maximum(g, g[px, pz]) + 1                    # water above the castellum's ground and the fountain's
+    goal = castellums(st, ~block & ~grow4(st.street) & ~st.square & ~L["water"] & ~soft, town) & np.isfinite(pipe)
+    out["goal"] = goal
+    if not goal.any():
+        summary["status"] = "no site for a castellum"
+        return out
     far, _, _ = bfs(town)
     x, z = np.meshgrid(np.arange(W), np.arange(D), indexing="ij")
     edge = np.minimum.reduce([x, z, W - 1 - x, D - 1 - z])
@@ -191,15 +244,18 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     hmax = int(g[cand].max())
     starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE) for c in map(tuple, np.argwhere(cand))]
     t = time.time()
-    path, cost, n = search(g, block, soft, street, L["water"], goal, starts, s)
+    path, cost, n = search(g, block, soft, street, L["water"], goal, starts, s, st.street & ~plots, need)
     summary.update(expansions=n, seconds=round(time.time() - t, 1), candidates=len(starts))
     if path is None:
         summary["status"] = "no route" + (" (search limit)" if n > MAX_EXPAND else "")
         return out
     a = np.array([y - g[x, z] for x, z, y in path])
     ys = [y for _, _, y in path]
+    out["conduit"] = conduit(pipe, *path[-1][:2])
     summary.update(status="ok", length=len(path), cost=round(cost, 1), source=path[0][:2], source_ground=int(g[path[0][:2]]),
-                   fountain=path[-1][:2], drop=ys[0] - ys[-1], max_above=int(a.max()), arch_cells=int((a >= 3).sum()),
+                   castellum=path[-1][:2], fountain=out["conduit"][-1], conduit_length=len(out["conduit"]) - 1,
+                   head=int(path[-1][2] - g[out["conduit"][-1]]), street_run=street_run(path, g, st.street),
+                   side_run=street_run(path, g, street), drop=ys[0] - ys[-1], max_above=int(a.max()), arch_cells=int((a >= 3).sum()),
                    wall_cells=int(((a >= 1) & (a < 3)).sum()), covered_cells=int((a <= 0).sum()),
                    street_cells=int(sum(bool(st.street[c[:2]]) for c in path)),
                    wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)))
@@ -226,12 +282,22 @@ def build(m, P, pl, settings=None, rng=None):
     stone = lambda: int(rng.choice([0, 0, 0, 1, 2]))       # plain, mossy, cracked
     base = lambda x, z: int(L["h"][x, z]) + 1 if L["water"][x, z] else int(g[x, z]) + 1
 
-    fx, fz, fy = path[-1]                                  # fountain: pool and rim on the square
+    fx, fz = pl["conduit"][-1]                             # fountain fed by the buried conduit: pool, rim and a spout
     gf = int(g[fx, fz])
     for dx in range(-2, 3):
         for dz in range(-2, 3):
-            if (fx + dx, fz + dz) not in on:
-                put(fx + dx, gf + 1, fz + dz, "stonebrick" if max(abs(dx), abs(dz)) == 2 else "water")
+            put(fx + dx, gf + 1, fz + dz, "stonebrick" if max(abs(dx), abs(dz)) == 2 or (dx, dz) == (0, 0) else "water")
+    put(fx, gf + 2, fz, "stonebrick", 0)
+    put(fx, gf + 3, fz, "water")
+
+    cx, cz, cy = path[-1]                                  # castellum: a 3 x 3 stone tank house round the last cell
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            x, z = cx + dx, cz + dz
+            if (dx, dz) != (0, 0) and (x, z) not in on:
+                for yy in range(base(x, z), cy + 2):
+                    put(x, yy, z, "stonebrick", stone())
+            put(x, cy + 2, z, "stone_slab")
 
     piers, since = set(), s["arch_spacing"]
     for i, (x, z, y) in enumerate(path):
@@ -325,11 +391,15 @@ def figure(P, pl, walls, out):
         r = np.array(pl["route"])
         a = r[:, 2] - g[r[:, 0], r[:, 1]]
         sc = ax.scatter(r[:, 0], r[:, 1], c=a, cmap="viridis", s=4, marker="s", linewidths=0)
+        c = np.array(pl["conduit"])
+        ax.plot(c[:, 0], c[:, 1], ":", color=(0.2, 0.4, 0.85), lw=1.2)
         ax.plot(*r[0, :2], "^", color="k", ms=7)
-        ax.plot(*r[-1, :2], "o", mfc="none", mec="k", ms=8)
+        ax.plot(*r[-1, :2], "s", mfc="none", mec="k", ms=8)
+        ax.plot(*c[-1], "o", mfc="none", mec="k", ms=8)
         fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.02, label="channel above ground (blocks)")
-        ax.set_title(f"{P['map']}, seed {P['seed']}: aqueduct {sm['length']} cells, source (triangle)\n"
-                     f"to fountain (circle); {sm['arch_cells']} on arches, {sm['covered_cells']} covered", fontsize=9)
+        ax.set_title(f"{P['map']}, seed {P['seed']}: aqueduct {sm['length']} cells from source (triangle)\n"
+                     f"to castellum (square), {sm['arch_cells']} on arches; buried conduit {sm['conduit_length']} cells "
+                     f"(dotted) to fountain (circle)", fontsize=9)
         d = np.arange(len(r))
         ex.fill_between(d, g[r[:, 0], r[:, 1]] - 3, g[r[:, 0], r[:, 1]], color=(0.6, 0.5, 0.35), label="ground")
         ex.plot(d, r[:, 2], color=(0.2, 0.4, 0.85), lw=1.5, label="channel (water level)")
