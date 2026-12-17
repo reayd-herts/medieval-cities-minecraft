@@ -354,7 +354,9 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                             log["balcony_cells"].add((a, y, b))
                             log["balcony_fronts"].add((a + d[0], y, b + d[1]))
                             # brackets: under both ends of a short balcony, every third cell of a long one
-                            if (len(span) > 1 and k in (span[0], span[-1])) or (len(span) == 1 and k % 3 == 1):
+                            # never over a street torch (it sits at the bracket's height under the first floor)
+                            if ((len(span) > 1 and k in (span[0], span[-1])) or (len(span) == 1 and k % 3 == 1)) \
+                                    and m.blocks.get((a, y - 1, b), ("",))[0] != "torch":
                                 m.set(a, y - 1, b, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
                     if i not in pos:
                         continue

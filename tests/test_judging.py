@@ -75,11 +75,11 @@ def test_degenerate_houses_score_low(ctx):
     assert lamps[0] < lamps[1]
 
 
-def test_light_counts_torch_lost_to_bracket(ctx):
-    """gotic_build puts a long balcony's bracket on the block of the street torch (cell 4 of 8): the judge
-    counts the torches in the block model, so this house has no lamp, and says why."""
-    r = panel()[4].score(build_house(ctx, dict(default_genome(ctx), long_balcony=True)))
-    assert r["score"] == 0 and "replaced by balcony brackets" in r["reason"]
+def test_long_balcony_keeps_street_torch(ctx):
+    """Fixed 17 Dec: a long balcony's bracket used to replace the street torch (cell 4 of 8);
+    gotic_build now leaves the torch, so the light judge sees the same lamp with or without the balcony."""
+    a = panel()[4].score(build_house(ctx, dict(default_genome(ctx), long_balcony=True)))
+    assert a["score"] > 0 and "replaced by balcony brackets" not in a["reason"]
 
 
 def test_likeness_injected(ctx):

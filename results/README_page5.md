@@ -30,7 +30,36 @@ python3 report/fig_data_analysis.py docs/img/data_analysis_real.png
 | `unseen.csv` | per judge and setting: mean, SD and n over the 69 plots (read by the figure) |
 | `unseen_stats.json` | Wilcoxon signed-rank tests, effect sizes, the three evolved genomes, the Split note |
 
-## Results
+## Final results (rerun 17 Dec after the balcony-bracket fix)
+
+The first run (kept below for the record) was made while `gotic_build` still let a balcony bracket replace the street torch, which made the starting settings look darker than they are. The fix keeps the torch (11 to 39 torches per map restored; nothing else in the unfurnished build changes). The whole experiment was then rerun with the same command, seeds and plots. **These are the numbers to report.**
+
+**Training curve** (mean over three seeds): starting settings 3.36 on the training plots; best 4.91 in generation 0, 6.34 in generation 19; population mean 3.70 to 5.51. Final best per seed: 6.31, 6.91, 5.80.
+
+**Unseen plots** (69 plots on 23 maps; mean (SD) over plots):
+
+| Judge | Start | Evolved | Change |
+|---|---|---|---|
+| Proportion | 6.74 (0.58) | 6.74 (0.58) | 0.00 |
+| Rhythm | 5.79 (1.05) | 8.30 (0.71) | +2.51 |
+| Features | 6.14 (0.24) | 6.34 (0.21) | +0.21 |
+| Light | 6.41 (1.42) | 8.51 (0.66) | +2.10 |
+| Door (gate) | 10.00 | 10.00 | 0.00 |
+| Walk (gate) | 9.84 | 9.97 | +0.13 |
+| Earth (gate) | 6.78 (2.20) | 8.22 (1.57) | +1.44 |
+| **Panel** | **4.18 (1.40)** | **6.13 (1.20)** | **+1.95** |
+| Panel without light | 4.17 (1.42) | 5.85 (1.16) | +1.68 |
+
+**Paired Wilcoxon signed-rank tests on panel score:**
+- per plot (n = 69): evolved higher on 67, lower on 2; median gain 1.78; p = 6.5e-13; rank-biserial r = 0.996; Cohen's dz = 1.73;
+- per map (n = 23, plots averaged within a map): higher on all 23; p = 2.4e-7;
+- each seed's genome alone (n = 69): gains 1.96, 2.64 and 1.24; p from 7e-13 to 1e-10 (seed 2 lower on 9 plots);
+- without the light judge: gain 1.68, p = 8.8e-13, so light now carries about 14% of the gain (30% before the fix).
+
+**Evolved genomes.** All three use three terraces and shutters. Seed 1 (the best on unseen plots) has balconies on every window, a long first-floor balcony, a shop front and a plinth: close to the Barcelona photographs. Seeds 0 and 2 have balconies on almost no windows (0.02 and 0.06, against a target of 0.85) and still score well, because rhythm rewards repeated floors and the features judge weighs shop fronts and shutters too. This is the kind of judge satisfaction the QDAIF authors warn about; the human check is meant to catch it, and the features judge may need a larger weight on balconies.
+
+## First run (before the bracket fix; superseded)
+
 
 **Training curve** (mean over the three seeds): default genome 2.98 on the training plots; best 4.71 in generation 0, 6.39 in generation 19; population mean 3.45 to 5.36. Per seed, the final best is 7.24, 5.97 and 5.97: seeds 1 and 2 stopped at a lower point than seed 0, and the curve is flat from generation 13.
 
