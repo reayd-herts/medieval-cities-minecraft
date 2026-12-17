@@ -8,7 +8,8 @@ def test_packs_load():
     assert citypack.cities() == ["barcelona", "florence", "split"]
     for c in citypack.cities():
         C = citypack.load(c)
-        assert C["name"] == c and len(C["centre"]) == 2 and C["build"] == {} and C["outer_wall"] == {}
+        assert C["name"] == c and len(C["centre"]) == 2 and isinstance(C["build"], dict)
+        assert C["outer_wall"] == {"enabled": False} and C["aqueduct"] == {}   # MSCAI-11: Roman first, no outer wall
         assert C["held_out"] == (c == "split")
 
 

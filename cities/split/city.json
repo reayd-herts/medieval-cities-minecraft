@@ -10,6 +10,9 @@
  "layout": "to measure",
  "photos": "split/assets",
  "build": {},
- "outer_wall": {},
+ "outer_wall": {
+  "enabled": false
+ },
+ "aqueduct": {},
  "held_out": true
 }

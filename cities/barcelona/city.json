@@ -67,8 +67,17 @@
  },
  "layout_source": "copy of generator/profiles/barcelona.json",
  "photos": "barri_gotic/assets",
- "build": {},
- "outer_wall": {},
+ "build": {
+  "wall_h": 10,
+  "tower_h": 18,
+  "tower_round": false,
+  "gate_towers": true,
+  "wall_walk": true
+ },
+ "outer_wall": {
+  "enabled": false
+ },
+ "aqueduct": {},
  "held_out": false,
  "house_targets": {
   "source": "by eye from the five photographs of asset 09_facades (Placa de Sant Jaume x2, Placa Reial, Carrer de Ferran, Placa de Sant Just); 1 block = 1 m",
@@ -82,5 +91,6 @@
   "distinct_floors": 0.5,
   "lit_level": 8,
   "lamp_spacing_min": 4
- }
+ },
+ "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m"
 }
