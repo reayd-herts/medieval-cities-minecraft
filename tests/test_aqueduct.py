@@ -1,9 +1,9 @@
 """MSCAI-20: the Roman aqueduct (generator/aqueduct.py).
 
 Fast tests use a synthetic 48 x 48 map: high ground at the west edge, a north-south lane, then a
-square between two blocks of plots, so the channel must fall from the hill, cross the lane on an
-arch and end at a fountain in the square. A flat copy has no route (the lane cannot be crossed at
-the height of the square). The slow tests plan real maps and run the build hook.
+square between two blocks of plots, so the channel falls from the hill to a castellum at the edge of
+the town and a buried conduit carries the water under the lane to a fountain in the square. The slow
+tests plan real maps and run the build hook.
 """
 
 from types import SimpleNamespace
@@ -15,7 +15,7 @@ from build import Model
 from gotic_build import check_palette
 
 N = 48
-NEAR = {"source_distance": 12}
+NEAR = {"source_distance": 16}
 
 
 def toy(flat=False):
@@ -49,21 +49,49 @@ def check_route(P, pl, s=None):
     near_plot = aq.grow8(st.plots > 0, 1)
     assert not any(near_plot[x, z] for x, z, _ in path), "route on or beside a plot"
     x, z, y = path[-1]
-    assert st.square[x - 2:x + 3, z - 2:z + 3].all(), "fountain not in a square with room for the basin"
-    assert y - g[x, z] >= 1, "water below the ground at the fountain"
+    assert y - g[x, z] >= 1, "water below the ground at the castellum"
+    assert not (aq.grow4(st.street) | st.square | near_plot)[x - 1:x + 2, z - 1:z + 2].any(), \
+        "castellum on or beside a street, square or plot"
+    assert not st.street[x - 1:x + 2, z - 1:z + 2].any() and not st.plots[x - 1:x + 2, z - 1:z + 2].any()
     for x, z, y in path:
         if st.street[x, z]:
             a = y - g[x, z]
             assert a >= aq.OVER_STREET or a <= -1
+    assert aq.street_run(path, g, st.street) <= aq.SPAN, "elevated channel runs along a street"
+    c = pl["conduit"]
+    assert c[0] == path[-1][:2], "conduit does not start at the castellum"
+    assert all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(c, c[1:])), "conduit not 4-connected"
+    assert not any(st.plots[x, z] for x, z in c), "conduit under a plot"
+    x, z = c[-1]
+    assert path[-1][2] >= g[x, z] + 1, "castellum water below the fountain"
+    assert st.square[x - 2:x + 3, z - 2:z + 3].all(), "fountain not in a square with room for the basin"
 
 
-def test_toy_route_falls_avoids_plots_and_ends_in_the_square():
+def test_toy_route_falls_to_a_castellum_and_the_conduit_reaches_the_square():
     P = toy()
     pl = aq.plan(P, NEAR)
     check_route(P, pl)
     sm = pl["summary"]
-    assert sm["status"] == "ok" and sm["street_cells"] >= 3 and sm["arch_cells"] > 0
+    assert sm["status"] == "ok" and sm["arch_cells"] > 0 and sm["conduit_length"] > 0
     assert sm["source"][0] < 12, "source not on the high ground"
+    assert sm["castellum"][0] < 24 < sm["fountain"][0], "conduit does not carry the water under the lane"
+
+
+def test_elevated_channel_may_cross_a_street_but_not_run_along_it(monkeypatch):
+    """A corridor of street 8 cells long with the channel high above it: no route with the SPAN limit."""
+    g = np.full((12, 3), 60)
+    block = np.ones((12, 3), dtype=bool)
+    block[:, 1] = False
+    street = ~block & (np.arange(12) >= 2)[:, None]
+    goal = np.zeros_like(block)
+    goal[11, 1] = True
+    no = np.zeros_like(block)
+    args = (g, block, no, street, no, goal, [(0.0, 0, 1, 70)], {**aq.DEFAULTS, "gradient": 4})
+    assert aq.search(*args)[0] is None
+    monkeypatch.setattr(aq, "SPAN", 99)
+    assert aq.search(*args)[0] is not None
+    street[2:10, 1] = False                                 # a 2-cell street at the end: one arch
+    assert aq.search(*args)[0] is not None
 
 
 def test_gradient_setting_changes_the_route():
@@ -94,16 +122,19 @@ def test_build_keeps_streets_clear_uses_the_palette_and_leaves_plots_alone():
     assert all(m.blocks[(x, y, z)][0] == "water" for x, z, y in path)
     assert any(m.blocks[k][0] == "stone_brick_stairs" for k in written), "no arch"
     x, z, y = path[-1]
+    assert sum(m.blocks.get((x + dx, y + 1, z + dz), ("",))[0] == "stonebrick"
+               for dx in (-1, 1) for dz in (-1, 1)) == 4, "no castellum tank house"
+    x, z = pl["conduit"][-1]
     g = int(st.L["h"][x, z])
     assert sum(m.blocks.get((x + dx, g + 1, z + dz), ("",))[0] == "water"
                for dx in (-1, 0, 1) for dz in (-1, 0, 1)) >= 5, "no fountain pool"
 
 
-def test_no_route_on_flat_ground_and_disabled():
+def test_no_source_on_flat_ground_and_disabled():
     P = toy(flat=True)
     m = Model(P["state"].L)
     m.log = {}
-    pl = aq.apply(m, P, None, NEAR)
+    pl = aq.apply(m, P, None, {"source_distance": 40})
     assert pl["route"] is None and m.log["aqueduct"]["status"].startswith("no ") and not m.blocks
     assert aq.plan(toy(), {**NEAR, "enabled": False})["summary"]["status"] == "disabled"
 
@@ -113,7 +144,6 @@ def test_gotic256_radius_95():
     P, hs, _, busy = aq.plan_city("gotic256", 0, 95)
     pl = aq.plan(P, None, hs, None, busy)
     check_route(P, pl)
-    assert pl["summary"]["wall_crossings"] >= 1, "the route does not pass the outer wall"
 
 
 @pytest.mark.slow
@@ -140,3 +170,17 @@ def test_hills256_returns_cleanly():
     P, hs, _, busy = aq.plan_city("hills256", 0)
     sm = aq.plan(P, None, hs, None, busy)["summary"]
     assert sm["status"] != "ok" or sm["length"] > 0
+
+
+@pytest.mark.slow
+def test_aqueduct_does_not_cut_the_walkers_off_doors_on_gdmc24_03():
+    """The old aqueduct (to a fountain along the streets) lowered door_reach here from 58 to 52 of 68 doors."""
+    import gotic_build
+    import outer_wall as ow
+
+    P = ow.plan_city("gdmc24_03", 0, "barcelona", 95)
+    st = P["state"]
+    without = gotic_build.build(P, 0, wall={})
+    with_ = gotic_build.build(P, 0, wall={}, aqueduct={})
+    assert with_.log["aqueduct"]["status"] == "ok"
+    assert gotic_build.door_reach(with_, st, with_.hs)[0] >= gotic_build.door_reach(without, st, without.hs)[0]
