@@ -1,10 +1,10 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
-// URL options: ?data=gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
+// URL options: ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
 const q = new URLSearchParams(location.search);
-const name = q.get('data') || 'gotic256_s0';
+const name = q.get('data') || 'barcelona_gotic256_s0';
 const $ = (id) => document.getElementById(id);
 
 const meta = await (await fetch(`data/${name}.json`)).json();

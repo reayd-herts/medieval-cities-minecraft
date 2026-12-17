@@ -53,11 +53,11 @@ Code: to be decided by the author. Photographs: Wikimedia Commons, under the lic
 
 ## Watch a city being built
 
-A browser viewer plays a generated city back block by block in build order (Roman streets, Roman wall, Roman houses, then the medieval city filling the map, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
+A browser viewer plays a generated city back block by block (the Roman town first: earthworks, streets, wall, houses; then the medieval city filling the map, squares, bridges, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
 
 ```
-python3 tools/export_viewer.py          # build gotic256, seed 0 -> tools/viewer/data/ (about 30 s, 3 MB)
+python3 tools/export_viewer.py          # the make_city.py build (barcelona, gotic256, seed 0) -> tools/viewer/data/ (30 s, 3 MB)
 python3 -m http.server 8000             # from the repository root; open http://localhost:8000/tools/viewer/
 ```
 
-Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/` and the page 5 results. Other builds: `python3 tools/export_viewer.py MAP SEED`, then open `index.html?data=MAP_sSEED`.
+Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/` and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.

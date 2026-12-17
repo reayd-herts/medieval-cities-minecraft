@@ -287,9 +287,12 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
         o = off.get((x, z), 0)
         return base + o, [f + o for f in floors], yr + o
 
+    house_stage, m.stage = m.stage, "earthworks"       # the build viewer shows the levelling first
+    for x, z in cells:
+        level(m, x, z, at(x, z)[0], ("stone", 0), S["foundation"] == "cut_fill")
+    m.stage = house_stage
     for x, z in cells:
         b, fls, top = at(x, z)
-        level(m, x, z, b, ("stone", 0), S["foundation"] == "cut_fill")
         for y in fls[1:]:
             m.set(x, y, z, "planks", 1)
         m.set(x, top, z, "hardened_clay")
@@ -531,7 +534,8 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     pave(m, st, hs, area, S)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
-    core = rect(st.plots.shape, *st.core)
+    core = getattr(st, "walled", None)                  # the Roman zone: city.plan's walled mask, else the core
+    core = rect(st.plots.shape, *st.core) if core is None else core
     for pid, cells in groups(st.plots).items():
         if block is not None and st.block[tuple(cells[0])] != block:
             continue

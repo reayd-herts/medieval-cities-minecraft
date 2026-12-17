@@ -1,10 +1,11 @@
 """Export a built city for the browser viewer (tools/viewer/index.html).
 
-    python3 tools/export_viewer.py                 # gotic256 seed 0 -> tools/viewer/data/gotic256_s0.{json,bin}
-    python3 tools/export_viewer.py hills256 3
+    python3 tools/export_viewer.py                    # -> tools/viewer/data/barcelona_gotic256_s0.{json,bin}
+    python3 tools/export_viewer.py florence hills256 3
 
-The blocks are written in "story" order: Roman streets, Roman wall, Roman houses, then the medieval city
-around it, then the rest, each stage in the order the generator placed its blocks (Model.order). Air and
+The city is the one generator/make_city.py builds (the pack's settings). The blocks are written in "story"
+order (STAGES): the Roman town (earthworks, streets, wall, houses), then the medieval city over the map,
+then the rest, each stage in the order the generator placed its blocks (Model.order). Air and
 blocks hidden on all six sides are dropped. The .bin holds, one after another: x, y, z, colour (uint8,
 one per block), then per column (row-major, x * D + z) the terrain height, terrain colour, height after the
 build's cuts, water level (uint8) and the block index at which the cut happens (uint32, 2**32-1 for none).
@@ -21,11 +22,12 @@ sys.path.insert(0, str(ROOT / "generator"))
 
 OUT = ROOT / "tools" / "viewer" / "data"
 
-# the story told by the viewer; build() stage names map onto these
-STAGES = ["Roman streets", "Roman wall", "Roman houses", "Medieval streets and bridges", "Medieval houses",
-          "Street stairs and courtyards", "Arcade and church", "Outer wall", "Aqueduct", "Street furniture"]
-STAGE_OF = {"roman wall": 1, "roman houses": 2, "medieval houses": 4, "street stairs and courtyards": 5,
-            "arcade and church": 6, "outer wall": 7, "aqueduct": 8, "furniture": 9}
+# the story told by the viewer, in this order; build() stage names map onto these
+STAGES = ["Earthworks (Roman town)", "Roman streets", "Roman wall", "Roman houses", "Medieval streets",
+          "Earthworks (medieval city)", "Medieval houses", "Squares, courtyards and church", "Bridges", "Outer wall",
+          "Aqueduct", "Street furniture"]
+STAGE_OF = {"roman wall": 2, "roman houses": 3, "medieval houses": 6, "street stairs and courtyards": 7,
+            "arcade and church": 7, "outer wall": 9, "aqueduct": 10, "furniture": 11}
 
 # colour (hex) and opacity per block name, or per (name, data) where the data value is the colour
 COLOURS = {
@@ -55,22 +57,35 @@ def colour(name, data):
     return c if isinstance(c, tuple) else (c, 1.0)
 
 
-def build_city(name, seed):
-    import gotic_build
-    import outer_wall
-    P = outer_wall.plan_city(name, seed)
-    return P, gotic_build.build(P, seed, aqueduct={}, furnish=True)
+def build_city(city, name, seed):
+    """The city make_city.py builds: the pack's plan and build settings (Roman core first, city over the map)."""
+    import make_city
+    P, m, _ = make_city.make(city, name, seed)
+    return P, m
 
 
 def story(m, st):
-    """(stage index, seq) per block key, Roman streets split from the rest by the Roman core rectangle."""
-    x0, z0, cw, cd = st.core
+    """(stage index, seq) per block key. Paving is split by where it lies: bridges over water, squares,
+    Roman streets inside the Roman zone (city.plan's walled mask, else the core rectangle), the rest medieval."""
+    W, D = st.plots.shape
+    roman = getattr(st, "walled", None)
+    if roman is None:
+        x0, z0, cw, cd = st.core
+        roman = np.zeros((W, D), dtype=bool)
+        roman[max(0, x0 - 2):x0 + cw + 2, max(0, z0 - 2):z0 + cd + 2] = True
     out = {}
     for k, (seq, stage) in m.order.items():
+        x, z = min(max(k[0], 0), W - 1), min(max(k[2], 0), D - 1)
         if stage in STAGE_OF:
             s = STAGE_OF[stage]
-        else:            # "streets" (and anything set before the first stage): Roman inside the core and its gates
-            s = 0 if x0 - 2 <= k[0] < x0 + cw + 2 and z0 - 2 <= k[2] < z0 + cd + 2 else 3
+        elif stage == "earthworks":
+            s = 0 if roman[x, z] else 5
+        elif st.L["water"][x, z]:
+            s = 8
+        elif st.square[x, z]:
+            s = 7
+        else:
+            s = 1 if roman[x, z] else 4
         out[k] = (s, seq)
     return out
 
@@ -130,9 +145,9 @@ def export(m, st, path):
     return meta
 
 
-def main(name="gotic256", seed=0):
-    P, m = build_city(name, int(seed))
-    meta = export(m, P["state"], OUT / f"{name}_s{seed}.json")
+def main(city="barcelona", name="gotic256", seed=0):
+    P, m = build_city(city, name, int(seed))
+    meta = export(m, P["state"], OUT / f"{city}_{name}_s{seed}.json")
     print(f"{meta['n']} visible blocks of {meta['blocks_total']}; stages "
           + ", ".join(f"{s['name']}@{s['start']}" for s in meta["stages"]))
 
