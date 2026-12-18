@@ -28,6 +28,7 @@
 <h2 id="results">Experiment results (page 5)</h2>
 <details open><summary>Barcelona: evolved against starting house settings (results/README_page5.md)</summary><div class="md" data-src="../../results/README_page5.md"></div></details>
 <details><summary>Florence (results/README_page5_florence.md)</summary><div class="md" data-src="../../results/README_page5_florence.md"></div></details>
+<details><summary>Split, held out (results/README_split.md)</summary><div class="md" data-src="../../results/README_split.md"></div></details>
 <div id="big"><img alt=""></div>
 <script>
 const IMG = '../../docs/img/';
@@ -57,6 +58,11 @@ const GROUPS = [
   ['Aqueduct', [
     ['aqueduct_gotic256.png', 'Aqueduct on gotic256, seed 0, radius 95: plan and side elevation'],
     ['aqueduct_hills256.png', 'hills256, seed 0, no growth limit: no route found'],
+  ]],
+  ['Split: the held-out test city', [
+    ['roman_first_split_gotic256.png', 'Split plan on gotic256: Roman town first, then the medieval city'],
+    ['three_cities.png', 'Three cities: training curves and start against evolved scores on unseen plots (Split held out)'],
+    ['cross_city_3.png', "Cross-city check: each city's evolved houses scored against each city's targets"],
   ]],
   ['Evolution results (houses)', [
     ['house_loop.png', 'Best and mean panel score per generation (Barcelona)'],
