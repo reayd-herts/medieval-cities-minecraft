@@ -141,3 +141,48 @@ def test_rate_server_writes_csv(tmp_path):
     finally:
         httpd.shutdown()
     assert not (ROOT / "results" / "human_ratings_barcelona_round1.csv").exists()
+
+
+def test_elements_summary(tmp_path):
+    """Other parts: per-kind means, Spearman with the program measure and a 'what to change' list."""
+    rows = [{"id": f"e{i:02d}", "type": t, "map": "toy", "seed": 0, "x0": 0, "x1": 1, "z0": 0, "z1": 1,
+             "measure": human.KINDS[t], "value": v} for i, (t, v) in enumerate(
+        [("bridge", s) for s in (8, 12, 16, 20, 24)] + [("square", 300), ("square", 500)])]
+    write_csv(tmp_path / "sample.csv", rows)
+    fake = [{"id": r["id"], "score": r["value"] / 4 if r["type"] == "bridge" else 5, "note": "too narrow"
+             if r["id"] == "e00" else ""} for r in rows]
+    write_csv(tmp_path / "simulated_ratings_elements.csv", fake)
+    out = human.elements(tmp_path, tmp_path / "simulated_ratings_elements.csv", tmp_path / "sample.csv")
+    b = out["kinds"]["bridge"]
+    assert b["n"] == 5 and b["spearman_with_measure"]["rho"] == 1.0 and b["lowest"][0]["id"] == "e00"
+    md = (tmp_path / "human_ratings_barcelona_elements.md").read_text()
+    assert "try larger values" in md and "too narrow" in md
+
+
+@pytest.mark.slow
+def test_feedback_cli_simulated(tmp_path):
+    """The real round-1 sample, rated by a simulated person, through `human.py feedback` on a short setting:
+    weights saved to a copy of the pack, round 2 on two unseen maps; nothing written under results/."""
+    sample = list(csv.DictReader((ROOT / "results" / "human_sample_barcelona_round1.csv").open()))
+    shutil.copy(ROOT / "results" / "human_sample_barcelona_round1.csv", tmp_path)
+    rng = np.random.default_rng(1)
+    fake = []
+    for r in sample:
+        res = {k: {"score": float(r[k])} for k in ("door", "walk", "earth", *human.QUALITY)}
+        y = float(np.clip(mean_score(res, TRUE) + rng.normal(0, 0.3), 0, 10))
+        fake.append({"id": r["id"], "score": round(y, 1),
+                     "note": ""})
+    write_csv(tmp_path / "simulated_ratings_round1.csv", fake)
+    pack = tmp_path / "city.json"
+    shutil.copy(human.PACK, pack)
+    before = sorted(p.name for p in (ROOT / "results").iterdir())
+    human.main(["feedback", "--ratings", str(tmp_path / "simulated_ratings_round1.csv"), "--results", str(tmp_path),
+                "--pages", str(tmp_path / "pages"), "--pack", str(pack), "--seeds", "0", "--generations", "2",
+                "--pop", "4", "--maps", "gdmc21v_a", "gdmc22m_02"])
+    w = json.loads(pack.read_text())["judge_weights"]
+    assert max(w, key=w.get) == "rhythm"
+    r2 = json.loads((tmp_path / "human_round2_barcelona.json").read_text())
+    assert r2["plots"] == 6 and r2["weights"] == w
+    n = len(json.loads((tmp_path / "pages" / "round2" / "index.json").read_text())["items"])
+    assert 0 < n <= 20 and n % 2 == 0                   # pairs on plots the round-1 set did not show
+    assert sorted(p.name for p in (ROOT / "results").iterdir()) == before

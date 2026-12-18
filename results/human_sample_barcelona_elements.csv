@@ -1,0 +1,47 @@
+id,type,map,seed,x0,x1,z0,z1,measure,value
+e01,bridge,gdmc24_09,0,194,232,126,164,span (cells),25
+e02,square,gdmc24_c,0,190,234,162,206,area (cells),647
+e03,square,gdmc24_09,0,44,86,66,108,area (cells),507
+e04,street,gdmc22v_03,0,155,187,126,158,width (cells),5.0
+e05,bridge,gdmc24_c,0,195,225,103,133,span (cells),17
+e06,wall,gdmc22v_01,0,12,44,140,172,height (blocks),25
+e07,aqueduct,gdmc21v_a,0,79,111,120,152,height above ground (blocks),3
+e08,wall,gdmc22v_03,0,73,105,113,145,height (blocks),25
+e09,city,gdmc24_09,0,73,201,101,229,built share of the map,0.679
+e10,wall,gdmc21v_a,0,134,166,143,175,height (blocks),25
+e11,square,gdmc21v_a,0,154,194,172,212,area (cells),554
+e12,city,gdmc24_05,0,61,189,77,205,built share of the map,0.729
+e13,aqueduct,gdmc21v_a,0,43,75,71,103,height above ground (blocks),4
+e14,city,gdmc24_c,0,133,261,-15,113,built share of the map,0.862
+e15,square,gdmc22v_01,0,97,131,112,146,area (cells),462
+e16,city,gdmc21v_a,0,37,165,125,253,built share of the map,0.891
+e17,square,gdmc22v_01,0,47,93,174,220,area (cells),531
+e18,aqueduct,gdmc22v_03,0,106,138,90,122,height above ground (blocks),3
+e19,aqueduct,gdmc24_c,0,65,97,8,40,height above ground (blocks),3
+e20,street,gdmc21v_a,0,138,170,137,169,width (cells),3.0
+e21,city,gdmc22v_01,0,13,141,129,257,built share of the map,0.963
+e22,street,gdmc22v_01,0,114,146,131,163,width (cells),4.7
+e23,wall,gdmc24_09,0,86,118,107,139,height (blocks),25
+e24,aqueduct,gdmc24_05,0,211,243,149,181,height above ground (blocks),5
+e25,bridge,gdmc21v_a,0,142,158,134,150,span (cells),3
+e26,aqueduct,gdmc24_09,0,36,68,140,172,height above ground (blocks),3
+e27,street,gdmc22v_03,0,93,125,89,121,width (cells),5.0
+e28,bridge,gdmc21v_a,0,91,113,117,139,span (cells),9
+e29,street,gdmc22v_01,0,5,37,191,223,width (cells),3.0
+e30,square,gdmc24_c,0,65,99,11,45,area (cells),296
+e31,city,gdmc22v_03,0,69,197,57,185,built share of the map,0.843
+e32,bridge,gdmc21v_a,0,243,261,190,208,span (cells),6
+e33,bridge,gdmc22v_03,0,-6,8,98,112,span (cells),2
+e34,wall,gdmc22v_01,0,111,143,176,208,height (blocks),25
+e35,wall,gdmc22v_03,0,160,192,115,147,height (blocks),25
+e36,wall,gdmc22v_03,0,88,120,54,86,height (blocks),25
+e37,street,gdmc24_c,0,128,160,0,32,width (cells),3.0
+e38,aqueduct,gdmc24_05,0,41,73,130,162,height above ground (blocks),3
+e39,square,gdmc24_05,0,104,140,121,157,area (cells),432
+e40,bridge,gdmc24_05,0,88,110,239,261,span (cells),9
+e41,street,gdmc21v_a,0,78,110,8,40,width (cells),5.0
+e42,street,gdmc24_c,0,83,115,21,53,width (cells),6.2
+e43,bridge,gdmc24_09,0,125,155,-1,29,span (cells),18
+e44,aqueduct,gdmc22v_01,0,162,194,172,204,height above ground (blocks),7
+e45,square,gdmc21v_a,0,107,151,97,141,area (cells),476
+e46,wall,gdmc24_05,0,71,103,83,115,height (blocks),25

@@ -6,7 +6,7 @@
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
 ![Map data: ODbL](https://img.shields.io/badge/map%20data-OpenStreetMap%20ODbL-7ebc6f)
 
-**[Open the 3D viewer: watch a city being built](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)** · [Results gallery](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html) · [Rate the houses](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html)
+**[Open the 3D viewer: watch a city being built](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)** · [Results gallery](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html) · [Rate the city](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html)
 
 [![Barcelona style, finished city, in the build viewer](docs/img/viewer_end.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
 
@@ -113,7 +113,9 @@ python3 tools/rate_server.py            # then open http://localhost:8000/tools/
 
 "Save to results/" writes `results/human_ratings_barcelona_round1.csv` and runs `python3 generator/judging/human.py feedback` (about 10 minutes): agreement with the judges (`results/human_check_barcelona.md`), judge weights fitted to the ratings (`cities/barcelona/city.json`, `judge_weights`), a second round of the house search with those weights (`results/human_round2_barcelona.md`) and a second, smaller rating set. Rate that one with `?set=round2`; saving it runs `human.py compare`.
 
-On GitHub Pages (https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html): "Download ratings", put the file in `results/` under the name it has, and run `python3 generator/judging/human.py feedback` (round 1) or `compare` (round 2).
+On GitHub Pages (https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html): "Download ratings", put the file in `results/` under the name it has, and run `python3 generator/judging/human.py feedback` (round 1), `compare` (round 2) or `elements` (other parts).
+
+The other parts of the city (bridges, squares, walls and gates, streets, the aqueduct and whole cities) are rated the same way with `?set=elements` (one tab per kind). They have no evolution loop: `human.py elements` writes `results/human_ratings_barcelona_elements.md` with the mean per kind, the notes, how the scores follow a measure of each part (bridge span, square area, wall height, street width, aqueduct height) and what to change; settings are not changed automatically.
 
 ## References
 
