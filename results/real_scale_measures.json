@@ -1,0 +1,2345 @@
+{
+ "rows": [
+  {
+   "city": "barcelona",
+   "map": "m512_01",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 771,
+   "blocks_total": 2450417,
+   "block_median": 1432.5,
+   "street_share": 0.195,
+   "wall": {
+    "walk_cells": 516,
+    "walk_largest_share": 0.043,
+    "walk_sides": 1,
+    "towers": 29,
+    "tower_spacing": 12.1,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 55,
+    "area_median": 438.0,
+    "area_max": 2118.0,
+    "rect_median": 0.911,
+    "rect_min": 0.382,
+    "flat_median": 6.0,
+    "flat_max": 28.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 8,
+    "straight_share": 0.875,
+    "fill_median": 0.708,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 57,
+    "arcade_cells": 1,
+    "arcade_height_median": 3.0,
+    "source": [
+     218,
+     105
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_06",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 782,
+   "blocks_total": 2683563,
+   "block_median": 2390.0,
+   "street_share": 0.145,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 28,
+    "area_median": 373.5,
+    "area_max": 1061.0,
+    "rect_median": 0.911,
+    "rect_min": 0.49,
+    "flat_median": 5.0,
+    "flat_max": 21.0,
+    "flat_share": 0.036
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.6,
+    "fill_median": 0.583,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 9,
+    "arcade_height_median": 3.0,
+    "source": [
+     427,
+     341
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_07",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(38702)]"
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_08",
+   "scale": "compact",
+   "error": "AssertionError: plots without a door at street level: [204]"
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_10",
+   "scale": "compact",
+   "error": "AssertionError: plots without a door at street level: [165]"
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_11",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 972,
+   "blocks_total": 3529107,
+   "block_median": 3673.5,
+   "street_share": 0.17,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.053,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 39,
+    "area_median": 412.0,
+    "area_max": 1291.0,
+    "rect_median": 0.923,
+    "rect_min": 0.463,
+    "flat_median": 8.0,
+    "flat_max": 27.0,
+    "flat_share": 0.026
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 1.0,
+    "fill_median": 0.818,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 1,
+    "arcade_height_median": 3.0,
+    "source": [
+     13,
+     238
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_12",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 957,
+   "blocks_total": 3460371,
+   "block_median": 2792.0,
+   "street_share": 0.153,
+   "wall": {
+    "walk_cells": 524,
+    "walk_largest_share": 0.065,
+    "walk_sides": 1,
+    "towers": 28,
+    "tower_spacing": 12.6,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 29,
+    "area_median": 432.0,
+    "area_max": 635.0,
+    "rect_median": 0.915,
+    "rect_min": 0.332,
+    "flat_median": 11.0,
+    "flat_max": 29.0,
+    "flat_share": 0.034
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 0.429,
+    "fill_median": 0.463,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 57,
+    "arcade_cells": 22,
+    "arcade_height_median": 7.0,
+    "source": [
+     292,
+     260
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "gotic256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 245,
+   "blocks_total": 688297,
+   "block_median": 457.0,
+   "street_share": 0.152,
+   "wall": {
+    "walk_cells": 524,
+    "walk_largest_share": 0.061,
+    "walk_sides": 1,
+    "towers": 28,
+    "tower_spacing": 12.6,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 5,
+    "area_median": 294.0,
+    "area_max": 680.0,
+    "rect_median": 0.902,
+    "rect_min": 0.563,
+    "flat_median": 4.0,
+    "flat_max": 5.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 5,
+    "straight_share": 0.4,
+    "fill_median": 0.444,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 58,
+    "arcade_cells": 24,
+    "arcade_height_median": 4.0,
+    "source": [
+     86,
+     81
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "hills256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 279,
+   "blocks_total": 1128116,
+   "block_median": 496.0,
+   "street_share": 0.179,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 7,
+    "area_median": 320.0,
+    "area_max": 499.0,
+    "rect_median": 0.924,
+    "rect_min": 0.788,
+    "flat_median": 14.0,
+    "flat_max": 33.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 2,
+    "straight_share": 0.5,
+    "fill_median": 0.719,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 39,
+    "arcade_height_median": 4.0,
+    "source": [
+     104,
+     26
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_01",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(67), np.int64(45487)]"
+  },
+  {
+   "city": "florence",
+   "map": "m512_06",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1122,
+   "blocks_total": 2858297,
+   "block_median": 1616.0,
+   "street_share": 0.204,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 35,
+    "area_median": 178.0,
+    "area_max": 432.0,
+    "rect_median": 0.864,
+    "rect_min": 0.555,
+    "flat_median": 3.0,
+    "flat_max": 14.0,
+    "flat_share": 0.057
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 0.571,
+    "fill_median": 0.667,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 61,
+    "arcade_cells": 1,
+    "arcade_height_median": 3.0,
+    "source": [
+     434,
+     334
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_07",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(43637)]"
+  },
+  {
+   "city": "florence",
+   "map": "m512_08",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(2), np.int64(47505)]"
+  },
+  {
+   "city": "florence",
+   "map": "m512_10",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1040,
+   "blocks_total": 2913260,
+   "block_median": 1868.5,
+   "street_share": 0.214,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.056,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 45,
+    "area_median": 155.0,
+    "area_max": 432.0,
+    "rect_median": 0.848,
+    "rect_min": 0.542,
+    "flat_median": 4.0,
+    "flat_max": 29.0,
+    "flat_share": 0.067
+   },
+   "bridges": {
+    "n": 15,
+    "straight_share": 0.4,
+    "fill_median": 0.438,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 82,
+    "arcade_cells": 38,
+    "arcade_height_median": 4.0,
+    "source": [
+     432,
+     312
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_11",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1157,
+   "blocks_total": 3262765,
+   "block_median": 1980.0,
+   "street_share": 0.218,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.053,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 48,
+    "area_median": 147.0,
+    "area_max": 432.0,
+    "rect_median": 0.8694999999999999,
+    "rect_min": 0.25,
+    "flat_median": 6.0,
+    "flat_max": 27.0,
+    "flat_share": 0.062
+   },
+   "bridges": {
+    "n": 6,
+    "straight_share": 0.833,
+    "fill_median": 0.833,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 13,
+    "arcade_height_median": 3.0,
+    "source": [
+     200,
+     197
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_12",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1167,
+   "blocks_total": 3371627,
+   "block_median": 1980.0,
+   "street_share": 0.204,
+   "wall": {
+    "walk_cells": 524,
+    "walk_largest_share": 0.065,
+    "walk_sides": 1,
+    "towers": 28,
+    "tower_spacing": 12.6,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 36,
+    "area_median": 165.5,
+    "area_max": 432.0,
+    "rect_median": 0.902,
+    "rect_min": 0.506,
+    "flat_median": 7.0,
+    "flat_max": 29.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.5,
+    "fill_median": 0.499,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 1,
+    "arcade_height_median": 3.0,
+    "source": [
+     129,
+     372
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "gotic256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 261,
+   "blocks_total": 665562,
+   "block_median": 615.0,
+   "street_share": 0.194,
+   "wall": {
+    "walk_cells": 524,
+    "walk_largest_share": 0.061,
+    "walk_sides": 1,
+    "towers": 28,
+    "tower_spacing": 12.6,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 6,
+    "area_median": 160.5,
+    "area_max": 432.0,
+    "rect_median": 0.8240000000000001,
+    "rect_min": 0.563,
+    "flat_median": 1.5,
+    "flat_max": 7.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 4,
+    "straight_share": 0.5,
+    "fill_median": 0.554,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 22,
+    "arcade_height_median": 3.5,
+    "source": [
+     19,
+     250
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "hills256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 282,
+   "blocks_total": 1097298,
+   "block_median": 581.0,
+   "street_share": 0.207,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 8,
+    "area_median": 143.0,
+    "area_max": 432.0,
+    "rect_median": 0.8435,
+    "rect_min": 0.459,
+    "flat_median": 5.5,
+    "flat_max": 18.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 2,
+    "straight_share": 0.5,
+    "fill_median": 0.719,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 16,
+    "arcade_height_median": 3.0,
+    "source": [
+     124,
+     6
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_01",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(81343)]"
+  },
+  {
+   "city": "split",
+   "map": "m512_06",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1668,
+   "blocks_total": 2434495,
+   "block_median": 885.0,
+   "street_share": 0.338,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 63,
+    "area_median": 432.0,
+    "area_max": 1485.0,
+    "rect_median": 0.928,
+    "rect_min": 0.546,
+    "flat_median": 5.0,
+    "flat_max": 26.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 0.571,
+    "fill_median": 0.5,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 57,
+    "arcade_cells": 4,
+    "arcade_height_median": 3.0,
+    "source": [
+     423,
+     208
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_07",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(73322)]"
+  },
+  {
+   "city": "split",
+   "map": "m512_08",
+   "scale": "compact",
+   "error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(78152)]"
+  },
+  {
+   "city": "split",
+   "map": "m512_10",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1523,
+   "blocks_total": 2574041,
+   "block_median": 811.5,
+   "street_share": 0.34,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.056,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 68,
+    "area_median": 481.5,
+    "area_max": 753.0,
+    "rect_median": 0.9185000000000001,
+    "rect_min": 0.426,
+    "flat_median": 7.0,
+    "flat_max": 34.0,
+    "flat_share": 0.029
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.3,
+    "fill_median": 0.406,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 1,
+    "arcade_height_median": 3.0,
+    "source": [
+     411,
+     345
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_11",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1703,
+   "blocks_total": 2723683,
+   "block_median": 879.0,
+   "street_share": 0.365,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.053,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 73,
+    "area_median": 464.0,
+    "area_max": 2169.0,
+    "rect_median": 0.897,
+    "rect_min": 0.322,
+    "flat_median": 10.0,
+    "flat_max": 33.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 5,
+    "straight_share": 0.6,
+    "fill_median": 0.7,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 78,
+    "arcade_cells": 3,
+    "arcade_height_median": 4.0,
+    "source": [
+     236,
+     293
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_12",
+   "scale": "compact",
+   "error": "AssertionError: plots without a door at street level: [166, 1285]"
+  },
+  {
+   "city": "split",
+   "map": "gotic256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 410,
+   "blocks_total": 610153,
+   "block_median": 637.0,
+   "street_share": 0.305,
+   "wall": {
+    "walk_cells": 524,
+    "walk_largest_share": 0.061,
+    "walk_sides": 1,
+    "towers": 28,
+    "tower_spacing": 12.6,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 12,
+    "area_median": 441.0,
+    "area_max": 665.0,
+    "rect_median": 0.9535,
+    "rect_min": 0.606,
+    "flat_median": 2.5,
+    "flat_max": 7.0,
+    "flat_share": 0.083
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 0.667,
+    "fill_median": 0.5,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 72,
+    "arcade_cells": 54,
+    "arcade_height_median": 5.0,
+    "source": [
+     18,
+     101
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "hills256",
+   "scale": "compact",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 416,
+   "blocks_total": 1070299,
+   "block_median": 758.0,
+   "street_share": 0.29,
+   "wall": {
+    "walk_cells": 532,
+    "walk_largest_share": 0.06,
+    "walk_sides": 1,
+    "towers": 27,
+    "tower_spacing": 13.0,
+    "perimeter": 352,
+    "walled_ha": 0.92
+   },
+   "squares": {
+    "n": 11,
+    "area_median": 375.0,
+    "area_max": 1038.0,
+    "rect_median": 0.982,
+    "rect_min": 0.65,
+    "flat_median": 5.0,
+    "flat_max": 26.0,
+    "flat_share": 0.0
+   },
+   "bridges": {
+    "n": 2,
+    "straight_share": 0.5,
+    "fill_median": 0.719,
+    "arches": 0
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 53,
+    "arcade_cells": 16,
+    "arcade_height_median": 3.0,
+    "source": [
+     124,
+     6
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_01",
+   "scale": "real",
+   "core": "shrunk to 60%",
+   "core_scale": 0.6,
+   "plots": 984,
+   "blocks_total": 2780830,
+   "block_median": 1754.0,
+   "street_share": 0.254,
+   "wall": {
+    "walk_cells": 1579,
+    "walk_largest_share": 0.973,
+    "walk_sides": 4,
+    "towers": 49,
+    "tower_spacing": 16.2,
+    "perimeter": 792,
+    "walled_ha": 4.46
+   },
+   "squares": {
+    "n": 29,
+    "area_median": 425.0,
+    "area_max": 4543.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 8,
+    "straight_share": 0.875,
+    "fill_median": 0.681,
+    "arches": 8
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 180,
+    "arcade_cells": 134,
+    "arcade_height_median": 5.0,
+    "source": [
+     348,
+     253
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_06",
+   "scale": "real",
+   "core": "shrunk to 80%",
+   "core_scale": 0.8,
+   "plots": 1109,
+   "blocks_total": 3037712,
+   "block_median": 1421.0,
+   "street_share": 0.251,
+   "wall": {
+    "walk_cells": 2083,
+    "walk_largest_share": 0.982,
+    "walk_sides": 4,
+    "towers": 65,
+    "tower_spacing": 16.2,
+    "perimeter": 1056,
+    "walled_ha": 7.67
+   },
+   "squares": {
+    "n": 32,
+    "area_median": 327.5,
+    "area_max": 5330.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 6,
+    "straight_share": 0.833,
+    "fill_median": 0.691,
+    "arches": 11
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 143,
+    "arcade_cells": 129,
+    "arcade_height_median": 25.0,
+    "source": [
+     107,
+     97
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_07",
+   "scale": "real",
+   "core": "shrunk to 70%",
+   "core_scale": 0.7,
+   "plots": 1021,
+   "blocks_total": 3155314,
+   "block_median": 2086.0,
+   "street_share": 0.222,
+   "wall": {
+    "walk_cells": 1851,
+    "walk_largest_share": 0.988,
+    "walk_sides": 4,
+    "towers": 56,
+    "tower_spacing": 16.5,
+    "perimeter": 924,
+    "walled_ha": 5.96
+   },
+   "squares": {
+    "n": 26,
+    "area_median": 329.0,
+    "area_max": 3420.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 1.0,
+    "fill_median": 0.795,
+    "arches": 2
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 158,
+    "arcade_cells": 158,
+    "arcade_height_median": 9.0,
+    "source": [
+     157,
+     183
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_08",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 866,
+   "blocks_total": 5033260,
+   "block_median": 2022.0,
+   "street_share": 0.18,
+   "wall": {
+    "walk_cells": 2579,
+    "walk_largest_share": 0.489,
+    "walk_sides": 3,
+    "towers": 82,
+    "tower_spacing": 16.1,
+    "perimeter": 1320,
+    "walled_ha": 11.74
+   },
+   "squares": {
+    "n": 19,
+    "area_median": 486.0,
+    "area_max": 3080.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 11,
+    "straight_share": 0.818,
+    "fill_median": 0.708,
+    "arches": 28
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 310,
+    "arcade_cells": 263,
+    "arcade_height_median": 10.0,
+    "source": [
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_10",
+   "scale": "real",
+   "core": "shrunk to 90%",
+   "core_scale": 0.9,
+   "plots": 1037,
+   "blocks_total": 3465248,
+   "block_median": 1741.0,
+   "street_share": 0.211,
+   "wall": {
+    "walk_cells": 2318,
+    "walk_largest_share": 0.959,
+    "walk_sides": 4,
+    "towers": 74,
+    "tower_spacing": 16.1,
+    "perimeter": 1188,
+    "walled_ha": 9.6
+   },
+   "squares": {
+    "n": 18,
+    "area_median": 224.5,
+    "area_max": 4752.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 1.0,
+    "fill_median": 0.75,
+    "arches": 8
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 143,
+    "arcade_cells": 95,
+    "arcade_height_median": 7.0,
+    "source": [
+     454,
+     119
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_11",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1145,
+   "blocks_total": 3612116,
+   "block_median": 1935.5,
+   "street_share": 0.195,
+   "wall": {
+    "walk_cells": 2543,
+    "walk_largest_share": 0.958,
+    "walk_sides": 4,
+    "towers": 84,
+    "tower_spacing": 15.7,
+    "perimeter": 1320,
+    "walled_ha": 11.74
+   },
+   "squares": {
+    "n": 21,
+    "area_median": 408.0,
+    "area_max": 2240.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 9,
+    "straight_share": 1.0,
+    "fill_median": 0.75,
+    "arches": 3
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 151,
+    "arcade_cells": 122,
+    "arcade_height_median": 5.0,
+    "source": [
+     4,
+     507
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m512_12",
+   "scale": "real",
+   "core": "shrunk to 90%",
+   "core_scale": 0.9,
+   "plots": 1142,
+   "blocks_total": 3802301,
+   "block_median": 1962.0,
+   "street_share": 0.234,
+   "wall": {
+    "walk_cells": 2282,
+    "walk_largest_share": 0.947,
+    "walk_sides": 4,
+    "towers": 76,
+    "tower_spacing": 15.6,
+    "perimeter": 1188,
+    "walled_ha": 9.6
+   },
+   "squares": {
+    "n": 21,
+    "area_median": 440.0,
+    "area_max": 6035.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.9,
+    "fill_median": 0.833,
+    "arches": 8
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 165,
+    "arcade_cells": 165,
+    "arcade_height_median": 14.0,
+    "source": [
+     28,
+     131
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "gotic256",
+   "scale": "real",
+   "core": "shrunk to 30%",
+   "core_scale": 0.3,
+   "plots": 255,
+   "blocks_total": 745358,
+   "block_median": 1995.0,
+   "street_share": 0.189,
+   "wall": {
+    "walk_cells": 787,
+    "walk_largest_share": 0.991,
+    "walk_sides": 4,
+    "towers": 28,
+    "tower_spacing": 14.1,
+    "perimeter": 396,
+    "walled_ha": 1.27
+   },
+   "squares": {
+    "n": 7,
+    "area_median": 391.0,
+    "area_max": 713.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 4,
+    "straight_share": 1.0,
+    "fill_median": 0.749,
+    "arches": 3
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 175,
+    "arcade_cells": 160,
+    "arcade_height_median": 6.0,
+    "source": [
+     195,
+     4
+    ]
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "hills256",
+   "scale": "real",
+   "core": "shrunk to 50%",
+   "core_scale": 0.5,
+   "plots": 259,
+   "blocks_total": 1247118,
+   "block_median": 4133.5,
+   "street_share": 0.167,
+   "wall": {
+    "walk_cells": 1342,
+    "walk_largest_share": 0.691,
+    "walk_sides": 4,
+    "towers": 40,
+    "tower_spacing": 16.5,
+    "perimeter": 660,
+    "walled_ha": 3.18
+   },
+   "squares": {
+    "n": 3,
+    "area_median": 384.0,
+    "area_max": 560.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 4,
+    "straight_share": 1.0,
+    "fill_median": 0.889,
+    "arches": 2
+   },
+   "aqueduct": {
+    "status": "no high ground far enough from the town"
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_01",
+   "scale": "real",
+   "core": "shrunk to 40%",
+   "core_scale": 0.4,
+   "plots": 1094,
+   "blocks_total": 2623629,
+   "block_median": 1027.0,
+   "street_share": 0.249,
+   "wall": {
+    "walk_cells": 972,
+    "walk_largest_share": 0.925,
+    "walk_sides": 4,
+    "towers": 43,
+    "tower_spacing": 16.7,
+    "perimeter": 720,
+    "walled_ha": 3.61
+   },
+   "squares": {
+    "n": 30,
+    "area_median": 205.5,
+    "area_max": 1276.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 8,
+    "straight_share": 1.0,
+    "fill_median": 0.704,
+    "arches": 17
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 244,
+    "arcade_cells": 244,
+    "arcade_height_median": 18.0,
+    "source": [
+     207,
+     507
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_06",
+   "scale": "real",
+   "core": "shrunk to 50%",
+   "core_scale": 0.5,
+   "plots": 1206,
+   "blocks_total": 2786519,
+   "block_median": 1057.0,
+   "street_share": 0.25,
+   "wall": {
+    "walk_cells": 1180,
+    "walk_largest_share": 0.947,
+    "walk_sides": 4,
+    "towers": 55,
+    "tower_spacing": 16.3,
+    "perimeter": 896,
+    "walled_ha": 5.48
+   },
+   "squares": {
+    "n": 38,
+    "area_median": 210.0,
+    "area_max": 1161.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 1.0,
+    "fill_median": 0.784,
+    "arches": 1
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 182,
+    "arcade_cells": 167,
+    "arcade_height_median": 16.0,
+    "source": [
+     288,
+     27
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_07",
+   "scale": "real",
+   "core": "shrunk to 40%",
+   "core_scale": 0.4,
+   "plots": 1116,
+   "blocks_total": 2771635,
+   "block_median": 1018.0,
+   "street_share": 0.26,
+   "wall": {
+    "walk_cells": 972,
+    "walk_largest_share": 0.995,
+    "walk_sides": 4,
+    "towers": 43,
+    "tower_spacing": 16.7,
+    "perimeter": 720,
+    "walled_ha": 3.61
+   },
+   "squares": {
+    "n": 31,
+    "area_median": 224.0,
+    "area_max": 1330.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 1.0,
+    "fill_median": 0.711,
+    "arches": 3
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 158,
+    "arcade_cells": 158,
+    "arcade_height_median": 31.0,
+    "source": [
+     174,
+     87
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_08",
+   "scale": "real",
+   "core": "shrunk to 90%",
+   "core_scale": 0.9,
+   "plots": 614,
+   "blocks_total": 4951735,
+   "block_median": 1186.5,
+   "street_share": 0.138,
+   "wall": {
+    "walk_cells": 2080,
+    "walk_largest_share": 0.938,
+    "walk_sides": 4,
+    "towers": 100,
+    "tower_spacing": 16.2,
+    "perimeter": 1616,
+    "walled_ha": 17.14
+   },
+   "squares": {
+    "n": 11,
+    "area_median": 210.0,
+    "area_max": 3320.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 15,
+    "straight_share": 0.667,
+    "fill_median": 0.75,
+    "arches": 29
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 367,
+    "arcade_cells": 341,
+    "arcade_height_median": 36.0,
+    "source": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_10",
+   "scale": "real",
+   "core": "shrunk to 70%",
+   "core_scale": 0.7,
+   "plots": 901,
+   "blocks_total": 2984175,
+   "block_median": 1015.0,
+   "street_share": 0.2,
+   "wall": {
+    "walk_cells": 1676,
+    "walk_largest_share": 0.968,
+    "walk_sides": 4,
+    "towers": 75,
+    "tower_spacing": 16.9,
+    "perimeter": 1264,
+    "walled_ha": 10.63
+   },
+   "squares": {
+    "n": 20,
+    "area_median": 181.0,
+    "area_max": 1984.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 0.857,
+    "fill_median": 0.75,
+    "arches": 6
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 153,
+    "arcade_cells": 95,
+    "arcade_height_median": 12.0,
+    "source": [
+     12,
+     56
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_11",
+   "scale": "real",
+   "core": "shrunk to 80%",
+   "core_scale": 0.8,
+   "plots": 961,
+   "blocks_total": 3295786,
+   "block_median": 1132.0,
+   "street_share": 0.183,
+   "wall": {
+    "walk_cells": 1884,
+    "walk_largest_share": 0.944,
+    "walk_sides": 4,
+    "towers": 87,
+    "tower_spacing": 16.6,
+    "perimeter": 1440,
+    "walled_ha": 13.69
+   },
+   "squares": {
+    "n": 17,
+    "area_median": 208.0,
+    "area_max": 2590.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.8,
+    "fill_median": 0.636,
+    "arches": 5
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 143,
+    "arcade_cells": 142,
+    "arcade_height_median": 22.0,
+    "source": [
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m512_12",
+   "scale": "real",
+   "core": "shrunk to 60%",
+   "core_scale": 0.6,
+   "plots": 1205,
+   "blocks_total": 3454338,
+   "block_median": 1125.0,
+   "street_share": 0.229,
+   "wall": {
+    "walk_cells": 1400,
+    "walk_largest_share": 0.95,
+    "walk_sides": 4,
+    "towers": 66,
+    "tower_spacing": 16.4,
+    "perimeter": 1080,
+    "walled_ha": 7.84
+   },
+   "squares": {
+    "n": 31,
+    "area_median": 182.0,
+    "area_max": 1430.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 0.9,
+    "fill_median": 0.694,
+    "arches": 10
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 150,
+    "arcade_cells": 150,
+    "arcade_height_median": 11.0,
+    "source": [
+     19,
+     335
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "gotic256",
+   "scale": "real",
+   "core": "shrunk to 20%",
+   "core_scale": 0.2,
+   "plots": 288,
+   "blocks_total": 717369,
+   "block_median": 1159.0,
+   "street_share": 0.22,
+   "wall": {
+    "walk_cells": 444,
+    "walk_largest_share": 0.98,
+    "walk_sides": 4,
+    "towers": 27,
+    "tower_spacing": 13.3,
+    "perimeter": 360,
+    "walled_ha": 1.0
+   },
+   "squares": {
+    "n": 8,
+    "area_median": 161.0,
+    "area_max": 208.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 2,
+    "straight_share": 1.0,
+    "fill_median": 0.671,
+    "arches": 2
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 143,
+    "arcade_cells": 141,
+    "arcade_height_median": 7.0,
+    "source": [
+     4,
+     44
+    ]
+   }
+  },
+  {
+   "city": "florence",
+   "map": "hills256",
+   "scale": "real",
+   "core": "shrunk to 30%",
+   "core_scale": 0.3,
+   "plots": 263,
+   "blocks_total": 1041354,
+   "block_median": 1321.0,
+   "street_share": 0.196,
+   "wall": {
+    "walk_cells": 697,
+    "walk_largest_share": 0.983,
+    "walk_sides": 4,
+    "towers": 34,
+    "tower_spacing": 16.0,
+    "perimeter": 544,
+    "walled_ha": 2.13
+   },
+   "squares": {
+    "n": 3,
+    "area_median": 240.0,
+    "area_max": 364.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 1,
+    "straight_share": 1.0,
+    "fill_median": 0.75,
+    "arches": 1
+   },
+   "aqueduct": {
+    "status": "no high ground far enough from the town"
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_01",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1593,
+   "blocks_total": 2290833,
+   "block_median": 463.0,
+   "street_share": 0.363,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.956,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 39,
+    "area_median": 500.0,
+    "area_max": 2793.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 7,
+    "straight_share": 1.0,
+    "fill_median": 0.667,
+    "arches": 10
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 244,
+    "arcade_cells": 221,
+    "arcade_height_median": 16.0,
+    "source": [
+     245,
+     482
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_06",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1676,
+   "blocks_total": 2345996,
+   "block_median": 517.0,
+   "street_share": 0.35,
+   "wall": {
+    "walk_cells": 1356,
+    "walk_largest_share": 0.981,
+    "walk_sides": 4,
+    "towers": 23,
+    "tower_spacing": 34.4,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 42,
+    "area_median": 430.5,
+    "area_max": 1632.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 1.0,
+    "fill_median": 0.822,
+    "arches": 2
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 256,
+    "arcade_cells": 245,
+    "arcade_height_median": 8.0,
+    "source": [
+     507,
+     108
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_07",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1624,
+   "blocks_total": 2443510,
+   "block_median": 510.0,
+   "street_share": 0.349,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.99,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 36,
+    "area_median": 484.0,
+    "area_max": 1960.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 4,
+    "straight_share": 1.0,
+    "fill_median": 0.792,
+    "arches": 8
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 163,
+    "arcade_cells": 163,
+    "arcade_height_median": 22.0,
+    "source": [
+     164,
+     84
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_08",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1656,
+   "blocks_total": 4376014,
+   "block_median": 478.0,
+   "street_share": 0.367,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.867,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 44,
+    "area_median": 328.0,
+    "area_max": 2418.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 2,
+    "straight_share": 0.5,
+    "fill_median": 0.683,
+    "arches": 5
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 232,
+    "arcade_cells": 214,
+    "arcade_height_median": 26.0,
+    "source": [
+     4,
+     323
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_10",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1584,
+   "blocks_total": 2561105,
+   "block_median": 502.0,
+   "street_share": 0.366,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.991,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 41,
+    "area_median": 506.0,
+    "area_max": 1564.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 6,
+    "straight_share": 0.833,
+    "fill_median": 0.593,
+    "arches": 9
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 146,
+    "arcade_cells": 146,
+    "arcade_height_median": 7.0,
+    "source": [
+     209,
+     304
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_11",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1800,
+   "blocks_total": 2791613,
+   "block_median": 468.5,
+   "street_share": 0.384,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.953,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 44,
+    "area_median": 504.0,
+    "area_max": 2320.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 3,
+    "straight_share": 0.667,
+    "fill_median": 0.562,
+    "arches": 5
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 233,
+    "arcade_cells": 221,
+    "arcade_height_median": 11.0,
+    "source": [
+     69,
+     492
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "m512_12",
+   "scale": "real",
+   "core": "full",
+   "core_scale": 1.0,
+   "plots": 1829,
+   "blocks_total": 3050489,
+   "block_median": 453.0,
+   "street_share": 0.395,
+   "wall": {
+    "walk_cells": 1380,
+    "walk_largest_share": 0.958,
+    "walk_sides": 4,
+    "towers": 21,
+    "tower_spacing": 37.7,
+    "perimeter": 792,
+    "walled_ha": 4.29
+   },
+   "squares": {
+    "n": 39,
+    "area_median": 532.0,
+    "area_max": 2820.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 10,
+    "straight_share": 1.0,
+    "fill_median": 0.722,
+    "arches": 11
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 143,
+    "arcade_cells": 139,
+    "arcade_height_median": 18.0,
+    "source": [
+     395,
+     44
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "gotic256",
+   "scale": "real",
+   "core": "shrunk to 60%",
+   "core_scale": 0.6,
+   "plots": 430,
+   "blocks_total": 629855,
+   "block_median": 525.0,
+   "street_share": 0.348,
+   "wall": {
+    "walk_cells": 796,
+    "walk_largest_share": 0.976,
+    "walk_sides": 4,
+    "towers": 17,
+    "tower_spacing": 28.0,
+    "perimeter": 476,
+    "walled_ha": 1.65
+   },
+   "squares": {
+    "n": 11,
+    "area_median": 360.0,
+    "area_max": 972.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 4,
+    "straight_share": 0.75,
+    "fill_median": 0.679,
+    "arches": 3
+   },
+   "aqueduct": {
+    "status": "ok",
+    "length": 157,
+    "arcade_cells": 129,
+    "arcade_height_median": 6.0,
+    "source": [
+     4,
+     8
+    ]
+   }
+  },
+  {
+   "city": "split",
+   "map": "hills256",
+   "scale": "real",
+   "core": "shrunk to 90%",
+   "core_scale": 0.9,
+   "plots": 360,
+   "blocks_total": 1039314,
+   "block_median": 752.0,
+   "street_share": 0.254,
+   "wall": {
+    "walk_cells": 1204,
+    "walk_largest_share": 0.718,
+    "walk_sides": 4,
+    "towers": 22,
+    "tower_spacing": 32.4,
+    "perimeter": 712,
+    "walled_ha": 3.51
+   },
+   "squares": {
+    "n": 5,
+    "area_median": 378.0,
+    "area_max": 750.0,
+    "rect_median": 1.0,
+    "rect_min": 1.0,
+    "flat_median": 0.0,
+    "flat_max": 0.0,
+    "flat_share": 1.0
+   },
+   "bridges": {
+    "n": 5,
+    "straight_share": 1.0,
+    "fill_median": 0.8,
+    "arches": 3
+   },
+   "aqueduct": {
+    "status": "no high ground far enough from the town"
+   }
+  }
+ ],
+ "summary": {
+  "barcelona/compact/512": {
+   "runs": 7,
+   "failed": 3,
+   "full_core": 4,
+   "walled_ha": 0.92,
+   "towers": 27.5,
+   "tower_spacing": 12.8,
+   "walk_largest_share": 0.056,
+   "walk_all_round": 0,
+   "square_area_median": 422.0,
+   "square_rect_median": 0.913,
+   "square_rect_min": 0.422,
+   "square_flat_max": 27.5,
+   "bridges": 7.5,
+   "bridge_straight_share": 0.738,
+   "arches": 0.0,
+   "aqueduct_ok": 4,
+   "aqueduct_length": 55.0,
+   "arcade_cells": 5.0,
+   "arcade_height_median": 3.0,
+   "block_median": 2591.0,
+   "street_share": 0.162
+  },
+  "barcelona/compact/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 2,
+   "walled_ha": 0.92,
+   "towers": 27.5,
+   "tower_spacing": 12.8,
+   "walk_largest_share": 0.06,
+   "walk_all_round": 0,
+   "square_area_median": 307.0,
+   "square_rect_median": 0.913,
+   "square_rect_min": 0.675,
+   "square_flat_max": 19.0,
+   "bridges": 3.5,
+   "bridge_straight_share": 0.45,
+   "arches": 0.0,
+   "aqueduct_ok": 2,
+   "aqueduct_length": 55.5,
+   "arcade_cells": 31.5,
+   "arcade_height_median": 4.0,
+   "block_median": 476.5,
+   "street_share": 0.165
+  },
+  "barcelona/real/512": {
+   "runs": 7,
+   "failed": 0,
+   "full_core": 2,
+   "walled_ha": 9.6,
+   "towers": 74.0,
+   "tower_spacing": 16.1,
+   "walk_largest_share": 0.959,
+   "walk_all_round": 6,
+   "square_area_median": 408.0,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 8.0,
+   "bridge_straight_share": 0.9,
+   "arches": 8.0,
+   "aqueduct_ok": 7,
+   "aqueduct_length": 158.0,
+   "arcade_cells": 134.0,
+   "arcade_height_median": 9.0,
+   "block_median": 1935.5,
+   "street_share": 0.222
+  },
+  "barcelona/real/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 0,
+   "walled_ha": 2.225,
+   "towers": 34.0,
+   "tower_spacing": 15.3,
+   "walk_largest_share": 0.841,
+   "walk_all_round": 2,
+   "square_area_median": 387.5,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 4.0,
+   "bridge_straight_share": 1.0,
+   "arches": 2.5,
+   "aqueduct_ok": 1,
+   "aqueduct_length": 175.0,
+   "arcade_cells": 160.0,
+   "arcade_height_median": 6.0,
+   "block_median": 3064.25,
+   "street_share": 0.178
+  },
+  "florence/compact/512": {
+   "runs": 7,
+   "failed": 3,
+   "full_core": 4,
+   "walled_ha": 0.92,
+   "towers": 27.0,
+   "tower_spacing": 13.0,
+   "walk_largest_share": 0.058,
+   "walk_all_round": 0,
+   "square_area_median": 160.25,
+   "square_rect_median": 0.867,
+   "square_rect_min": 0.524,
+   "square_flat_max": 28.0,
+   "bridges": 8.5,
+   "bridge_straight_share": 0.535,
+   "arches": 0.0,
+   "aqueduct_ok": 4,
+   "aqueduct_length": 57.0,
+   "arcade_cells": 7.0,
+   "arcade_height_median": 3.0,
+   "block_median": 1924.25,
+   "street_share": 0.209
+  },
+  "florence/compact/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 2,
+   "walled_ha": 0.92,
+   "towers": 27.5,
+   "tower_spacing": 12.8,
+   "walk_largest_share": 0.06,
+   "walk_all_round": 0,
+   "square_area_median": 151.75,
+   "square_rect_median": 0.834,
+   "square_rect_min": 0.511,
+   "square_flat_max": 12.5,
+   "bridges": 3.0,
+   "bridge_straight_share": 0.5,
+   "arches": 0.0,
+   "aqueduct_ok": 2,
+   "aqueduct_length": 53.0,
+   "arcade_cells": 19.0,
+   "arcade_height_median": 3.25,
+   "block_median": 598.0,
+   "street_share": 0.201
+  },
+  "florence/real/512": {
+   "runs": 7,
+   "failed": 0,
+   "full_core": 0,
+   "walled_ha": 7.84,
+   "towers": 66.0,
+   "tower_spacing": 16.6,
+   "walk_largest_share": 0.947,
+   "walk_all_round": 7,
+   "square_area_median": 208.0,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 8.0,
+   "bridge_straight_share": 0.9,
+   "arches": 6.0,
+   "aqueduct_ok": 7,
+   "aqueduct_length": 158.0,
+   "arcade_cells": 158.0,
+   "arcade_height_median": 18.0,
+   "block_median": 1057.0,
+   "street_share": 0.229
+  },
+  "florence/real/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 0,
+   "walled_ha": 1.565,
+   "towers": 30.5,
+   "tower_spacing": 14.65,
+   "walk_largest_share": 0.982,
+   "walk_all_round": 2,
+   "square_area_median": 200.5,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 1.5,
+   "bridge_straight_share": 1.0,
+   "arches": 1.5,
+   "aqueduct_ok": 1,
+   "aqueduct_length": 143.0,
+   "arcade_cells": 141.0,
+   "arcade_height_median": 7.0,
+   "block_median": 1240.0,
+   "street_share": 0.208
+  },
+  "split/compact/512": {
+   "runs": 7,
+   "failed": 4,
+   "full_core": 3,
+   "walled_ha": 0.92,
+   "towers": 27.0,
+   "tower_spacing": 13.0,
+   "walk_largest_share": 0.056,
+   "walk_all_round": 0,
+   "square_area_median": 464.0,
+   "square_rect_median": 0.919,
+   "square_rect_min": 0.426,
+   "square_flat_max": 33.0,
+   "bridges": 7.0,
+   "bridge_straight_share": 0.571,
+   "arches": 0.0,
+   "aqueduct_ok": 3,
+   "aqueduct_length": 57.0,
+   "arcade_cells": 3.0,
+   "arcade_height_median": 3.0,
+   "block_median": 879.0,
+   "street_share": 0.34
+  },
+  "split/compact/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 2,
+   "walled_ha": 0.92,
+   "towers": 27.5,
+   "tower_spacing": 12.8,
+   "walk_largest_share": 0.06,
+   "walk_all_round": 0,
+   "square_area_median": 408.0,
+   "square_rect_median": 0.968,
+   "square_rect_min": 0.628,
+   "square_flat_max": 16.5,
+   "bridges": 2.5,
+   "bridge_straight_share": 0.584,
+   "arches": 0.0,
+   "aqueduct_ok": 2,
+   "aqueduct_length": 62.5,
+   "arcade_cells": 35.0,
+   "arcade_height_median": 4.0,
+   "block_median": 697.5,
+   "street_share": 0.297
+  },
+  "split/real/512": {
+   "runs": 7,
+   "failed": 0,
+   "full_core": 7,
+   "walled_ha": 4.29,
+   "towers": 21.0,
+   "tower_spacing": 37.7,
+   "walk_largest_share": 0.958,
+   "walk_all_round": 7,
+   "square_area_median": 500.0,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 4.0,
+   "bridge_straight_share": 1.0,
+   "arches": 8.0,
+   "aqueduct_ok": 7,
+   "aqueduct_length": 232.0,
+   "arcade_cells": 214.0,
+   "arcade_height_median": 16.0,
+   "block_median": 478.0,
+   "street_share": 0.366
+  },
+  "split/real/256": {
+   "runs": 2,
+   "failed": 0,
+   "full_core": 0,
+   "walled_ha": 2.58,
+   "towers": 19.5,
+   "tower_spacing": 30.2,
+   "walk_largest_share": 0.847,
+   "walk_all_round": 2,
+   "square_area_median": 369.0,
+   "square_rect_median": 1.0,
+   "square_rect_min": 1.0,
+   "square_flat_max": 0.0,
+   "bridges": 4.5,
+   "bridge_straight_share": 0.875,
+   "arches": 3.0,
+   "aqueduct_ok": 1,
+   "aqueduct_length": 157.0,
+   "arcade_cells": 129.0,
+   "arcade_height_median": 6.0,
+   "block_median": 638.5,
+   "street_share": 0.301
+  }
+ }
+}

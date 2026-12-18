@@ -9,6 +9,7 @@ References are `file.py:line` to the `def` in `generator/`. Imports were read fr
 ![Architecture: inputs, the six build stages with their algorithms, the genetic-algorithm loop with the judging panel, and the tests](img/architecture.png)
 
 - **Build a city (one pass).** Read the map, choose a site (sample and score), lay out the Roman town, grow the medieval city (streets by least-cost search, Dijkstra and A*; blocks cut into plots), route the aqueduct (weighted A*), then build houses, squares, churches, bridges and street furniture.
+- **One scale (MSCAI-28).** Everything is built at 1 block = 1 m: the Roman town at its measured size, squares and blocks from the measured distributions, on 512 × 512 maps. The earlier compressed city stays available with `make_city.py --scale compact` (section 16).
 - **Learn the house style.** A genetic algorithm evolves house settings. Each house is built on training plots and scored by a judging panel against targets read from the city's photographs; the best settings go into stage 6.
 - **Test.** The evolved settings are compared with the starting settings on unseen maps, on the held-out city (Split), and across cities.
 - **Person rates houses** (dashed until real ratings exist): a blind rating page; the ratings check the panel, refit the weights of the quality judges and drive a second round of the search (section 12, "Human check and feedback").
@@ -57,7 +58,7 @@ flowchart TD
 
     subgraph TER["Terrain (Amulet env, then numpy)"]
         EX["export_layers.py<br/>scan one box"]
-        SURV["gdmc_survey.py + gdmc_windows.py<br/>choose 256 x 256 windows"]
+        SURV["gdmc_survey.py + gdmc_windows.py<br/>choose 256 x 256 windows<br/>(512 x 512: --core, section 16)"]
         NPZ[["layers/&lt;map&gt;/layers.npz + meta.json"]]
         LAY["layers.compute / load<br/>height, water, river, ford, slope,<br/>steep, flood, buildable, flat_k"]
     end
@@ -444,6 +445,8 @@ cities/<city>/
 
 **Split measured for the final test (MSCAI-16, 18 Dec).** After the method was frozen (tag `method-freeze`), Split's layout was measured by the same rule (Peristyle centre, 400 m window; 325 buildings, 55 with levels, 15 squares): median block 402 m² (Barcelona 1,732, Florence 806), median floors 4 (6, 5), street share 0.26 (0.14, 0.23), direction entropy 3.77 (3.49, 3.69). Its `layout`, `house_targets` (nine photographs) and Roman wall settings are in `cities/split/city.json`. The guard is kept: `load("split", for_tuning=True)` still raises, and `page5.py` reads Split only with `--final`. Protocol and results: `results/README_split.md`.
 
+**Scale (MSCAI-28).** Each pack has a `real_scale` section (layout, streets, build, aqueduct, and a `_source` note) that `citypack.load(city, scale="real")` lays over the pack, section by section; `scale="compact"` (the default of `citypack`, so the judging, the page-5 experiment and the held-out test read the packs as before) ignores it. `make_city` builds at real scale by default (section 16).
+
 *Still planned:* move the photos and `map/osm.json` into the packs, fill `build` once MSCAI-21 moves the building constants into settings, and `outer_wall` from MSCAI-24.
 
 ## 11. Settings and the judge each affects
@@ -603,6 +606,8 @@ Today only the Roman wall round the core is built (`roman_wall`). The medieval w
 
 ## 14. Aqueduct
 
+*At real scale (MSCAI-28) the packs use the settings `profile` "grand" and `reservoir` (section 16): a cell-only route, a straight fall from a reservoir on high ground, and a long high arcade. What follows is the compact aqueduct, still the default of `aqueduct.py`.*
+
 **Built (MSCAI-20): `generator/aqueduct.py`.** It follows the pattern of the outer wall. `plan(P, settings, hs, surf, busy)` returns the route, the conduit and a summary. `build(m, P, plan, settings, rng)` writes them into the block model. `apply(m, P, hs, settings=None, seed=0)` does both. It records a status in `m.log["aqueduct"]` and never raises when there is no site. `gotic_build.build(..., aqueduct={})` calls it after the outer wall and before the furniture.
 
 The elevated aqueduct ends at a castellum (distribution tank) at the edge of the town, and a buried conduit carries the water from there to a fountain in a square. This is Roman practice. The first version ran the elevated channel all the way to the forum. Inside the Roman core every way to the forum is a street, and streets get no piers, so the channel ran along streets with nothing under it (51 cells on `gotic256`, up to 108 on other maps). That could not stand.
@@ -701,6 +706,8 @@ Historically the aqueduct served the Roman colony, and the medieval city later g
 
 ## 15. Roman town first, city over the whole map (MSCAI-11)
 
+*This section describes the compact scale (now `--scale compact`). Section 16 gives the real-scale town, wall, squares, bridges and aqueduct.*
+
 What a Roman colony looked like, with measures, sources and the settings taken from them: [`docs/roman_town.md`](roman_town.md).
 
 **One entry point.** `python3 generator/make_city.py --city barcelona --map gotic256 --seed 0` builds "the city" for a pack and a map and saves it to `generator/builds/make_<city>_<map>_s<seed>/` (`build.save`), printing a summary. In order: `city.plan` with the pack's layout places the Roman town (grid, cardo and decumanus, forum, wall, towers, four gates) and then grows the medieval city over the whole map (no growth limit); `gotic_build.build` builds houses with the pack's `build` settings, the Roman wall with the pack's `wall_h`, `tower_h`, `tower_round`, `gate_towers` and `wall_walk`, the outer wall only if the pack enables it, the aqueduct from the pack's `aqueduct` section (planned first, from the Roman wall, with `"town": "roman"`, section 14), and the street furniture. `--figure` draws the plan in two panels (the Roman town alone, then the whole city) to `docs/img/roman_first_<map>.png`; `--no-furniture` skips the furniture.
@@ -722,3 +729,100 @@ What a Roman colony looked like, with measures, sources and the settings taken f
 | ![gotic256](img/roman_first_gotic256.png) | ![gdmc23_04](img/roman_first_gdmc23_04.png) | ![hills256](img/roman_first_hills256.png) |
 
 This was the old behaviour (`"town": "city"`). The packs now use `"town": "roman"`: the aqueduct serves the Roman town and the medieval city gives way to it (section 14, "Aqueduct for the Roman town").
+
+## 16. One scale: 1 block = 1 m (MSCAI-28)
+
+**Why.** In the blind rating against photographs (MSCAI-26) almost every element of the generated Barcelona scored 1 of 7 for likeness. The notes: the city's scale too small, squares too small, not flat and not rectangular, bridges too simple and not straight, the Roman wall too small with no walk on it and towers not properly built, the aqueduct coming from nowhere and on most maps no more than 3 blocks high. The cause was a mixed scale: houses were built at 1 block = 1 m (a storey 4 blocks), but the Roman town was about a quarter of its real size (96 × 80 against about 360 × 300 m) and blocks were inflated 2.5 times to fit the wider streets onto 256 maps.
+
+**The scale setting.** `make_city.py --scale real` (the default) and `--scale compact` (the pack as before). `citypack.load(city, scale=...)` lays the pack's `real_scale` section over the pack (section 10). Everything that reads the packs without asking for a scale (the judging, the page-5 experiment, the held-out Split test, the aqueduct surveys) still gets the compact values. The compact plans and block models are unchanged: `tests/test_real_scale.py` checks the `make_city` plan and block hashes recorded before this change for the three packs on `flat` (fast) and on `gotic256` and `hills256` (`-m slow`); the hashes of `tests/test_build_settings.py` also still hold. A real-scale hash on `gotic256` is recorded in the same file.
+
+**Maps.** Seven 512 × 512 maps (`generator/layers/m512_*`, `generator/layers/README.md`), cut from the GDMC worlds and chosen before any plan was run so that each holds a site for the 360 × 300 town (`gdmc_windows.py --core 360,300`). The 256 maps still work: the town is shrunk to what fits (down to 30%, Florence 20%) and the summary says so (`core`). The viewer export is format 3 (x and z as uint16; old files still load) and the viewer scales its fog, camera and shadows with the map. Each 512 layers folder is about 0.3 MB.
+
+**Plan (city.py).** New street settings, all off or at gotic's values by default: `wall_t`, `tower_w`, `tower_out` (tower depth = wall_t + tower_out), `tower_every`, `insula` (grid lines every so many blocks, instead of the core's quarters), `square_rect`, `straight_bridges`. New layout settings: `site_buildable` (no 360 × 300 site in the surveyed worlds is 98% buildable; real scale accepts 85%), `site_water` (at most 2% water inside the wall), `square_quantiles`.
+- *Squares (M3).* With `square_rect`, each square is one rectangle (aspect 1 to 1.6) centred on a street junction. Its area is drawn first, from the city's measured square-area quantiles (log-linear between the 5, 25, 50, 75 and 95% points), and junctions are then tried until the whole rectangle fits on dry land outside the wall (`city.rect_squares`). Leftover pieces too small for plots are paved with the street, not made into irregular squares.
+- *Bridges (M5).* With `straight_bridges`, each water crossing of a gate lane or connecting road is replaced by a straight run along x or z from the last land cell before the water to the first land cell beyond it (the shorter of the two axes that cross), and the route goes on from the far bridge head over land (`city.straighten`, `city.land_path`). The bridge is recorded in `st.bridges`.
+
+**Build (gotic_build.py, real_scale.py).** New build settings, off by default: `wall_style` "real", `flat_squares`, `bridge_style` "arch".
+- *Wall and towers (M4).* `real_scale.roman_wall`. The walk level is the ground plus `wall_h`, raised where needed so that no two neighbouring wall, tower or gate cells differ by more than one block. On it an outer parapet with merlons and an inner low parapet; the walk is carried over the gates. Towers project 3 blocks beyond the 4-block wall, are solid to the walk level and hold a room above it: walls one block thick, a door to the walkway on each side (the walk passes through), arrow slits, a crenellated flat top at `tower_h`. The towers beside each gate hold a stair from a door on the gate passage up to the walk.
+- *Squares (M3).* Each square is paved at its median height and kept there; streets are raised to meet it with steps of at most one block (ramps), and where a street is more than one block higher, a flight of stairs climbs into the square's edge (`real_scale.square_steps`). Houses on a square take the level of the front nearest their median front (as v2 did for the plaza).
+- *Bridges (M5).* `real_scale.bridges`: the deck is level with the higher bank and at least 5 above the water; streets ramp up to it. Piers 2 thick stand in the water about every 9 m with an arch between each pair (the spandrel filled from the curve to the deck); a parapet runs on both sides the whole length.
+- *Aqueduct (M6).* Settings `profile` "grand" and `reservoir`, used by the real-scale packs with `source_distance` 150. The A* over (x, z, height) hit its 3 million expansion limit on 512 maps with distant sources even at heuristic weight 4, so "grand" routes over cells only (`aqueduct.route2d`, Dijkstra; streets cost 6 per cell so the route crosses them rather than following them), then sets the channel heights (`aqueduct.grand_profile`): a straight fall from the source (the highest candidate, 3 blocks above its ground) to the castellum, never more than `max_height` above the ground, never rising, never below ground + 1, and at least 7 above any street it crosses (the channel upstream is lifted to keep it from rising). A walled 7 × 7 reservoir stands at the source.
+
+**Measures** (`real_scale.measures`; `python3 generator/scale_measures.py` builds the three packs on the seven 512 maps and on `gotic256` and `hills256`, compact and real, seed 0, and writes `results/real_scale_measures.json`):
+- walk continuity: the share of the wall and gate cells on which a player can stand on top of the wall that are joined (steps of at most one block, through the towers) in the largest group, and how many sides of the wall that group reaches;
+- tower count and spacing (perimeter / towers);
+- square flatness (largest height difference of the paving) and rectangularity (area / bounding-rectangle area), squares of at least 100 cells;
+- bridge straightness: a bridge (street cells over one stretch of water, at least 3) is straight when its cells lie on one line along x or z (narrower side of their rectangle at most 8) and fill at least half of that rectangle; arch count;
+- aqueduct length, arcade cells (channel 3 or more above the ground) and their median height.
+
+Medians over the maps (512: the seven 512 maps; 256: gotic256 and hills256); "before" is `--scale compact`, "after" real scale. Failed compact runs on 512 maps stop at the street-network or door checks (pre-existing compact behaviour on these maps, not changed here); their measures are left out.
+
+**Barcelona** (medians over the maps)
+
+| Measure | 512 before | 512 after | 256 before | 256 after |
+|---|---|---|---|---|
+| runs (failed) | 7 (3) | 7 (0) | 2 (0) | 2 (0) |
+| full-size town | 4 | 2 | 2 | 0 |
+| walled area, ha | 0.92 | 9.6 | 0.92 | 2.225 |
+| towers | 27.5 | 74.0 | 27.5 | 34.0 |
+| tower spacing, m | 12.8 | 16.1 | 12.8 | 15.3 |
+| walk: largest joined share | 0.056 | 0.959 | 0.06 | 0.841 |
+| walk reaches all 4 sides (maps) | 0 | 6 | 0 | 2 |
+| square area median, m² | 422.0 | 408.0 | 307.0 | 387.5 |
+| square rectangularity, median / min | 0.913 / 0.422 | 1.0 / 1.0 | 0.913 / 0.675 | 1.0 / 1.0 |
+| square flatness, largest step | 27.5 | 0.0 | 19.0 | 0.0 |
+| bridges | 7.5 | 8.0 | 3.5 | 4.0 |
+| bridges straight, share | 0.738 | 0.9 | 0.45 | 1.0 |
+| arches | 0.0 | 8.0 | 0.0 | 2.5 |
+| aqueduct built (maps) | 4 | 7 | 2 | 1 |
+| aqueduct length, m | 55.0 | 158.0 | 55.5 | 175.0 |
+| arcade height median, m | 3.0 | 9.0 | 4.0 | 6.0 |
+| block median, m² | 2591.0 | 1935.5 | 476.5 | 3064.25 |
+
+**Florence** (medians over the maps)
+
+| Measure | 512 before | 512 after | 256 before | 256 after |
+|---|---|---|---|---|
+| runs (failed) | 7 (3) | 7 (0) | 2 (0) | 2 (0) |
+| full-size town | 4 | 0 | 2 | 0 |
+| walled area, ha | 0.92 | 7.84 | 0.92 | 1.565 |
+| towers | 27.0 | 66.0 | 27.5 | 30.5 |
+| tower spacing, m | 13.0 | 16.6 | 12.8 | 14.65 |
+| walk: largest joined share | 0.058 | 0.947 | 0.06 | 0.982 |
+| walk reaches all 4 sides (maps) | 0 | 7 | 0 | 2 |
+| square area median, m² | 160.25 | 208.0 | 151.75 | 200.5 |
+| square rectangularity, median / min | 0.867 / 0.524 | 1.0 / 1.0 | 0.834 / 0.511 | 1.0 / 1.0 |
+| square flatness, largest step | 28.0 | 0.0 | 12.5 | 0.0 |
+| bridges | 8.5 | 8.0 | 3.0 | 1.5 |
+| bridges straight, share | 0.535 | 0.9 | 0.5 | 1.0 |
+| arches | 0.0 | 6.0 | 0.0 | 1.5 |
+| aqueduct built (maps) | 4 | 7 | 2 | 1 |
+| aqueduct length, m | 57.0 | 158.0 | 53.0 | 143.0 |
+| arcade height median, m | 3.0 | 18.0 | 3.25 | 7.0 |
+| block median, m² | 1924.25 | 1057.0 | 598.0 | 1240.0 |
+
+**Split** (medians over the maps)
+
+| Measure | 512 before | 512 after | 256 before | 256 after |
+|---|---|---|---|---|
+| runs (failed) | 7 (4) | 7 (0) | 2 (0) | 2 (0) |
+| full-size town | 3 | 7 | 2 | 0 |
+| walled area, ha | 0.92 | 4.29 | 0.92 | 2.58 |
+| towers | 27.0 | 21.0 | 27.5 | 19.5 |
+| tower spacing, m | 13.0 | 37.7 | 12.8 | 30.2 |
+| walk: largest joined share | 0.056 | 0.958 | 0.06 | 0.847 |
+| walk reaches all 4 sides (maps) | 0 | 7 | 0 | 2 |
+| square area median, m² | 464.0 | 500.0 | 408.0 | 369.0 |
+| square rectangularity, median / min | 0.919 / 0.426 | 1.0 / 1.0 | 0.968 / 0.628 | 1.0 / 1.0 |
+| square flatness, largest step | 33.0 | 0.0 | 16.5 | 0.0 |
+| bridges | 7.0 | 4.0 | 2.5 | 4.5 |
+| bridges straight, share | 0.571 | 1.0 | 0.584 | 0.875 |
+| arches | 0.0 | 8.0 | 0.0 | 3.0 |
+| aqueduct built (maps) | 3 | 7 | 2 | 1 |
+| aqueduct length, m | 57.0 | 232.0 | 62.5 | 157.0 |
+| arcade height median, m | 3.0 | 16.0 | 4.0 | 6.0 |
+| block median, m² | 879.0 | 478.0 | 697.5 | 638.5 |
+
+Figures: `docs/img/scale_before_after_barcelona_m512_06.png` and `scale_before_after_barcelona_gotic256.png` (plans, `make_city.py --figure-scale`); 3D viewer screenshots before and after in `docs/img/real_scale_*.png`.
+
+**Limits.** No house designs, styles or colours were changed (a later task). Water rules: the town may hold up to 2% water inside its wall, so on some maps a stream runs through it; on the 512 maps the town was shrunk on most maps by the 2% rule (see the table). Bridges are built only on the crossings of gate lanes and connecting roads; a Roman main street that crosses water inside the wall stays a causeway. The real-scale squares still come out smaller than measured at the top of the range (large squares find fewer junctions where they fit). Two walks are broken: Barcelona on `m512_08` (largest joined share 0.49: the full-size wall runs over steep ground where the walk level steps more than one block between towers) and on `hills256` (0.69). On `hills256` no real-scale aqueduct is built (no source 150 m out that is high enough), so the 256 aqueduct column is one map. The tower tops are reached only through the tower rooms' doors from the walk, with no stair from the room to the top. Florence's 450 × 450 town never fits whole (512 maps: 40–90%). The screenshots were taken in headless Chromium with software WebGL (SwiftShader), so their frame rates say nothing about a real GPU.
