@@ -252,12 +252,12 @@
      [
       "stained_hardened_clay",
       0,
-      50
+      55
      ],
      [
       "stained_hardened_clay",
       8,
-      15
+      20
      ],
      [
       "sandstone",
@@ -266,11 +266,6 @@
      ],
      [
       "packed_mud",
-      0,
-      10
-     ],
-     [
-      "mud_bricks",
       0,
       10
      ],
@@ -328,7 +323,7 @@
     "floors": "3 to 4 storeys (Palau Reial Major without its tower; Casa dels Canonges; the lanes in 08_streets); estimate",
     "window": "small, irregular windows (about 1 x 1.5 m) in ashlar walls (Pietat, Palau Reial Major, cathedral side)",
     "roof": "flatter tiled roofs and roof terraces (11_roofs: both views from the cathedral roof)",
-    "wall_mix": "MSCAI-32, bpm 2 only: the Barri Gotic's walls are warm sandstone ashlar of mixed tone (Montjuic stone, weathered grey-brown to honey), not one grey block: 07_roman_remains (Temple of Augustus columns, MUHBA), 08_streets (Carrer de la Pietat, Baixada de Santa Eulalia, Ave Maria), 13_cathedral, 14_churches (Santa Anna, Sants Just), 15_civic (Palau Reial Major). Weights chosen against this set's photo palette (Lab clusters L* 39, 56 and 72, a* 2-5, b* 7-17): white terracotta (Lab 75, 9, 13) for the sunlit stone, light grey terracotta (48, 10, 9), mud bricks and packed mud (47-48, 10, 19-21) for the brown-grey courses, sandstone (82, -3, 25) for honey stones, andesite (57, 0, 0) and tuff (46, -2, 3) for grey ones; weights 50/15/10/10/10/5 (white terracotta, light grey terracotta, cut sandstone, packed mud, mud bricks, andesite; bright sandstone and dark grey tuff left out after the first textured renders read as patchwork), mean of the mix about Lab (66, 7, 14), lighter than the photos' mean (52, 3, 9), which include shade. Stones 2-3 blocks long, one block (0.5 m) high, joints offset per course (house_detail.ashlar); ground floor a 1 m stone plinth then stones 4-5 blocks long. Estimate, not measured."
+    "wall_mix": "MSCAI-32, bpm 2 only: the Barri Gotic's walls are warm sandstone ashlar of mixed tone (Montjuic stone, weathered grey-brown to honey), not one grey block: 07_roman_remains (Temple of Augustus columns, MUHBA), 08_streets (Carrer de la Pietat, Baixada de Santa Eulalia, Ave Maria), 13_cathedral, 14_churches (Santa Anna, Sants Just), 15_civic (Palau Reial Major). Weights chosen against this set's photo palette (Lab clusters L* 39, 56 and 72, a* 2-5, b* 7-17): white terracotta (Lab 75, 9, 13) for the sunlit stone, light grey terracotta (48, 10, 9), mud bricks and packed mud (47-48, 10, 19-21) for the brown-grey courses, sandstone (82, -3, 25) for honey stones, andesite (57, 0, 0) and tuff (46, -2, 3) for grey ones; weights 55/20/10/10/5 (white terracotta, light grey terracotta, cut sandstone, packed mud, andesite; bright sandstone, dark grey tuff and patterned mud bricks left out after the first textured renders read as patchwork), mean of the mix about Lab (66, 7, 14), lighter than the photos' mean (52, 3, 9), which include shade. Stones 2-3 blocks long, one block (0.5 m) high, joints offset per course (house_detail.ashlar); ground floor a 1 m stone plinth then stones 4-5 blocks long. Estimate, not measured."
    },
    "palette": {
     "source": "k-means (k = 5) in CIELAB of the façade pixels of 6 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
