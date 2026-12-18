@@ -507,7 +507,9 @@ def plots(st, rng, p):
     free &= ~sliver & ~small
     if st.w.square_rect:        # MSCAI-28: a paved leftover cut off from the network (by water) is left unpaved
         lab, sizes, _ = label(st.street | st.square)
-        st.street &= (lab == int(sizes.argmax()) + 1) | st.L["water"]
+        st.street &= (lab == int(sizes.argmax()) + 1) | (st.L["water"] if st.w.bpm == 1 else False)
+        if st.w.bpm > 1:        # MSCAI-32: a bridge cut off from the network (by the Roman wall: m1024_08) goes too
+            st.bridges = [b for b in st.bridges if any(st.street[tuple(c)] for c in b["cells"])]
     blab, _, _ = label(free)
     st.block = blab
     front = free & touching(st.street | st.square)
