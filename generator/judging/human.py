@@ -305,7 +305,7 @@ def notes_md(text):
     """Overall notes for a summary: headings moved one level down under "## Overall notes"."""
     if not text:
         return []
-    lines = [ln for ln in text.splitlines() if not ln.startswith("# ")]
+    lines = "\n".join(ln for ln in text.splitlines() if not ln.startswith("# ")).strip().splitlines()
     return ["", "## Overall notes (from the page)", ""] + [("#" + ln if ln.startswith("##") else ln) for ln in lines]
 
 
