@@ -499,14 +499,15 @@ def survey(radius=95):
     print(f"planned {len(planned)}/{len(rows)}; aqueduct {sum(r['aqueduct'] for r in rows)}")
 
 
-def plan_make(city, name, seed=0):
-    """Plan as make_city does (pack layout and street settings, no growth limit, streets at the pack's build settings)."""
+def plan_make(city, name, seed=0, scale="compact"):
+    """Plan as make_city does (pack layout and street settings, no growth limit, streets at the pack's build settings).
+    The surveys and figures here were made before MSCAI-28 and stay at the compact scale."""
     import citypack
     from gotic_build import street_heights
     from make_city import plan_for
     from style import build_settings
-    P = plan_for(city, name, seed)
-    return P, street_heights(P["state"], (), build_settings({"build": citypack.load(city).get("build")}))
+    P = plan_for(city, name, seed, scale)
+    return P, street_heights(P["state"], (), build_settings({"build": citypack.load(city, scale=scale).get("build")}))
 
 
 def survey_roman_one(job):

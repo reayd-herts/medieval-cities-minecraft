@@ -17,6 +17,10 @@ Format version 2 (MSCAI-27): a palette entry is [colour, opacity, shape], shape 
 list of boxes [x0, y0, z0, x1, y1, z1] in sixteenths of a block (shapes[0] the full cube): slabs, stairs, doors,
 trapdoors, torches, lanterns, carpets, chains, flowers, and fences, walls, panes and bars as a post with arms
 to the neighbours they connect to. The .bin is unchanged; files without "version" draw every block as a cube.
+
+Format version 3 (MSCAI-28, maps larger than 256 x 256): the .bin starts x (uint16, little-endian), z (uint16),
+then y and colour (uint8), then the column arrays as before. Heights stay uint8. load() and blocks.js
+loadExport() read versions 1-2 (uint8 x, y, z, colour) as well.
 """
 
 import gzip
@@ -140,10 +144,10 @@ def colour(name, data):
     return c if isinstance(c, tuple) else (c, 1.0)
 
 
-def build_city(city, name, seed):
+def build_city(city, name, seed, scale="real"):
     """The city make_city.py builds: the pack's plan and build settings (Roman core first, city over the map)."""
     import make_city
-    P, m, _ = make_city.make(city, name, seed)
+    P, m, _ = make_city.make(city, name, seed, scale=scale)
     return P, m
 
 
@@ -224,16 +228,16 @@ def export(m, st, path):
             palette.append(c)
         cols[i] = pidx[c]
     assert len(palette) < 256, f"{len(palette)} colour and shape pairs: more than a uint8 holds"
-    xyz = np.array(shown, dtype=np.uint8).reshape(-1, 3)
+    xyz = np.array(shown, dtype=np.int64).reshape(-1, 3)
     starts = [int(np.searchsorted([stages[k][0] for k in shown], s)) for s in range(len(STAGES))]
     tcol = np.where(L["water"], 2, np.where(L["tree"], 1, np.where(L["steep"], 3, 0))).astype(np.uint8)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = b"".join(np.ascontiguousarray(a).tobytes() for a in (
-        xyz[:, 0], xyz[:, 1], xyz[:, 2], cols, h.astype(np.uint8), tcol,
+        xyz[:, 0].astype("<u2"), xyz[:, 2].astype("<u2"), xyz[:, 1].astype(np.uint8), cols, h.astype(np.uint8), tcol,
         np.maximum(cut_top, 0).astype(np.uint8), L["h_w"].astype(np.uint8), cut))
     path.with_suffix(".bin.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
-    meta = {"W": W, "D": D, "n": len(shown), "bytes": len(raw), "version": 2,
+    meta = {"W": W, "D": D, "n": len(shown), "bytes": len(raw), "version": 3,
             "palette": [list(c) for c in palette], "shapes": shapes,
             "terrain_palette": ["5f9f35", "3f6b2a", "2f5fd0", "8a8a80"],
             "stages": [{"name": s, "start": starts[i]} for i, s in enumerate(STAGES)],
@@ -251,9 +255,10 @@ def load(path):
     assert len(raw) == meta["bytes"]
     n, C = meta["n"], meta["W"] * meta["D"]
     a, o = {}, 0
-    for k, size, dt in (("x", n, np.uint8), ("y", n, np.uint8), ("z", n, np.uint8), ("c", n, np.uint8),
-                        ("h", C, np.uint8), ("tc", C, np.uint8), ("cut", C, np.uint8), ("hw", C, np.uint8),
-                        ("cut_at", C, np.uint32)):
+    head = ((("x", n, "<u2"), ("z", n, "<u2"), ("y", n, np.uint8)) if meta.get("version", 1) >= 3 else
+            (("x", n, np.uint8), ("y", n, np.uint8), ("z", n, np.uint8)))
+    for k, size, dt in (*head, ("c", n, np.uint8), ("h", C, np.uint8), ("tc", C, np.uint8), ("cut", C, np.uint8),
+                        ("hw", C, np.uint8), ("cut_at", C, np.uint32)):
         a[k] = np.frombuffer(raw, dt, size, o)
         o += size * np.dtype(dt).itemsize
     return meta, a
@@ -274,25 +279,25 @@ def thumbnail(path, out, px=256):
 
 
 def maps():
-    """Every map under generator/layers/ the export can hold (uint8 coordinates: at most 256 x 256)."""
+    """Every map under generator/layers/ the export can hold (uint16 x and z: at most 65535 a side)."""
     out, skipped = [], {}
     for d in sorted((ROOT / "generator" / "layers").iterdir()):
         if (d / "meta.json").exists():
             W, D = json.loads((d / "meta.json").read_text())["shape"]
-            if max(W, D) > 256:
-                skipped[d.name] = f"{W} x {D} is larger than the export's 256 x 256"
+            if max(W, D) > 65535:
+                skipped[d.name] = f"{W} x {D} is larger than the export's 65535 x 65535"
             else:
                 out.append(d.name)
     return out, skipped
 
 
-def run(job, out=OUT):
+def run(job, out=OUT, scale="real"):
     """One export for --all: the index.json entry, with "error" when make_city fails on the map."""
     city, name, seed = job
     e = {"city": city, "map": name, "seed": seed}
     try:
         import make_city
-        P, m, summary = make_city.make(city, name, seed)
+        P, m, summary = make_city.make(city, name, seed, scale=scale)
         meta = export(m, P["state"], out / f"{city}_{name}_s{seed}.json")
         thumbnail(out / f"{city}_{name}_s{seed}.json", out / "thumbs" / f"{city}_{name}.png")
         e.update(W=meta["W"], D=meta["D"], blocks=meta["n"], blocks_total=meta["blocks_total"],

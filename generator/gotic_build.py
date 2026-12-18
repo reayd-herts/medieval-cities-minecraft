@@ -443,6 +443,14 @@ def roof(m, st, cells, faces, yr0, wall, kind, rng, steps=2, off=None):
         m.set(x, yr + 1 + k, z, "brick_stairs", STAIRS[DIR[up]])
 
 
+def wall_geometry(st):
+    """(wall thickness, tower width, tower depth): city.plan's settings (st.w, MSCAI-28), else gotic's constants."""
+    w = getattr(st, "w", None)
+    if w is None or not hasattr(w, "wall_t"):
+        return WALL_T, TOWER, WALL_T + 2
+    return w.wall_t, w.tower_w, w.wall_t + w.tower_out
+
+
 def roman_wall(m, st, hs, rng, settings=None):
     """Stone wall `wall_h` high with crenellations, towers `tower_h` high, a lintel over each gate.
     Optional (docs/roman_town.md; all off by default, which gives the block model as before):
@@ -451,6 +459,7 @@ def roman_wall(m, st, hs, rng, settings=None):
     top of the wall and towers is a walk behind a parapet."""
     S = {**DEFAULT_BUILD, **(settings or {})}
     WALL_H, TOWER_H = S["wall_h"], S["tower_h"]
+    WALL_T = wall_geometry(st)[0]
     L = st.L
     x0, z0, cw, cd = st.core
     shape = st.wall.shape
@@ -479,7 +488,7 @@ def roman_wall(m, st, hs, rng, settings=None):
                 m.set(x, y, z, "stonebrick", int(rng.choice([0, 0, 0, 1, 2])))
             if (x + z) % 2 and parapet[x, z]:
                 m.set(x, g + top + 1, z, "stonebrick", 0)
-    ring = rect(shape, x0 - 2, z0 - 2, cw + 4, cd + 4) & ~inner
+    ring = rect(shape, x0 - WALL_T, z0 - WALL_T, cw + 2 * WALL_T, cd + 2 * WALL_T) & ~inner
     for x, z in zip(*np.nonzero(ring & st.street)):
         y = int(hs[x, z])
         for yy in range(y + 6, int(L["h"][x, z]) + WALL_H + 1):
@@ -491,11 +500,12 @@ def gate_towers(st, inner):
     were flanked by towers), clear of the street and the core."""
     out = np.zeros(st.wall.shape, dtype=bool)
     W, D = out.shape
+    _, TW, T = wall_geometry(st)
     for (gx, gz), (dx, dz) in st.gates:
         px, pz = abs(dz), abs(dx)
         for side in (-1, 1):
-            for off in range(2, 3 + TOWER):
-                for k in range(WALL_T + 2):
+            for off in range(2, 3 + TW):
+                for k in range(T):
                     x, z = gx + side * off * px + dx - k * dx, gz + side * off * pz + dz - k * dz
                     if 0 <= x < W and 0 <= z < D:
                         out[x, z] = True

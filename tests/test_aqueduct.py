@@ -249,7 +249,7 @@ def test_make_city_roman_aqueduct_on_gotic256_keeps_every_remaining_door_reached
     import make_city
     from gotic_furniture import walkable, walker_doors
 
-    P, m, s = make_city.make("barcelona", "gotic256", 0, furnish=False)
+    P, m, s = make_city.make("barcelona", "gotic256", 0, furnish=False, scale="compact")
     st = P["state"]
     pl = P["aqueduct_plan"]
     assert s["aqueduct"] == "ok" and s["plots_removed"] == len(pl["clear"]) > 0
@@ -265,7 +265,7 @@ def test_make_city_roman_aqueduct_on_gotic256_keeps_every_remaining_door_reached
     built = aq.ground(st, m.hs, m.surf)                     # the ground the route was planned on is the built ground
     assert all(built[a, c] == pl["ground"][a, c] for a, c, _ in route)
     C = citypack.load("barcelona")
-    P0 = make_city.plan_for("barcelona", "gotic256", 0)      # MSCAI-25: the same plan, with the pack's streets
+    P0 = make_city.plan_for("barcelona", "gotic256", 0, "compact")  # MSCAI-25: same plan, pack streets
     m0 = gotic_build.build(P0, 0, settings=C["build"])
 
     def reached(m, st):

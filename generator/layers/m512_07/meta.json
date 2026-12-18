@@ -1,0 +1,16 @@
+{
+  "name": "m512_07",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Project_GothicQuarter/generator/worlds/gdmc2022_mesahybrid",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -5328,
+    "z0": 2880,
+    "x1": -4816,
+    "z1": 3392
+  },
+  "shape": [
+    512,
+    512
+  ],
+  "scan_seconds": 536.5
+}

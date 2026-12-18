@@ -107,5 +107,41 @@
   "lit_level": 8,
   "lamp_spacing_min": 4
  },
- "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m"
+ "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m",
+ "real_scale": {
+  "_source": "MSCAI-28: 1 block = 1 m. Barcino: wall 1,220-1,350 m round, 10-12.5 ha, late wall 3.5-4 m thick and 8.5-10 m high, towers about 6 m wide and 7 m deep, 9-14 m apart, up to 18 m high (docs/roman_town.md). Core 360 x 300 (with the wall and towers about 11.6 ha, 1.37 km round). Insula 40 (no source for Barcino; about the spacing of the Barri Gotic's streets inside the wall) and the forum (2% of the walled area, as Florentia's) are estimates. Square areas: the measured quantiles (results/city_real.json). Blocks: block_scale 1, the measured threshold without the 2.5x used to fit 256 maps.",
+  "layout": {
+   "core": [
+    360,
+    300
+   ],
+   "core_min": 0.3,
+   "forum": [
+    56,
+    40
+   ],
+   "site_buildable": 0.85,
+   "square_quantiles": [
+    153.8,
+    236.9,
+    518.5,
+    2374.3,
+    6593.7
+   ],
+   "site_water": 0.02
+  },
+  "streets": {
+   "block_scale": 1.0,
+   "wall_t": 4,
+   "tower_w": 6,
+   "tower_out": 3,
+   "tower_every": 17,
+   "insula": 40,
+   "square_rect": true
+  },
+  "build": {
+   "wall_h": 10,
+   "tower_h": 18
+  }
+ }
 }

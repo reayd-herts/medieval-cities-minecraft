@@ -31,7 +31,7 @@ def test_order_recorded_and_export(tmp_path):
     assert json.loads((tmp_path / "flat.json").read_text())["n"] == meta["n"]
     C = meta["W"] * meta["D"]
     back, a = ev.load(tmp_path / "flat.json")          # gzipped .bin read back: same layout and length
-    assert back["bytes"] == 4 * meta["n"] + 8 * C and len(a["x"]) == meta["n"] and len(a["cut_at"]) == C
+    assert back["bytes"] == 6 * meta["n"] + 8 * C and len(a["x"]) == meta["n"] and len(a["cut_at"]) == C
 
     # visible blocks counted independently: not air, and not opaque on all six sides
     h = st.L["h"].astype(int)
@@ -54,7 +54,7 @@ def test_order_recorded_and_export(tmp_path):
     assert starts == sorted(starts) and np.all(np.array(starts) <= meta["n"])
 
     # format 2: every palette entry names a shape; partial blocks are not cubes; fences connect to neighbours
-    assert meta["version"] == 2 and meta["shapes"][0] == [ev.FULL]
+    assert meta["version"] == 3 and meta["shapes"][0] == [ev.FULL]
     assert all(0 <= p[2] < len(meta["shapes"]) for p in meta["palette"]) and len(meta["shapes"]) > 5
 
 
@@ -78,11 +78,43 @@ def test_all_entry_and_thumbnail(tmp_path):
     spec = importlib.util.spec_from_file_location("export_viewer", ROOT / "tools" / "export_viewer.py")
     ev = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ev)
-    e = ev.run(("barcelona", "flat", 0), tmp_path)
+    e = ev.run(("barcelona", "flat", 0), tmp_path, scale="compact")      # flat (128) has no room at real scale
     assert "error" not in e and e["W"] == e["D"] == 128 and e["blocks"] > 0 and "aqueduct" in e
     assert (tmp_path / "barcelona_flat_s0.bin.gz").read_bytes()[:2] == b"\x1f\x8b"
     from PIL import Image
     assert Image.open(tmp_path / "thumbs" / "barcelona_flat.png").size == (256, 256)
     assert "error" in ev.run(("barcelona", "no_such_map", 0), tmp_path)
     names, skipped = ev.maps()
-    assert "gotic256" in names and "full" in skipped
+    assert "gotic256" in names and "full" in names and not skipped     # format 3: maps over 256 too
+
+
+def test_wide_map_round_trip_and_old_format(tmp_path):
+    """MSCAI-28, format 3: x and z beyond 255 survive export/load; a format-2 file (uint8 x, y, z) still loads."""
+    import gzip
+    from types import SimpleNamespace
+
+    from build import Model
+    spec = importlib.util.spec_from_file_location("export_viewer", ROOT / "tools" / "export_viewer.py")
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    W, D = 300, 280
+    z = np.zeros((W, D), dtype=bool)
+    L = {"h": np.full((W, D), 60), "h_w": np.full((W, D), 60), "water": z, "tree": z, "steep": z}
+    m = Model(L)
+    for x, y, zz in ((0, 61, 0), (299, 70, 279), (257, 61, 3)):
+        m.set(x, y, zz, "stonebrick")
+    st = SimpleNamespace(L=L, plots=np.zeros((W, D), int), square=z, walled=z, core=(10, 10, 20, 20))
+    ev.export(m, st, tmp_path / "wide.json")
+    back, a = ev.load(tmp_path / "wide.json")
+    assert back["version"] == 3 and sorted(zip(a["x"].tolist(), a["y"].tolist(), a["z"].tolist())) == \
+        [(0, 61, 0), (257, 61, 3), (299, 70, 279)]
+    # a format-2 file written by hand: uint8 x, y, z, colour, then the column arrays
+    n, C = 2, 4
+    raw = b"".join(np.array(v, dtype=dt).tobytes() for v, dt in (
+        ([1, 2], np.uint8), ([60, 61], np.uint8), ([0, 1], np.uint8), ([0, 0], np.uint8),
+        ([60] * C, np.uint8), ([0] * C, np.uint8), ([60] * C, np.uint8), ([60] * C, np.uint8),
+        ([2**32 - 1] * C, np.uint32)))
+    (tmp_path / "old.bin.gz").write_bytes(gzip.compress(raw))
+    (tmp_path / "old.json").write_text(json.dumps({"W": 2, "D": 2, "n": n, "bytes": len(raw), "version": 2}))
+    _, a = ev.load(tmp_path / "old.json")
+    assert a["x"].tolist() == [1, 2] and a["y"].tolist() == [60, 61] and a["z"].tolist() == [0, 1]

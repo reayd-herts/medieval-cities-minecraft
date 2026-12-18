@@ -118,5 +118,41 @@
    "lamp_spacing_min": "kept equal to Barcelona; the photographs show about one lantern per house front"
   }
  },
- "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m"
+ "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m",
+ "real_scale": {
+  "_source": "MSCAI-28: 1 block = 1 m. Florentia: about 450 m a side (20 ha), forum 44 x 92, insulae about 65 x 70, brick wall about 2 m thick, round towers (docs/roman_town.md); wall and tower heights and tower spacing taken from Barcino (no source for Florentia). Square areas: the measured quantiles.",
+  "layout": {
+   "core": [
+    450,
+    450
+   ],
+   "core_min": 0.3,
+   "forum": [
+    44,
+    92
+   ],
+   "site_buildable": 0.85,
+   "square_quantiles": [
+    43.2,
+    73.9,
+    161.6,
+    249.8,
+    1369.2
+   ],
+   "site_water": 0.02
+  },
+  "streets": {
+   "block_scale": 1.0,
+   "wall_t": 2,
+   "tower_w": 6,
+   "tower_out": 3,
+   "tower_every": 17,
+   "insula": 70,
+   "square_rect": true
+  },
+  "build": {
+   "wall_h": 10,
+   "tower_h": 15
+  }
+ }
 }

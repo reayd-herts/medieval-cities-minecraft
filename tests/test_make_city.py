@@ -9,7 +9,7 @@ import pytest
 
 def test_make_city_flat_end_to_end():
     import make_city
-    P, m, s = make_city.make("barcelona", "flat", 0, furnish=False)
+    P, m, s = make_city.make("barcelona", "flat", 0, furnish=False, scale="compact")
     st = P["state"]
     assert s["outer_wall"] == "off" and "outer_wall" not in m.log            # medieval wall off by default
     assert s["city_area"] > s["roman_area"] > 0                               # the city grows past the Roman wall
@@ -76,7 +76,7 @@ def test_make_city_lanes_at_least_4_wide():
     for city in ("barcelona", "florence"):
         w = street_settings(citypack.load(city)["streets"])
         assert min(w.lane_w[0], w.grid_w, w.gate_w, w.ring_w, w.link_w, w.main_w) >= 4
-        assert narrow_share(make_city.plan_for(city, "flat", 0)["state"]) < 0.03     # map edge and sliver cells only
+        assert narrow_share(make_city.plan_for(city, "flat", 0, "compact")["state"]) < 0.03  # edge, slivers
     assert narrow_share(plan("flat", 0, citypack.profile("barcelona"))["state"]) > 0.5
 
 
@@ -90,7 +90,7 @@ def test_streets_none_is_the_plan_as_before():
 def test_wall_height_override(monkeypatch):
     """--wall-height and --tower-height override the pack's build wall_h and tower_h."""
     import make_city
-    P, m, s = make_city.make("barcelona", "flat", 0, furnish=False, wall_h=12, tower_h=21)
+    P, m, s = make_city.make("barcelona", "flat", 0, furnish=False, wall_h=12, tower_h=21, scale="compact")
     assert s["roman_wall"]["wall_h"] == 12 and s["roman_wall"]["tower_h"] == 21
     st, g = P["state"], P["state"].L["h"]
     top = max(y - g[x, z] for (x, y, z), (n, _) in m.blocks.items() if st.tower[x, z] and n == "stonebrick")
@@ -104,4 +104,4 @@ def test_wall_height_override(monkeypatch):
     monkeypatch.setattr(make_city, "make", fake)
     with pytest.raises(Stop) as e:
         make_city.main(["--map", "flat", "--wall-height", "9", "--tower-height", "13"])
-    assert e.value.args[0][-2:] == (9, 13)
+    assert e.value.args[0][-3:] == (9, 13, "real")

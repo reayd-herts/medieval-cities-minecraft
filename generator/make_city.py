@@ -13,6 +13,11 @@ Order, as the real towns grew (docs/roman_town.md):
    "town": "roman" it is planned first, from the Roman wall, and the medieval plots on its route are removed),
    street furniture. Saved with build.save.
 
+Scale (MSCAI-28): --scale real (the default) builds everything at 1 block = 1 m from the pack's "real_scale"
+section (the Roman town at its measured size, squares and blocks from the measured distributions); on a 256 map
+the Roman town is shrunk to what fits (summary "core"). --scale compact is the pack as it was before MSCAI-28
+(the rated builds and every earlier result), plan and blocks unchanged.
+
 Pack "streets" (MSCAI-25): lane, grid, main, gate, ring and link widths and block_scale, passed to city.plan
 here only (page 5 and the experiment plan without them). --wall-height/--tower-height override the
 pack's build wall_h/tower_h for one run.
@@ -34,18 +39,18 @@ from style import build_settings
 HERE = Path(__file__).resolve().parent
 
 
-def plan_for(city, name, seed):
+def plan_for(city, name, seed, scale="real"):
     """city.plan with the pack's layout and street settings, as make_city builds it."""
-    return plan(name, seed, citypack.profile(city), streets=citypack.load(city).get("streets"))
+    return plan(name, seed, citypack.profile(city, scale=scale), streets=citypack.load(city, scale=scale).get("streets"))
 
 
-def make(city, name, seed, furnish=True, wall_h=None, tower_h=None):
+def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"):
     """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings."""
-    C = citypack.load(city)
+    C = citypack.load(city, scale=scale)
     C["build"] = {**(C.get("build") or {}), **{k: v for k, v in (("wall_h", wall_h), ("tower_h", tower_h))
                                                 if v is not None}}
-    p = citypack.profile(city)
-    P = plan_for(city, name, seed)
+    p = citypack.profile(city, scale=scale)
+    P = plan_for(city, name, seed, scale)
     check_plan(P, p)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
@@ -61,7 +66,7 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None):
     S = build_settings({"build": C.get("build")})
     aq = m.log.get("aqueduct") or {}
     summary = {
-        "city": city, "map": name, "seed": seed, "core": P["core_used"],
+        "city": city, "map": name, "seed": seed, "scale": scale, "core": P["core_used"],
         "roman_area": int(st.walled.sum()) if p.roman else 0,
         "city_area": int(((st.plots > 0) | st.square | st.street | st.courtyard).sum()),
         "map_area": int(st.street.size), "plots": len(m.log["base"]),
@@ -113,7 +118,7 @@ def streets_figure(city, name, seed, out):
     for ax, (t, P) in zip(axes, (("before: lanes 2-3, grid 3, gates 3, main 5", plan(name, seed, p)),
                                  ("after: pack streets, lanes {lane_w}, grid {grid_w}, gates {gate_w}, main {main_w}, "
                                   "block_scale {block_scale}".format(**citypack.load(city)["streets"]),
-                                  plan_for(city, name, seed)))):
+                                  plan_for(city, name, seed, "compact")))):
         M = measure(P)
         ax.imshow(image(P["state"]).transpose(1, 0, 2), origin="lower", interpolation="nearest")
         ax.set_title(f"{t}\nstreet share {M['street_share']} (real {p.targets['street_share']}), "
@@ -132,6 +137,8 @@ def main(argv=None):
     a.add_argument("--map", default="gotic256")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--no-furniture", action="store_true")
+    a.add_argument("--scale", default="real", choices=citypack.SCALES,
+                   help="real: 1 block = 1 m for everything (default); compact: the pack as before MSCAI-28")
     a.add_argument("--wall-height", type=int, metavar="N",
                    help="Roman wall height in blocks over the ground (default: the pack's build wall_h)")
     a.add_argument("--tower-height", type=int, metavar="N",
@@ -146,14 +153,15 @@ def main(argv=None):
         print(out)
         return
     if o.figure:
-        P = plan_for(o.city, o.map, o.seed)
+        P = plan_for(o.city, o.map, o.seed, o.scale)
         tag = "" if o.city == "barcelona" else f"{o.city}_"     # Barcelona's figure names stay as they were
+        tag += "real_" if o.scale == "real" else ""             # compact figures keep their earlier names
         out = HERE.parent / "docs" / "img" / f"roman_first_{tag}{o.map}.png"
         figure(P, out)
         print(out)
         return
-    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height)
-    out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}")
+    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height, o.scale)
+    out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}" + ("_compact" if o.scale == "compact" else ""))
     np.save(out / "plots.npy", P["state"].plots)
     info = json.loads((out / "build.json").read_text())
     info.update(summary=summary, aqueduct=m.log.get("aqueduct"), outer_wall=m.log.get("outer_wall"))

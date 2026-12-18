@@ -42,10 +42,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9d3e8);
-scene.fog = new THREE.Fog(0xb9d3e8, 300, 700);
+scene.fog = new THREE.Fog(0xb9d3e8, 300 * Math.max(W, D) / 256, 700 * Math.max(W, D) / 256);
 let hmin = 255;
 for (let i = 0; i < C; i++) hmin = Math.min(hmin, th[i]);
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 2000);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 2000 * Math.max(1, Math.max(W, D) / 256));
 // look at the Roman core ('core': x, z, width, depth) from a distance scaled to the map (views set for 256 x 256)
 const S = Math.max(W, D) / 256;
 const [cx, cz, cw, cd] = meta.core;
@@ -64,9 +64,9 @@ controls.autoRotateSpeed = 0.6;
 controls.update();
 scene.add(new THREE.HemisphereLight(0xdde8ff, 0x6b5a40, 1.1));
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.0);
-sun.position.set(-120, hmin + 220, -60);
+sun.position.set(-120 * S, hmin + 220 * S, -60 * S);
 sun.target.position.set(0, hmin, 0);
-Object.assign(sun.shadow.camera, { left: -180 * S, right: 180 * S, top: 180 * S, bottom: -180 * S, near: 10, far: 600 });
+Object.assign(sun.shadow.camera, { left: -180 * S, right: 180 * S, top: 180 * S, bottom: -180 * S, near: 10, far: 600 * S });
 sun.shadow.mapSize.set(4096, 4096);
 scene.add(sun, sun.target);
 

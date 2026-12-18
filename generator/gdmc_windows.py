@@ -1,6 +1,16 @@
 """Choose 256 x 256 windows from a gdmc_survey.py survey by terrain statistics, before any plan is run.
 
-  ../../.venv/bin/python gdmc_windows.py SURVEY.npz PREFIX N [--taken name,...]   # prints JSON, one window per line
+  ../../.venv/bin/python gdmc_windows.py SURVEY.npz PREFIX N [--taken name,...] [--size 512]   # JSON, one per line
+  ../../.venv/bin/python gdmc_windows.py SURVEY.npz --core 360,300 [--need 0.85]   # MSCAI-28 512 windows
+
+--size sets the window side (default 256).
+
+MSCAI-28, the 512 x 512 maps (layers/m512_*): a window must hold a site for the real-scale Roman town, so
+candidates come from core_windows instead (--core 360,300 [--need 0.85]): every 360 x 300 rectangle (either way
+round, with an 11-block margin, on an 8-block step) whose cells are at least `need` buildable by the layers rule
+(not water, largest step to a 4-neighbour below 3), the 512 window centred on it (on chunk steps, fully generated),
+at most 10% overlap between windows. Exported in the order printed, skipping windows whose export failed
+(Amulet could not read some chunks, or the world was opened twice at once).
 
 Candidates sit on 16-block (chunk) steps and must be fully generated. A window is rejected if
 it is mostly water (> 40%) or mostly mountain (buildable proxy < 40%: land cells whose 5 x 5
@@ -139,10 +149,51 @@ def choose(survey, prefix, n, taken=()):
     return out, len(cand)
 
 
+def core_windows(survey, cw, cd, need=0.85, n=8, margin=11):
+    """512 windows that hold a cw x cd Roman-town site (MSCAI-28); see the module docstring."""
+    s = np.load(survey)
+    of, mb = s["ocean_floor"], s["mbnl"]
+    ox, oz = map(int, s["origin"])
+    full = of > -999
+    g = np.where(full, np.minimum(of, mb), 0).astype(int)
+    water = (mb > of) | ~full
+    p = np.pad(g, 1, mode="edge")
+    slope = np.max([abs(p[2:, 1:-1] - g), abs(p[:-2, 1:-1] - g), abs(p[1:-1, 2:] - g), abs(p[1:-1, :-2] - g)], 0)
+    b = ~water & (slope < 3) & full
+    sat = np.pad(b.astype(np.int64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    W, D = b.shape
+    out = []
+    for a, c in ((cw, cd), (cd, cw)):
+        w, d = a + 2 * margin, c + 2 * margin
+        I, J = np.meshgrid(np.arange(0, W - w, 8), np.arange(0, D - d, 8), indexing="ij")
+        share = (sat[I + w, J + d] - sat[I, J + d] - sat[I + w, J] + sat[I, J]) / (w * d)
+        for i, j in zip(I[share >= need], J[share >= need]):
+            wi = max(0, min(W - N, (i + w // 2 - N // 2) // 16 * 16))
+            wj = max(0, min(D - N, (j + d // 2 - N // 2) // 16 * 16))
+            if not (i >= wi and j >= wj and i + w <= wi + N and j + d <= wj + N and full[wi:wi + N, wj:wj + N].all()):
+                continue
+            if all(overlap((wi, wj), o[:2]) <= 0.10 for o in out):
+                box = (slice(wi, wi + N), slice(wj, wj + N))
+                ww = water[box]
+                out.append((wi, wj, {"x0": int(ox + wi), "z0": int(oz + wj), "buildable": round(float(b[box].mean()), 2),
+                                     "water": round(float(ww.mean()), 3), "std": round(float(g[box][~ww].std()), 1)}))
+            if len(out) >= n:
+                return [o[2] for o in out]
+    return [o[2] for o in out]
+
+
 if __name__ == "__main__":
     assert overlap((0, 0), (128, 0)) == 0.5 and overlap((0, 0), (256, 0)) == 0
     a = sys.argv
+    if "--core" in a:
+        N = 512
+        cw, cd = map(int, a[a.index("--core") + 1].split(","))
+        for w in core_windows(a[1], cw, cd, float(a[a.index("--need") + 1]) if "--need" in a else 0.85):
+            print(json.dumps(w))
+        sys.exit()
     taken = a[a.index("--taken") + 1].split(",") if "--taken" in a else ()
+    if "--size" in a:
+        N = int(a[a.index("--size") + 1])
     out, nc = choose(a[1], a[2], int(a[3]), taken)
     print(f"# {nc} candidates passed the water and mountain filters", file=sys.stderr)
     for w in out:

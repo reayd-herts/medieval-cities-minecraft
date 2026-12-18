@@ -36,13 +36,21 @@ from layers import bfs, load
 from village import border, dijkstra, path_to_source
 
 HERE = Path(__file__).resolve().parent
-STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5)
+STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3)   # down to the profile's core_min (0.5 compact, 0.3 real scale)
 GROWTH_EDGE = 12            # with a growth radius, the town keeps this many blocks from the map edge
 # MSCAI-25: street widths and block size (pack "streets", make_city only). The defaults are gotic's constants,
 # so plan(..., streets=None) is the plan as before, byte for byte (page 5 and the frozen experiment use that).
 STREETS = {"lane_w": LANE_W, "main_w": MAIN_W, "grid_w": GRID_W, "gate_w": GATE_W, "ring_w": RING_W,
            "link_w": 2,           # gotic.connect's road width
-           "block_scale": 1.0}    # multiplies the profile's block_t: blocks are cut while larger
+           "block_scale": 1.0,    # multiplies the profile's block_t: blocks are cut while larger
+           # MSCAI-28: Roman wall geometry and the real-scale plan options (pack "real_scale" "streets"); the
+           # defaults are gotic's constants and the plan as before
+           "wall_t": WALL_T,      # Roman wall thickness
+           "tower_w": TOWER,      # tower width along the wall
+           "tower_out": 2,        # tower projection beyond the wall's outer face (tower depth = wall_t + tower_out)
+           "tower_every": TOWER_EVERY,   # tower spacing along the wall (start to start)
+           "insula": None,        # None: grid lines at the core's quarters (gotic); a number: one line every insula
+           "square_rect": False}  # True: each square one rectangle, area drawn from the profile's square_quantiles
 
 
 def street_settings(s=None):
@@ -61,10 +69,13 @@ def profile(name):
     return SimpleNamespace(**p)
 
 
-def sites(L, rng, size, margin, edge=None):
+def sites(L, rng, size, margin, edge=None, need=0.98, water=None):
     """gotic.place_core for any rectangle size and margin: list of candidates scored on relief and
     distance to the map centre (rng used only when there is at least one candidate). `edge` (default
-    `margin`) is the least distance from the rectangle to the map edge."""
+    `margin`) is the least distance from the rectangle to the map edge. `need`: least buildable share of the
+    rectangle with its margin (gotic 0.98; a profile's site_buildable, MSCAI-28: no 360 x 300 site in the
+    surveyed GDMC worlds is 98% buildable, the best about 95%). `water`: if given, the most water share inside the
+    rectangle itself (a profile's site_water), so a relaxed `need` does not put a river through the town."""
     W, D = L["h"].shape
     m = margin
     e = m if edge is None else edge
@@ -72,7 +83,9 @@ def sites(L, rng, size, margin, edge=None):
     for cw, cd in (size, size[::-1]):
         for x0 in range(e, W - cw - e + 1, 4):
             for z0 in range(e, D - cd - e + 1, 4):
-                if L["buildable"][x0 - m:x0 + cw + m, z0 - m:z0 + cd + m].mean() < 0.98:
+                if L["buildable"][x0 - m:x0 + cw + m, z0 - m:z0 + cd + m].mean() < need:
+                    continue
+                if water is not None and L["water"][x0:x0 + cw, z0:z0 + cd].mean() > water:
                     continue
                 rows.append((float(L["h"][x0:x0 + cw, z0:z0 + cd].std()),
                              math.hypot(x0 + cw / 2 - W / 2, z0 + cd / 2 - D / 2), x0, z0, cw, cd))
@@ -83,12 +96,14 @@ def sites(L, rng, size, margin, edge=None):
     return rows[int(score.argmin())][2:]
 
 
-def place_core(L, rng, p, ring_w=RING_W, gate_w=GATE_W):
+def place_core(L, rng, p, ring_w=RING_W, gate_w=GATE_W, w=None):
     """Full size first (as gotic), then shrink. Returns (site, scale) or raises. With a growth radius the
     core is first kept GROWTH_EDGE further from the map edge (room for the outer wall); if no size fits
     that way, the usual margin is tried."""
     base = tuple(p.core) if p.roman else tuple(p.forum)
-    m = WALL_T + 2 + ring_w + 1 if p.roman else gate_w + 4
+    t = WALL_T + 2 if w is None else w.wall_t + w.tower_out
+    m = t + ring_w + 1 if p.roman else gate_w + 4
+    need = getattr(p, "site_buildable", 0.98)
     lo = getattr(p, "core_min", 0.5)
     edges = (None,) if getattr(p, "growth_radius", None) is None else (m + GROWTH_EDGE, None)
     for edge in edges:
@@ -96,7 +111,7 @@ def place_core(L, rng, p, ring_w=RING_W, gate_w=GATE_W):
             if s < lo - 1e-9:
                 break
             size = tuple(int(round(v * s / 2)) * 2 for v in base) if s < 1 else base
-            site = sites(L, rng, size, m, edge)
+            site = sites(L, rng, size, m, edge, need, getattr(p, "site_water", None))
             if site is not None:
                 return site, s
     raise RuntimeError("no site for the " + ("Roman core" if p.roman else "market square") + f" even at {lo:.0%}")
@@ -129,11 +144,23 @@ def roman_core(st, rng, p, forum):
     shape = st.street.shape
     w = st.w
     MAIN_W, GRID_W, GATE_W, RING_W = w.main_w, w.grid_w, w.gate_w, w.ring_w
+    WALL_T, TW = w.wall_t, w.tower_w
     j = lambda: int(rng.integers(-JITTER, JITTER + 1))
     cx, cz = x0 + cw // 2 + j(), z0 + cd // 2 + j()
     st.forum = (cx, cz)
-    gx = sorted([x0 + cw // 4 + j(), x0 + 3 * cw // 4 + j()])
-    gz = sorted([z0 + cd // 4 + j(), z0 + 3 * cd // 4 + j()])
+    if w.insula is None:
+        gx = sorted([x0 + cw // 4 + j(), x0 + 3 * cw // 4 + j()])
+        gz = sorted([z0 + cd // 4 + j(), z0 + 3 * cd // 4 + j()])
+    else:       # MSCAI-28: a line every insula from the cardo and decumanus outwards, none beside them or the wall
+        def lines(c, a, b):
+            out = []
+            for sgn in (-1, 1):
+                k = 1
+                while a + w.insula // 2 < c + sgn * k * w.insula < b - w.insula // 2:
+                    out.append(c + sgn * k * w.insula + j())
+                    k += 1
+            return sorted(out)
+        gx, gz = lines(cx, x0, x0 + cw), lines(cz, z0, z0 + cd)
     st.street |= rect(shape, cx - MAIN_W // 2, z0 - WALL_T, MAIN_W, cd + 2 * WALL_T)
     st.street |= rect(shape, x0 - WALL_T, cz - MAIN_W // 2, cw + 2 * WALL_T, MAIN_W)
     st.segs += [((cx, z0), (cx, z0 + cd)), ((x0, cz), (x0 + cw, cz))]
@@ -158,15 +185,16 @@ def roman_core(st, rng, p, forum):
     st.wall &= ~st.street
     st.gates = [((cx, z0 - WALL_T - 1), (0, -1)), ((cx, z0 + cd + WALL_T), (0, 1)),
                 ((x0 - WALL_T - 1, cz), (-1, 0)), ((x0 + cw + WALL_T, cz), (1, 0))]
-    t = WALL_T + 2
-    ring = [(x, z0 - t) for x in range(x0 - t, x0 + cw + t - TOWER + 1, TOWER_EVERY)] + \
-           [(x, z0 + cd + t - TOWER) for x in range(x0 - t, x0 + cw + t - TOWER + 1, TOWER_EVERY)] + \
-           [(x0 - t, z) for z in range(z0 - t, z0 + cd + t - TOWER + 1, TOWER_EVERY)] + \
-           [(x0 + cw + t - TOWER, z) for z in range(z0 - t, z0 + cd + t - TOWER + 1, TOWER_EVERY)]
+    t = WALL_T + w.tower_out        # tower depth: through the wall and projecting beyond it (gotic: 4 x 4)
+    E = w.tower_every
+    ring = [(x, z0 - t, TW, t) for x in range(x0 - t, x0 + cw + t - TW + 1, E)] + \
+           [(x, z0 + cd, TW, t) for x in range(x0 - t, x0 + cw + t - TW + 1, E)] + \
+           [(x0 - t, z, t, TW) for z in range(z0 - t, z0 + cd + t - TW + 1, E)] + \
+           [(x0 + cw, z, t, TW) for z in range(z0 - t, z0 + cd + t - TW + 1, E)]
     st.tower = np.zeros(shape, dtype=bool)
-    for x, z in ring:
-        if all(abs(x + TOWER / 2 - g[0][0]) + abs(z + TOWER / 2 - g[0][1]) > 2 * TOWER + 2 for g in st.gates):
-            st.tower |= rect(shape, x, z, TOWER, TOWER)
+    for x, z, a, b in ring:
+        if all(abs(x + a / 2 - g[0][0]) + abs(z + b / 2 - g[0][1]) > 2 * TW + 2 for g in st.gates):
+            st.tower |= rect(shape, x, z, a, b)
     st.tower &= ~inner
     st.wall &= ~st.tower
     st.walled = rect(shape, x0 - t, z0 - t, cw + 2 * t, cd + 2 * t)
@@ -186,7 +214,7 @@ def market_core(st):
     cx, cz = st.forum
     st.square |= rect(shape, x0, z0, cw, cd)
     GATE_W = st.w.gate_w
-    n = WALL_T + st.w.ring_w + 3
+    n = st.w.wall_t + st.w.ring_w + 3
     h = GATE_W // 2
     st.street |= rect(shape, cx - h, z0 - n, GATE_W, n) | rect(shape, cx - h, z0 + cd, GATE_W, n)
     st.street |= rect(shape, x0 - n, cz - h, n, GATE_W) | rect(shape, x0 + cw, cz - h, n, GATE_W)
@@ -212,7 +240,8 @@ def gate_lanes(st, rng):
     W, D = L["h"].shape
     blocked = st.walled.copy()
     for (gx, gz), (dx, dz) in st.gates:
-        start = (gx + dx * (WALL_T + st.w.ring_w + 1), gz + dz * (WALL_T + st.w.ring_w + 1))
+        k = st.w.wall_t + st.w.ring_w + 1
+        start = (gx + dx * k, gz + dz * k)
         if not (0 <= start[0] < W and 0 <= start[1] < D):
             continue
         src = np.zeros((W, D), dtype=bool)
@@ -266,7 +295,7 @@ def subdivide(st, rng, p):
         x1, z1 = cells.max(0) + 1
         comp = np.zeros(shape, dtype=bool)
         comp[tuple(cells.T)] = True
-        for _ in range(CUT_TRIES):
+        for _ in range(CUT_TRIES * (4 if st.w.square_rect else 1)):   # real scale: larger maps, longer blocks
             pts = cut(cells, comp, rng)
             if pts is not None:
                 break
@@ -284,11 +313,13 @@ def squares(st, rng, n_blocks, p):
     shape = st.street.shape
     s = st.street
     arms = sum(np.roll(s, (dx * 4, dz * 4), (0, 1)).astype(int) for dx, dz in NEIGHBOURS)
-    e = WALL_T + 2 + st.w.ring_w + 6
+    e = st.w.wall_t + st.w.tower_out + st.w.ring_w + 6
     x0, z0, cw, cd = st.core
     near_wall = rect(shape, x0 - e, z0 - e, cw + 2 * e, cd + 2 * e)
     cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall & ~st.outside)
     chosen = [st.forum]
+    if st.w.square_rect:
+        return rect_squares(st, rng, n_blocks, p, cand)
     for c in rng.permutation(cand):
         if len(chosen) > n_blocks // SQUARE_EVERY:
             break
@@ -306,6 +337,43 @@ def squares(st, rng, n_blocks, p):
     st.square &= np.isin(lab, np.unique(lab[touching(st.street) & st.square]))
 
 
+QUANTILES = (0.05, 0.25, 0.5, 0.75, 0.95)   # the measured quantiles in results/city_real.json
+
+
+def square_area(rng, q):
+    """MSCAI-28: an area drawn from the measured square-area quantiles q (5, 25, 50, 75, 95%), log-linear between them."""
+    return float(np.exp(np.interp(rng.uniform(QUANTILES[0], QUANTILES[-1]), QUANTILES, np.log(q))))
+
+
+def rect_squares(st, rng, n_blocks, p, cand):
+    """MSCAI-28 (square_rect): each square is one rectangle (aspect 1 to 1.6) centred on a junction, its area drawn
+    from the profile's measured square_quantiles; squares keep SQUARE_SPACING clear of each other and the forum."""
+    shape = st.street.shape
+    x0, z0, cw, cd = st.core
+    chosen = [(*st.forum, cw // 2, cd // 2)]          # centre and half sizes; the forum counts as a square
+    st.square_rects = []
+    for c in rng.permutation(cand):
+        if len(chosen) > n_blocks // SQUARE_EVERY:
+            break
+        area = square_area(rng, p.square_quantiles)
+        a = rng.uniform(1.0, 1.6)
+        sx = max(6, int(round(math.sqrt(area * a))))
+        sz = max(6, int(round(area / sx)))
+        if rng.random() < 0.5:
+            sx, sz = sz, sx
+        if any(abs(c[0] - u) < hu + sx // 2 + SQUARE_SPACING and abs(c[1] - v) < hv + sz // 2 + SQUARE_SPACING
+               for u, v, hu, hv in chosen):
+            continue
+        r = rect(shape, c[0] - sx // 2, c[1] - sz // 2, sx, sz)
+        if r.sum() < sx * sz or (r & (st.L["water"] | st.walled | st.outside)).any():
+            continue                                   # whole rectangles only
+        chosen.append((int(c[0]), int(c[1]), sx // 2, sz // 2))
+        st.square |= r
+        st.square_rects.append([int(c[0] - sx // 2), int(c[1] - sz // 2), sx, sz])
+    lab, _, _ = label(st.square)
+    st.square &= np.isin(lab, np.unique(lab[touching(st.street) & st.square]))
+
+
 def plots(st, rng, p):
     """gotic.plots with DEPTH and FRONTAGE from the profile."""
     shape = st.street.shape
@@ -316,8 +384,14 @@ def plots(st, rng, p):
     sliver = np.isin(blab, np.intersect1d(1 + np.flatnonzero(bsizes < SLIVER), reach))
     small = np.isin(blab, np.intersect1d(1 + np.flatnonzero((bsizes >= SLIVER) & (bsizes < MIN_BLOCK)), reach))
     st.street |= sliver
-    st.square |= small
+    if st.w.square_rect:        # MSCAI-28: small leftovers are paved with the street, so every square is a planned one
+        st.street |= small
+    else:
+        st.square |= small
     free &= ~sliver & ~small
+    if st.w.square_rect:        # MSCAI-28: a paved leftover cut off from the network (by water) is left unpaved
+        lab, sizes, _ = label(st.street | st.square)
+        st.street &= (lab == int(sizes.argmax()) + 1) | st.L["water"]
     blab, _, _ = label(free)
     st.block = blab
     front = free & touching(st.street | st.square)
@@ -369,7 +443,7 @@ def plan(name, seed=0, prof=None, L=None, streets=None):
     shape = L["h"].shape
     st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
     st.w = street_settings(streets)
-    st.core, scale = place_core(L, rng, p, st.w.ring_w, st.w.gate_w)
+    st.core, scale = place_core(L, rng, p, st.w.ring_w, st.w.gate_w, st.w)
     forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
     st.outside = outside(shape, (st.core[0] + st.core[2] / 2, st.core[1] + st.core[3] / 2), p, seed)
     if p.roman:

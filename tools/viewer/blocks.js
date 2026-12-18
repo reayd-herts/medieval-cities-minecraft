@@ -16,7 +16,10 @@ export async function loadExport(base) {
   const C = W * D;
   let o = 0;
   const u8 = (len) => { const a = new Uint8Array(buf, o, len); o += len; return a; };
-  const a = { x: u8(n), y: u8(n), z: u8(n), c: u8(n), h: u8(C), tc: u8(C), cut: u8(C), hw: u8(C) };
+  // format 3 (maps over 256): x and z uint16 little-endian, then y; before: uint8 x, y, z
+  const u16 = (len) => { const a = new Uint16Array(buf.slice(o, o + 2 * len)); o += 2 * len; return a; };
+  const a = (meta.version || 1) >= 3 ? { x: u16(n), z: u16(n), y: u8(n) } : { x: u8(n), y: u8(n), z: u8(n) };
+  Object.assign(a, { c: u8(n), h: u8(C), tc: u8(C), cut: u8(C), hw: u8(C) });
   a.cutAt = new Uint32Array(buf.slice(o, o + 4 * C));
   return { meta, a };
 }

@@ -1,0 +1,16 @@
+{
+  "name": "m512_08",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Project_GothicQuarter/generator/worlds/gdmc2023_entry4",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": 96,
+    "z0": -320,
+    "x1": 608,
+    "z1": 192
+  },
+  "shape": [
+    512,
+    512
+  ],
+  "scan_seconds": 542.3
+}
