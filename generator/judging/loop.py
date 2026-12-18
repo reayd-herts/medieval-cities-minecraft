@@ -105,17 +105,17 @@ class LLMOperator:
         raise RuntimeError(f"language model gave {len(out)} valid children of {n}")
 
 
-def evaluate(ctx, g, judges=None, build_seed=0):
-    """(panel mean, {judge: result}) of the house g on ctx's plot."""
+def evaluate(ctx, g, judges=None, build_seed=0, weights=None):
+    """(panel mean, {judge: result}) of the house g on ctx's plot. weights: see judges.mean_score."""
     e = build_house(ctx, g, build_seed)
     res = {j.name: j.score(e) for j in judges or panel()}
-    return mean_score(res), res
+    return mean_score(res, weights), res
 
 
-def evaluate_plots(ctxs, g, judges=None, build_seed=0):
+def evaluate_plots(ctxs, g, judges=None, build_seed=0, weights=None):
     """One house style g on several plots: (mean panel score, {judge: {"score": mean, "reason": first plot's}}).
     Each plot keeps its planned number of floors, so the style is the façade and terrain settings only."""
-    per = [evaluate(c, dict(g, floors=int(c.info["floors"])), judges, build_seed) for c in ctxs]
+    per = [evaluate(c, dict(g, floors=int(c.info["floors"])), judges, build_seed, weights) for c in ctxs]
     res = {}
     for k, r in per[0][1].items():
         v = [p[1][k]["score"] for p in per if p[1][k]["score"] is not None]
@@ -124,8 +124,8 @@ def evaluate_plots(ctxs, g, judges=None, build_seed=0):
 
 
 def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None,
-        build_seed=0):
-    """Returns the rows written. ctx: one plot context, or a list of them (fitness = evaluate_plots).
+        build_seed=0, weights=None):
+    """Returns the rows written. weights: the panel's quality-judge weights (judges.mean_score); None: equal. ctx: one plot context, or a list of them (fitness = evaluate_plots).
     `seed` drives the search; every house is built with `build_seed`, so a
     genome's score is the same in every run and generation, and the elites carried over mean the best score
     never falls."""
@@ -134,8 +134,8 @@ def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2,
     judges = judges or panel()
     many = isinstance(ctx, (list, tuple))
     one = ctx[0] if many else ctx
-    ev = (lambda c, g: evaluate_plots(c, g, judges, build_seed)) if many else \
-        (lambda c, g: evaluate(c, g, judges, build_seed))
+    ev = (lambda c, g: evaluate_plots(c, g, judges, build_seed, weights)) if many else \
+        (lambda c, g: evaluate(c, g, judges, build_seed, weights))
     base = ev(ctx, default_genome(one))[0]
     cache = {}
 

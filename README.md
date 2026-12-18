@@ -6,7 +6,7 @@
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
 ![Map data: ODbL](https://img.shields.io/badge/map%20data-OpenStreetMap%20ODbL-7ebc6f)
 
-**[Open the 3D viewer: watch a city being built](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)** · [Results gallery](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html)
+**[Open the 3D viewer: watch a city being built](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)** · [Results gallery](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html) · [Rate the houses](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html)
 
 [![Barcelona style, finished city, in the build viewer](docs/img/viewer_end.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
 
@@ -36,7 +36,9 @@ The design in one page: [`docs/architecture.md`](docs/architecture.md#at-a-glanc
 5. Build houses, squares, churches and street furniture from the city's style settings.
 6. Learn the house settings with a genetic algorithm (crossover and mutation), scored by a panel of judges against targets read from the city's photographs; test them on unseen maps and on a held-out city (Split).
 
-Planned but not built: a language model as the variation operator (written, not yet run), a vision judge of likeness to the photographs, judging whole cities, and a person's check of the judges.
+7. A person rates houses blind on a web page; the ratings check the judges, refit their weights and drive a second round of the search (Barcelona; see [Rate the houses](#rate-the-houses)).
+
+Planned but not built: a language model as the variation operator (written, not yet run), a vision judge of likeness to the photographs, and judging whole cities.
 
 ## Repository
 
@@ -98,6 +100,20 @@ python3 -m http.server 8000             # from the repository root; open http://
 Maps the build fails on are listed in `index.json` with the error, marked "(failed)" in the map picker and in the gallery. `full` (576 × 464) is not exported: block coordinates are stored as one byte.
 
 Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/`, a top-down picture of every city on every map (each opens that build in the viewer) and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.
+
+## Rate the houses
+
+The judging panel is checked by a person. 40 Barcelona houses, built on maps not used in training, are shown one at a time without their scores or where they came from. Give each a score from 0 to 10 (click a number or press 0–9, T for 10) and, if you like, a note. Ratings stay in the browser until saved.
+
+Locally (saves straight into the repository and runs the feedback step):
+
+```
+python3 tools/rate_server.py            # then open http://localhost:8000/tools/viewer/rate.html
+```
+
+"Save to results/" writes `results/human_ratings_barcelona_round1.csv` and runs `python3 generator/judging/human.py feedback` (about 10 minutes): agreement with the judges (`results/human_check_barcelona.md`), judge weights fitted to the ratings (`cities/barcelona/city.json`, `judge_weights`), a second round of the house search with those weights (`results/human_round2_barcelona.md`) and a second, smaller rating set. Rate that one with `?set=round2`; saving it runs `human.py compare`.
+
+On GitHub Pages (https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html): "Download ratings", put the file in `results/` under the name it has, and run `python3 generator/judging/human.py feedback` (round 1) or `compare` (round 2).
 
 ## References
 

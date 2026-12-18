@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Rate the city: houses and other parts</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 15px/1.4 system-ui, sans-serif; color: #111; background: #f4f4f2; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { padding: 8px 14px; background: #fff; border-bottom: 1px solid #ccc; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  main { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+  #view { position: relative; background: #b9d3e8; min-height: 300px; }
+  #view canvas, #view img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #view img { object-fit: contain; background: #b9d3e8; }
+  #hint { position: absolute; left: 8px; bottom: 6px; background: rgba(255, 255, 255, .85); padding: 2px 6px; border-radius: 3px; font-size: 13px; }
+  aside { padding: 12px 14px; overflow: auto; background: #fff; border-left: 1px solid #ccc; }
+  #tabs button { margin: 0 4px 4px 0; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 1px; }
+  button.on { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
+  #scores { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin: 6px 0; }
+  #scores button { padding: 8px 0; }
+  #state { font-weight: bold; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  #msg { white-space: pre-wrap; font-size: 13px; background: #f4f4f2; padding: 6px; max-height: 260px; overflow: auto; }
+  #msg:empty { display: none; }
+  kbd { border: 1px solid #aaa; border-radius: 3px; padding: 0 4px; font-size: 12px; background: #fafafa; }
+  details { font-size: 13px; margin-top: 10px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rate the city</h1>
+  <label>Set <select id="set" aria-label="Rating set">
+    <option value="round1">Round 1: houses</option>
+    <option value="round2">Round 2: houses (after feedback)</option>
+    <option value="elements">Other parts: bridges, squares, walls ...</option>
+  </select></label>
+  <span id="progress" aria-live="polite"></span>
+  <a href="index.html">3D viewer</a> <a href="gallery.html">Gallery</a>
+</header>
+<main>
+  <div id="view" role="img" aria-label="The item to rate"><span id="hint">Drag: rotate. Right-drag: pan. Wheel: zoom.</span></div>
+  <aside>
+    <div id="tabs" role="tablist" aria-label="Kind of item"></div>
+    <p><span id="which"></span> <span id="state"></span></p>
+    <div>How good is it, as part of a medieval city in this style? <span id="scorelabel"></span></div>
+    <div id="scores" role="group" aria-label="Score from 0 (poor) to 10 (excellent)"></div>
+    <div class="row" style="justify-content: space-between; font-size: 12px; margin-top: 0"><span>0 poor</span><span>10 excellent</span></div>
+    <label for="note">Note (optional): what is wrong or right?</label>
+    <textarea id="note" rows="3"></textarea>
+    <div class="row">
+      <button id="back">Back</button> <button id="next">Next</button> <button id="nextun">Next unrated</button>
+      <label><input type="checkbox" id="pic"> Picture instead of 3D</label>
+    </div>
+    <div class="row">
+      <button id="save">Save to results/ (local server)</button>
+      <button id="download">Download ratings (CSV)</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <details>
+      <summary>Keyboard and how to save</summary>
+      <p><kbd>←</kbd> <kbd>→</kbd> back and next; <kbd>0</kbd>–<kbd>9</kbd> give that score, <kbd>T</kbd> gives 10;
+      <kbd>↑</kbd> <kbd>↓</kbd> change the score by one; <kbd>N</kbd> writes a note (<kbd>Esc</kbd> leaves it).
+      Ratings stay in this browser until you clear them.</p>
+      <p><b>Local:</b> run <code>python3 tools/rate_server.py</code> from the repository and open
+      <code>http://localhost:8000/tools/viewer/rate.html</code>; "Save" writes
+      <code>results/human_ratings_barcelona_&lt;set&gt;.csv</code> and runs the feedback step (round 1 takes about
+      10 minutes).</p>
+      <p><b>On GitHub Pages:</b> "Download ratings", put the file in <code>results/</code> under the name it has,
+      then run <code>python3 generator/judging/human.py feedback</code> (round 1), <code>compare</code> (round 2)
+      or <code>elements</code> (other parts).</p>
+      <p><button id="clear">Clear my ratings for this set</button></p>
+    </details>
+  </aside>
+</main>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="rate.js"></script>
+</body>
+</html>

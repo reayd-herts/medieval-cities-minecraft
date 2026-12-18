@@ -23,7 +23,9 @@ COL = {  # fill, stroke
     "learn": ("#ffe6cc", "#d79b00"),
     "test": ("#d5e8d4", "#82b366"),
     "todo": ("#ffffff", "#999999"),
+    "person": ("#ffe6cc", "#d79b00"),
 }
+DASHED = {"todo", "person"}       # person: dashed until real ratings exist
 # lanes: (y, h, title, kind)
 LANES = [(20, 120, "Inputs", "input"), (160, 170, "Build a city\n(one pass)", "build"),
          (350, 300, "Learn the house\nstyle (genetic\nalgorithm)", "learn"), (670, 170, "Test", "test")]
@@ -49,14 +51,15 @@ BOXES = {
               "proportion, window rhythm,\nbalconies and shops, light\n(each 0-10 against the targets)\n"
               "x gates: door, walk, earth"),
     "sel": (1370, 400, 200, 110, "learn", "Selection", "keep the best (elites);\nbest genome after\n20 generations"),
+    "person": (1610, 400, 220, 110, "person", "Person rates houses",
+               "blind rating page (0-10);\nfits the quality judges'\nweights; round 2 of the search"),
     "t1": (220, 700, 330, 110, "test", "Unseen maps", "69 plots on 23 maps not used\nin training; evolved vs starting\n"
            "settings (Wilcoxon test)"),
     "t2": (590, 700, 300, 110, "test", "Held-out city: Split", "method frozen first, then the\nsame pipeline run once"),
     "t3": (930, 700, 300, 110, "test", "Cross-city check", "each city's houses against\neach city's targets:\n"
            "own style should win"),
     "todo": (1270, 700, 560, 110, "todo", "Planned, not built yet",
-             "vision judge: likeness of renders to the photographs\ncity-level loop (whole cities judged)\n"
-             "a person checks the judges' top picks"),
+             "vision judge: likeness of renders to the photographs\ncity-level loop (whole cities judged)"),
 }
 # edges: (source, target, [points from source to target], label)
 EDGES = [
@@ -76,6 +79,8 @@ EDGES = [
     ("panel", "sel", [(1320, 455), (1370, 455)], "scores"),
     ("sel", "pop", [(1470, 510), (1470, 600), (330, 600), (330, 510)], "next generation"),
     ("sel", "s6", [(1520, 400), (1520, 295)], "best house style"),
+    ("sel", "person", [(1570, 455), (1610, 455)], ""),
+    ("person", "panel", [(1720, 510), (1720, 625), (1180, 625), (1180, 525)], "weights@1"),
 ]
 
 
@@ -93,7 +98,7 @@ def drawio():
                      f'<mxGeometry x="20" y="{y}" width="{W - 40}" height="{h}" as="geometry"/></mxCell>')
     for k, (x, y, w, h, kind, title, detail) in BOXES.items():
         f, s = COL[kind]
-        dash = "dashed=1;" if kind == "todo" else ""
+        dash = "dashed=1;" if kind in DASHED else ""
         cells.append(f'<mxCell id="{k}" value="{escape(box_text(title, detail), {chr(34): "&quot;"})}" '
                      f'style="rounded=1;whiteSpace=wrap;html=1;fillColor={f};strokeColor={s};fontSize=12;{dash}" '
                      f'vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/>'
@@ -128,7 +133,7 @@ def png(path):
     for x, y, w, h, kind, title, detail in BOXES.values():
         f, s = COL[kind]
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=10", fc=f, ec=s, lw=1.4,
-                                    ls="--" if kind == "todo" else "-"))
+                                    ls="--" if kind in DASHED else "-"))
         n = detail.count("\n") + 1
         ax.text(x + w / 2, y + h / 2 - 8 * n, title, ha="center", va="center", fontsize=9.5, weight="bold")
         ax.text(x + w / 2, y + h / 2 + 9, detail, ha="center", va="center", fontsize=8.2, color="#222222",

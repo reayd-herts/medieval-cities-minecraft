@@ -11,7 +11,8 @@ References are `file.py:line` to the `def` in `generator/`. Imports were read fr
 - **Build a city (one pass).** Read the map, choose a site (sample and score), lay out the Roman town, grow the medieval city (streets by least-cost search, Dijkstra and A*; blocks cut into plots), route the aqueduct (weighted A*), then build houses, squares, churches, bridges and street furniture.
 - **Learn the house style.** A genetic algorithm evolves house settings. Each house is built on training plots and scored by a judging panel against targets read from the city's photographs; the best settings go into stage 6.
 - **Test.** The evolved settings are compared with the starting settings on unseen maps, on the held-out city (Split), and across cities.
-- **Not built yet** (dashed box): the vision judge, the city-level loop and the person's check.
+- **Person rates houses** (dashed until real ratings exist): a blind rating page; the ratings check the panel, refit the weights of the quality judges and drive a second round of the search (section 12, "Human check and feedback").
+- **Not built yet** (dashed box): the vision judge and the city-level loop.
 
 Editable source: [`architecture.drawio`](architecture.drawio) (open in draw.io). Both files come from `python3 tools/architecture_diagram.py`. The sections below give the detail.
 
@@ -394,7 +395,7 @@ Check with `sha256sum generator/gotic.py generator/gotic_stats.py generator/laye
 The project aim (README) includes parts that are **not in the code yet**. They are listed here so the design above can be read against them.
 
 - **Genetic algorithm with a language-model operator (planned; Jira epic MSCAI-3).** The genome would be the numeric style settings of a profile (`block_t`, `depth`, `frontage`, `square_area`, `floors`, `materials`, `pitched`, `drop`, ...). A language model would propose changed settings from the best parents, and the fitness would come from the judging panel. `city.plan` already takes a profile, so a GA would sit above it: profile → `city.plan` → `city_build` → render → judge.
-- **Judging panel (planned; epic MSCAI-4).** Element-level program judges for houses and an inner loop now exist (section 12); the city-level panel does not. Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people.
+- **Judging panel (planned; epic MSCAI-4).** Element-level program judges for houses and an inner loop now exist (section 12); the city-level panel does not. Two kinds of judge: program measures, of which the seven statistics in `gotic_stats.measure` and the `check()` functions already exist; and vision-language model judges scoring renders against photographs of the real town, with a human sample every few generations to test whether the model's top scores agree with people. The human check of the house judges is built (section 12, "Human check and feedback").
 - **Aqueduct (MSCAI-20, now built; section 14).** `generator/aqueduct.py` plans and builds it; it is not yet called from `gotic_build.build`.
 - **Stone bridges (planned).** River crossings are now one-cell streets with a low wall (`gotic_build.pave`) or plank bridges (`build.roads`). Stone bridges are not built.
 - **Photographs to style settings (planned).** Profiles are now derived from OpenStreetMap statistics (`city_stats.derive`) and hand-chosen materials (`city_stats.STYLE`). Reading style settings from photographs is not built. The development cities in the README are Barcelona and Florence; there is no Florence profile yet (its city pack, section 10, has its layout still to measure). Split, the unseen test city, must not be used for tuning.
@@ -501,6 +502,8 @@ flowchart TB
     O --> P["Five-judge panel<br/>Adaptability, Functionality, Narrative, Aesthetics, Likeness"]
     P --> L["Language model proposes new city settings"] --> O
     P -.-> H["Person checks a sample every few generations"]
+    EJ -.-> HR["Person rates houses blind<br/>(built for houses: human.py)"]
+    HR -.->|"judge weights"| EJ
 ```
 
 - Elements are cheap to build and render, so many more variations can be judged than whole cities.
@@ -541,6 +544,22 @@ flowchart TB
 - Generation 0's best is already above the default: the default is a weak starting point on this plot, mainly because of light.
 
 **First version (v1 judges).** On the same plot the best house scored 7.26 in generation 0 and nothing higher was found, by the loop or by a grid: door and variety were 10 for nearly every house and light was 0 for all. The v1 light judge also found the fault in `gotic_build.building` described above: a long balcony's bracket is placed on the street torch's block and replaces it (left for MSCAI-21, which owns that file).
+
+### Human check and feedback (MSCAI-26, Barcelona only)
+
+One person rates houses blind, and the ratings are used twice: to check the panel, and as feedback to the search. Code: `generator/judging/human.py`, `tools/viewer/rate.html` (with `rate.js` and `blocks.js`, the loader shared with the build viewer) and `tools/rate_server.py`.
+
+| Step | Command | What it does | Writes |
+|---|---|---|---|
+| Sample | `human.py sample` | 40 houses, each built alone on a different plot from page 5's 69 unseen test plots: 8 with the starting settings, the 3 evolved genomes of page 5 (3 plots each), and 23 spread evenly over the panel's score range, chosen from the generation-best genomes of the page-5 searches and 60 random genomes (all choices seeded, seed 26). Shuffled; the page sees only an opaque id and the blocks. | `results/human_sample_barcelona_round1.csv` (genome, plot, source, every judge's score: never read by the page); `tools/viewer/rate/round1/` (`index.json`, per house `<id>.json` + `.bin.gz` in the viewer's format cropped to the plot and 6 cells of street, and a front-view `.png`) |
+| Rate | `tools/rate_server.py`, or the page on GitHub Pages | One house at a time in 3D (drag to orbit) or as a picture; score 0–10 by clicking or keys, optional note; kept in the browser's localStorage. "Save" posts the CSV to the local server, which checks it, writes it and runs the next step; on GitHub Pages "Download ratings" gives the file to put in `results/`. | `results/human_ratings_barcelona_round1.csv` (`id,type,score,note`) |
+| Fit | `human.py fit` (part of `feedback`) | Spearman rank correlation of the person's scores with the panel and with each judge, 95% bootstrap interval (2000 resamples). Weights on the four quality judges fitted by non-negative least squares on gate × judge score with a free intercept (the person's scale does not matter), normalised to sum 1; leave-one-out RMSE against equal weights given the same free intercept and scale. Judges with weight under 0.05 and no positive correlation are flagged with their targets; notes are grouped by the judge they mention. Targets are never changed. | `results/human_check_barcelona.json/.md`; `"judge_weights"` in `cities/barcelona/city.json` |
+| Evolve | `human.py evolve` (part of `feedback`) | The page-5 search again (same 6 training plots, seeds 0–2, 20 generations, population 12) with the human-weighted panel (`judges.mean_score(results, weights)`: weighted mean of the quality judges, gates still multiply). Round-1 and round-2 genomes on the same 69 unseen plots, under the equal and the human-weighted panel (Wilcoxon signed-rank). Then a blind round-2 set: 10 unseen plots not shown in round 1, each with the round-1 and the round-2 genome of the same seed. | `results/human_evolution_seeds_barcelona_round2.csv`, `human_unseen_plots_barcelona_round2.csv`, `human_round2_barcelona.json/.md`, `human_sample_barcelona_round2.csv`; `tools/viewer/rate/round2/` |
+| Compare | `human.py compare` | The person's round-2 ratings: mean score of round-1 against round-2 houses, Wilcoxon paired by plot. | `results/human_compare_barcelona_round2.json/.md` |
+
+- `judge_weights` is read only by `human.py evolve`. `loop.py` and `page5.py` do not read it, and `mean_score` without weights is the same expression as before, so every earlier result is reproducible: `page5.py` re-run after this change gave byte-identical `page5_plots.csv`, `evolution_seeds.csv`, `evolution.csv`, `unseen_plots.csv` and `unseen.csv`.
+- Round-1 files are never overwritten by round 2 (`_round2` names). Split and Florence are not read.
+- `tests/test_human.py` runs the whole path with a simulated rater (the panel with the rhythm judge at weight 0.7, rescaled, plus noise; written under other file names in a temporary folder): the fit recovers rhythm 0.71, the leave-one-out error falls from 1.17 to 0.34, and round 2, the round-2 set and the comparison run on a short setting.
 
 *Still planned:* vision-language likeness judges and renders of single elements, a language-model client for `LLMOperator`, other element types (street, square, church, wall, bridge, aqueduct), and passing the elements that pass into the outer, whole-city loop.
 

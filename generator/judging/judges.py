@@ -290,12 +290,20 @@ def panel(vision=None):
 GATES = ("door", "walk", "earth")     # constraints: they scale the panel score, they are not averaged into it
 
 
-def mean_score(results):
+def mean_score(results, weights=None):
     """Mean of the quality judges that scored, times score/10 of each gate judge (door, walk, earth).
     Gates are near 10 for any sensible house, so averaging them in would let a degenerate house (no
-    windows, one floor) keep a fair score; as factors they only punish a house that breaks them."""
+    windows, one floor) keep a fair score; as factors they only punish a house that breaks them.
+    weights: {quality judge: weight} (the pack's "judge_weights", fitted to a person's ratings by
+    judging/human.py); a weighted mean of the quality judges that scored. None: the plain mean."""
     s = [r["score"] for k, r in results.items() if r["score"] is not None and k not in GATES]
     if not s:
         return math.nan
     gate = math.prod(results[k]["score"] / 10 for k in GATES if k in results and results[k]["score"] is not None)
-    return round(gate * sum(s) / len(s), 3)
+    if weights is None:
+        return round(gate * sum(s) / len(s), 3)
+    w = {k: weights.get(k, 0.0) for k, r in results.items() if r["score"] is not None and k not in GATES}
+    tot = sum(w.values())
+    if tot <= 0:
+        return math.nan
+    return round(gate * sum(w[k] * results[k]["score"] for k in w) / tot, 3)

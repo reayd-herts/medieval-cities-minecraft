@@ -2,6 +2,7 @@
 // URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { loadExport } from './blocks.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -27,22 +28,10 @@ if (entry?.error) {
   throw new Error(entry.error);
 }
 
-const meta = await (await fetch(`data/${name}.json`)).json();
-// data/<name>.bin.gz; GitHub Pages and http.server send it as application/gzip without Content-Encoding, but a
-// server that adds Content-Encoding: gzip hands over the bytes already unpacked: check the gzip magic number
-let res = await fetch(`data/${name}.bin.gz`), buf;
-if (!res.ok) res = await fetch(`data/${name}.bin`);
-buf = await res.arrayBuffer();
-const head = new Uint8Array(buf, 0, 2);
-if (head[0] === 0x1f && head[1] === 0x8b && buf.byteLength !== meta.bytes)
-  buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const { meta, a } = await loadExport(`data/${name}`);
 const { W, D, n } = meta;
 const C = W * D;
-let o = 0;
-const u8 = (len) => { const a = new Uint8Array(buf, o, len); o += len; return a; };
-const bx = u8(n), by = u8(n), bz = u8(n), bc = u8(n);
-const th = u8(C), tc = u8(C), tcut = u8(C), hw = u8(C);
-const tcutAt = new Uint32Array(buf.slice(o, o + 4 * C));
+const { x: bx, y: by, z: bz, c: bc, h: th, tc, cut: tcut, hw, cutAt: tcutAt } = a;
 
 // scene
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
