@@ -125,11 +125,13 @@ def cards(set_name, root=ATLAS.parent / "rate", out=ATLAS / "cards"):
     for it in index["items"]:
         items, meta = export_items(root / set_name / f"{it['id']}.json")
         if it["type"].endswith("house"):
-            # as human.py's cards: the house's columns (here: those rising 3 above its base), and above the base
+            # as human.py's cards: the house's columns (here: those rising 3 above its base) and, above the base,
+            # the row in front of them
             base = meta["centre"][1] if "centre" in meta else min(y for _, y, *_ in items)
+            dx, dz = meta.get("front", (0, -1))
             own = {(x, z) for x, y, z, *_ in items if y > base + 3}
-            keep = [b for b in items if (b[0], b[2]) in own or b[1] > base]
-            im = elevation(keep, tuple(meta.get("front", (0, -1))), textures=True)
+            keep = [b for b in items if (b[0], b[2]) in own or ((b[0] - dx, b[2] - dz) in own and b[1] > base)]
+            im = elevation(keep, (dx, dz), textures=True)
         else:
             im = oblique(items, scale=max(2, 600 // max(1, meta["W"])), yaw=(-1, -1), textures=True)
         im.save(out / set_name / f"{it['id']}.png", optimize=True)

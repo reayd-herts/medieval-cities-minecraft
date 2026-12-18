@@ -24,7 +24,7 @@ const say = (t) => { $('msg').textContent = t; };
 // textures (MSCAI-30): with a local atlas (tools/texture_atlas.py, git-ignored), the cards show the textured
 // pictures in textures/cards/<set>/ (block_picture.py cards) and the 3D view draws textures; "Flat colours", a
 // missing atlas or a missing textured picture give the committed flat-colour pictures
-const hasAtlas = await fetch('textures/atlas.json', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+const hasAtlas = await fetch('textures/atlas.json').then((r) => r.ok).catch(() => false);
 let useTex = hasAtlas && localStorage.getItem('rate:tex') !== '0';
 $('texrow').hidden = !hasAtlas;
 $('tex').checked = useTex;

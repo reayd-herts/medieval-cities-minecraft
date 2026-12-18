@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 // ---- textures: one 16 x 16 layer per tile in a texture array (mipmaps without bleeding between tiles)
-export const tex = { atlas: null, uniforms: { useTex: { value: 0 }, atlas: { value: null } } };
+export const tex = { atlas: null, want: true, uniforms: { useTex: { value: 0 }, atlas: { value: null } } };
 const NONE = [65535, 65535, 65535, 65535];
 let atlasLoad = null;
 // resolves to the atlas description, or null (no atlas: flat colours only)
@@ -30,13 +30,13 @@ export function loadAtlas() {
     Object.assign(t, { magFilter: THREE.NearestFilter, minFilter: THREE.LinearMipmapLinearFilter,
       generateMipmaps: true, colorSpace: THREE.SRGBColorSpace, needsUpdate: true });
     tex.uniforms.atlas.value = t;
-    tex.uniforms.useTex.value = 1;
+    tex.uniforms.useTex.value = tex.want ? 1 : 0;
     tex.atlas = A;
     return A;
   })().catch((e) => { console.warn('no texture atlas, flat colours', e); return null; });
   return atlasLoad;
 }
-export function setTextures(on) { tex.uniforms.useTex.value = on && tex.atlas ? 1 : 0; }
+export function setTextures(on) { tex.want = on; tex.uniforms.useTex.value = on && tex.atlas ? 1 : 0; }
 
 // Teach a Lambert material the atlas: per instance `tiles` (top, side, bottom, side below the top block; 65535 =
 // flat colour). The texel is picked from the fragment's position inside its block (sixteenths = texture pixels),
