@@ -1,0 +1,117 @@
+city,map,seed,town,aqueduct,status,expansions,seconds,candidates,length,cost,source,source_ground,castellum,fountain,conduit_length,head,street_run,side_run,drop,max_above,arch_cells,wall_cells,covered_cells,street_cells,wall_crossings,plots_removed,near_gate
+barcelona,gotic256,0,city,True,ok,286031,5.7,372,182,654.6,"(4, 115)",67,"(127, 145)","(136, 134)",20,4,2,23,3,8,162,20,0,19,2,0,False
+barcelona,gotic256,0,roman,True,ok,123830,3.0,31820,23,240.7,"(22, 178)",63,"(44, 178)","(93, 176)",53,2,0,0,0,3,8,10,5,0,0,4,True
+barcelona,hills256,0,city,False,no route,94350,1.9,352,,,,,,,,,,,,,,,,,,,
+barcelona,hills256,0,roman,True,ok,293635,7.4,33085,24,241.5,"(191, 165)",69,"(191, 142)","(205, 166)",38,1,0,0,6,5,21,3,0,0,0,5,True
+barcelona,gdmc21v_a,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc21v_a,0,roman,True,ok,268851,6.1,31467,61,181.7,"(8, 138)",67,"(25, 181)","(76, 180)",56,1,0,0,4,3,8,53,0,0,0,4,True
+barcelona,gdmc22m_01,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22m_01,0,roman,True,ok,74421,2.2,24205,23,98.0,"(128, 201)",90,"(128, 179)","(130, 123)",60,2,0,0,2,3,1,22,0,0,0,2,True
+barcelona,gdmc22m_02,0,city,False,no route,0,0.1,281,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22m_02,0,roman,True,ok,77794,2.3,27981,24,100.0,"(122, 197)",91,"(122, 174)","(130, 205)",39,2,0,0,2,3,1,23,0,0,0,4,True
+barcelona,gdmc22m_03,0,city,False,no route,107726,2.1,118,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22m_03,0,roman,True,ok,76531,2.0,28334,23,112.0,"(145, 132)",64,"(123, 132)","(72, 124)",59,1,0,0,3,3,1,22,0,0,0,4,True
+barcelona,gdmc22v_01,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22v_01,0,roman,True,ok,89476,2.7,29483,23,113.7,"(157, 191)",87,"(135, 191)","(81, 183)",62,22,0,0,4,16,15,4,4,0,0,4,True
+barcelona,gdmc22v_02,0,city,False,no route,235043,4.6,174,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22v_02,0,roman,True,ok,59146,1.6,33305,23,231.1,"(201, 150)",69,"(179, 150)","(126, 148)",57,3,0,0,4,4,8,15,0,0,0,5,True
+barcelona,gdmc22v_03,0,city,False,no route,688900,12.8,2094,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22v_03,0,roman,True,ok,14897,0.7,28651,27,88.0,"(138, 38)",66,"(134, 60)","(141, 56)",11,1,0,0,1,3,1,26,0,0,0,4,True
+barcelona,gdmc22v_04,0,city,False,no route,615505,10.8,386,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc22v_04,0,roman,True,ok,4174,0.6,30904,24,73.1,"(76, 201)",75,"(76, 178)","(76, 186)",8,1,0,0,3,3,2,22,0,0,0,4,True
+barcelona,gdmc23_01,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc23_01,0,roman,True,ok,60763,1.7,35729,24,128.8,"(149, 192)",118,"(126, 192)","(81, 191)",50,22,0,0,5,5,5,19,0,0,0,4,True
+barcelona,gdmc23_03,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc23_03,0,roman,True,ok,137330,3.5,17373,27,117.2,"(42, 132)",115,"(65, 135)","(111, 126)",55,1,0,0,3,3,3,21,3,0,0,3,True
+barcelona,gdmc23_04,0,city,False,no site for a castellum,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc23_04,0,roman,True,ok,1126096,28.9,22713,61,287.0,"(115, 143)",62,"(146, 172)","(193, 191)",120,2,0,0,1,3,1,60,0,0,0,2,True
+barcelona,gdmc23_05,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc23_05,0,roman,True,ok,67525,1.8,27513,23,118.4,"(249, 146)",133,"(227, 146)","(178, 144)",53,20,0,0,6,6,22,1,0,0,0,3,True
+barcelona,gdmc24_01,0,city,True,ok,721976,14.5,1583,184,417.6,"(173, 4)",68,"(98, 92)","(60, 130)",76,2,0,0,7,6,16,168,0,0,2,0,False
+barcelona,gdmc24_01,0,roman,True,ok,60631,1.5,24399,23,95.3,"(133, 51)",68,"(111, 51)","(116, 13)",43,6,0,0,2,5,8,15,0,0,0,2,True
+barcelona,gdmc24_02,0,city,False,no route,419834,7.0,310,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_02,0,roman,True,ok,215162,5.5,34857,24,146.0,"(202, 46)",71,"(202, 69)","(210, 42)",35,1,0,0,3,3,1,23,0,0,0,4,True
+barcelona,gdmc24_03,0,city,False,no site for a castellum,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_03,0,roman,True,ok,10554,0.7,22936,28,75.0,"(129, 159)",63,"(134, 137)","(130, 123)",18,1,0,0,1,3,21,7,0,0,0,1,True
+barcelona,gdmc24_04,0,city,False,no route,278068,5.0,91,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_04,0,roman,True,ok,96959,2.4,32895,34,161.4,"(127, 179)",84,"(104, 169)","(104, 184)",15,2,0,0,9,5,24,10,0,0,0,4,True
+barcelona,gdmc24_05,0,city,False,no route,312841,5.2,242,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_05,0,roman,True,ok,73740,1.7,21135,23,134.0,"(46, 127)",66,"(68, 127)","(119, 125)",55,3,0,0,1,3,1,22,0,0,0,5,True
+barcelona,gdmc24_06,0,city,False,no route,388107,7.0,1832,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_06,0,roman,True,ok,134042,2.8,30049,26,200.5,"(231, 124)",77,"(207, 123)","(208, 151)",29,1,0,0,0,10,26,0,0,0,0,4,True
+barcelona,gdmc24_07,0,city,False,no route,536241,9.7,506,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_07,0,roman,True,ok,25179,0.9,28064,23,87.1,"(132, 213)",77,"(132, 191)","(132, 211)",20,1,0,0,2,7,12,11,0,0,0,3,True
+barcelona,gdmc24_08,0,city,False,no route,722039,13.1,462,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_08,0,roman,True,ok,129910,3.1,31774,23,178.6,"(138, 217)",91,"(138, 195)","(123, 197)",17,1,0,0,2,5,3,20,0,0,0,4,True
+barcelona,gdmc24_09,0,city,True,ok,1384463,28.6,2322,168,498.2,"(223, 9)",67,"(178, 125)","(142, 156)",85,1,2,19,1,8,168,0,0,17,2,0,False
+barcelona,gdmc24_09,0,roman,True,ok,131078,3.1,21097,36,117.2,"(54, 175)",83,"(76, 164)","(58, 162)",20,5,0,0,3,9,25,10,1,0,0,5,True
+barcelona,gdmc24_10,0,city,False,no route,484895,8.4,474,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_10,0,roman,True,ok,114361,3.0,32488,24,234.0,"(49, 138)",62,"(49, 161)","(10, 216)",94,2,0,0,1,3,1,23,0,0,0,4,True
+barcelona,gdmc24_11,0,city,True,ok,317591,6.1,1336,149,356.8,"(33, 172)",66,"(75, 78)","(76, 96)",19,4,2,12,3,8,149,0,0,5,2,0,False
+barcelona,gdmc24_11,0,roman,True,ok,461811,11.8,26084,65,183.5,"(139, 67)",66,"(95, 49)","(58, 41)",45,6,0,0,0,7,59,6,0,0,0,4,True
+barcelona,gdmc24_a,,city,False,no plan: no site for the Roman core even at 50%,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_a,,roman,False,no plan: no site for the Roman core even at 50%,,,,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_b,0,city,False,no route,2489941,44.9,1337,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_b,0,roman,True,ok,121117,3.0,28419,24,139.6,"(161, 190)",65,"(161, 167)","(210, 172)",54,1,0,0,0,6,19,5,0,0,0,5,True
+barcelona,gdmc24_c,0,city,False,no route,383576,6.6,9,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_c,0,roman,True,ok,58816,1.8,34175,23,174.3,"(114, 55)",93,"(136, 55)","(109, 42)",40,1,0,0,2,4,17,6,0,0,0,3,True
+barcelona,gdmc24_d,0,city,False,no route,0,0.1,92,,,,,,,,,,,,,,,,,,,
+barcelona,gdmc24_d,0,roman,True,ok,105425,2.9,33464,40,168.9,"(145, 209)",142,"(128, 187)","(142, 188)",15,5,0,0,10,10,28,12,0,0,0,2,True
+florence,gotic256,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gotic256,0,roman,True,ok,62570,1.7,29293,23,240.7,"(22, 178)",63,"(44, 178)","(93, 176)",53,2,0,0,0,3,8,10,5,0,0,3,True
+florence,hills256,0,city,False,no route,79193,1.3,103,,,,,,,,,,,,,,,,,,,
+florence,hills256,0,roman,True,ok,220532,5.0,29713,24,242.5,"(191, 165)",69,"(191, 142)","(190, 89)",58,1,0,0,4,5,21,3,0,0,0,4,True
+florence,gdmc21v_a,0,city,False,no site for a castellum,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc21v_a,0,roman,True,ok,17634,0.8,28379,24,120.0,"(165, 189)",67,"(142, 189)","(91, 180)",60,2,0,0,3,3,1,23,0,0,0,2,True
+florence,gdmc22m_01,0,city,False,no site for a castellum,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc22m_01,0,roman,True,ok,45117,1.2,22428,26,93.0,"(209, 132)",94,"(185, 133)","(132, 123)",63,5,0,0,4,3,1,25,0,0,0,4,True
+florence,gdmc22m_02,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc22m_02,0,roman,True,ok,54480,1.3,24529,24,100.0,"(122, 197)",91,"(122, 174)","(121, 119)",60,5,0,0,2,3,1,23,0,0,0,4,True
+florence,gdmc22m_03,0,city,False,no route,190986,3.0,123,,,,,,,,,,,,,,,,,,,
+florence,gdmc22m_03,0,roman,True,ok,58336,1.5,26118,23,110.0,"(145, 132)",64,"(123, 132)","(133, 172)",50,1,0,0,3,3,1,22,0,0,0,4,True
+florence,gdmc22v_01,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc22v_01,0,roman,True,ok,86867,2.0,26713,24,121.1,"(157, 192)",86,"(135, 191)","(81, 183)",62,20,0,0,5,14,12,3,9,5,0,3,True
+florence,gdmc22v_02,0,city,False,no route,0,0.1,45,,,,,,,,,,,,,,,,,,,
+florence,gdmc22v_02,0,roman,True,ok,37234,1.2,29104,25,218.0,"(38, 158)",67,"(61, 157)","(42, 159)",21,1,0,0,2,3,1,24,0,0,0,3,True
+florence,gdmc22v_03,0,city,False,no route,0,0.1,44,,,,,,,,,,,,,,,,,,,
+florence,gdmc22v_03,0,roman,True,ok,99132,2.2,25530,28,141.7,"(139, 201)",63,"(134, 179)","(110, 181)",26,2,0,0,0,3,18,10,0,0,0,4,True
+florence,gdmc22v_04,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc22v_04,0,roman,True,ok,21861,0.8,28467,24,124.0,"(76, 201)",75,"(76, 178)","(102, 217)",65,-2,0,0,5,3,1,23,0,0,0,2,True
+florence,gdmc23_01,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc23_01,0,roman,True,ok,50956,1.4,32522,24,128.8,"(149, 192)",118,"(126, 192)","(137, 207)",26,2,0,0,5,5,5,19,0,0,0,3,True
+florence,gdmc23_03,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc23_03,0,roman,True,ok,168953,4.3,14596,27,129.5,"(42, 132)",115,"(65, 135)","(111, 126)",55,1,0,0,3,3,1,14,12,5,0,4,True
+florence,gdmc23_04,0,city,False,no route,1586519,31.6,64,,,,,,,,,,,,,,,,,,,
+florence,gdmc23_04,0,roman,True,ok,1120531,19.3,20851,61,287.0,"(115, 143)",62,"(146, 172)","(193, 191)",120,2,0,0,1,3,1,60,0,0,0,1,True
+florence,gdmc23_05,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc23_05,0,roman,True,ok,53638,1.4,24511,23,118.4,"(249, 146)",133,"(227, 146)","(178, 144)",53,20,0,0,6,6,22,1,0,0,0,4,True
+florence,gdmc24_01,0,city,True,ok,348922,6.7,175,185,434.0,"(184, 12)",63,"(98, 92)","(3, 52)",165,1,0,0,2,3,1,184,0,0,2,0,False
+florence,gdmc24_01,0,roman,True,ok,12707,0.7,22306,30,78.0,"(69, 127)",63,"(66, 103)","(3, 52)",114,1,0,0,2,3,1,29,0,0,0,2,True
+florence,gdmc24_02,0,city,False,no route,131598,2.1,143,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_02,0,roman,True,ok,171258,4.1,31220,24,146.0,"(202, 46)",71,"(202, 69)","(201, 122)",58,2,0,0,4,3,1,23,0,0,0,4,True
+florence,gdmc24_03,0,city,False,no site for a castellum,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_03,0,roman,True,ok,9450,0.6,20775,28,75.0,"(129, 159)",63,"(134, 137)","(130, 123)",18,1,0,0,1,3,21,7,0,0,0,2,True
+florence,gdmc24_04,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_04,0,roman,True,ok,418146,9.9,30387,36,227.6,"(137, 171)",91,"(104, 169)","(136, 179)",42,1,0,0,0,17,36,0,0,0,0,3,True
+florence,gdmc24_05,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_05,0,roman,True,ok,48570,1.4,20136,27,132.0,"(46, 131)",66,"(68, 127)","(119, 125)",55,3,0,0,1,3,1,26,0,0,0,4,True
+florence,gdmc24_06,0,city,False,no route,160523,2.6,736,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_06,0,roman,True,ok,109849,2.7,27515,28,150.4,"(82, 134)",100,"(104, 129)","(148, 121)",52,29,0,0,7,9,28,0,0,0,0,2,True
+florence,gdmc24_07,0,city,False,no route,103260,1.6,19,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_07,0,roman,True,ok,16217,0.7,24385,23,87.3,"(132, 213)",77,"(132, 191)","(134, 126)",69,3,0,0,6,4,9,14,0,0,0,3,True
+florence,gdmc24_08,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_08,0,roman,True,ok,123852,2.9,28303,23,179.8,"(138, 217)",91,"(138, 195)","(140, 140)",59,1,0,0,0,7,11,12,0,0,0,4,True
+florence,gdmc24_09,0,city,False,no route,396514,6.4,182,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_09,0,roman,True,ok,106664,2.3,19398,24,126.0,"(133, 237)",71,"(133, 214)","(132, 156)",63,2,0,0,2,3,1,23,0,0,0,4,True
+florence,gdmc24_10,0,city,False,no route,299898,4.8,118,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_10,0,roman,True,ok,68087,1.8,29392,24,226.8,"(117, 203)",67,"(95, 204)","(10, 216)",97,2,0,0,6,5,16,8,0,0,0,4,True
+florence,gdmc24_11,0,city,True,ok,210885,3.5,846,139,343.6,"(33, 172)",66,"(75, 78)","(76, 96)",19,4,2,12,3,8,139,0,0,4,2,0,False
+florence,gdmc24_11,0,roman,True,ok,518931,10.2,24005,51,203.6,"(40, 114)",68,"(43, 91)","(41, 57)",38,1,2,8,0,9,51,0,0,3,0,4,True
+florence,gdmc24_a,,city,False,no plan: no site for the Roman core even at 50%,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_a,,roman,False,no plan: no site for the Roman core even at 50%,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_b,0,city,True,ok,667477,10.2,912,246,656.4,"(4, 35)",66,"(111, 165)","(103, 173)",16,3,2,8,1,7,246,0,0,4,0,0,False
+florence,gdmc24_b,0,roman,True,ok,817936,14.2,25914,36,194.8,"(248, 109)",70,"(218, 114)","(165, 113)",58,1,0,0,0,10,36,0,0,0,0,6,True
+florence,gdmc24_c,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_c,0,roman,True,ok,35460,0.9,31711,23,174.3,"(114, 56)",93,"(136, 56)","(188, 48)",60,3,0,0,6,3,4,19,0,0,0,3,True
+florence,gdmc24_d,0,city,False,no high ground far enough from the town,,,,,,,,,,,,,,,,,,,,,,
+florence,gdmc24_d,0,roman,True,ok,1556009,27.8,30570,41,286.1,"(201, 147)",127,"(177, 131)","(138, 121)",49,14,0,0,1,3,2,39,0,0,0,4,True

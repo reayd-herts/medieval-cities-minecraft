@@ -9,7 +9,8 @@ Order, as the real towns grew (docs/roman_town.md):
    (no growth limit), as Barcelona and Florence grew far beyond their Roman walls.
 3. The build, with the pack's settings: houses (pack "build"), the Roman wall and its towers
    (pack "build": wall_h, tower_h, tower_round, gate_towers), the medieval outer wall only if
-   the pack's "outer_wall" has "enabled": true (off in every pack), the aqueduct (pack "aqueduct"),
+   the pack's "outer_wall" has "enabled": true (off in every pack), the aqueduct (pack "aqueduct"; with
+   "town": "roman" it is planned first, from the Roman wall, and the medieval plots on its route are removed),
    street furniture. Saved with build.save.
 """
 
@@ -37,7 +38,12 @@ def make(city, name, seed, furnish=True):
     check_plan(P, p)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
-    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=C.get("aqueduct"))
+    aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
+    if aqs is not None and aqs["town"] == "roman":      # the aqueduct first, then the medieval plots it crosses go
+        import aqueduct
+        from gotic_build import street_heights
+        P = aqueduct.prepare(P, aqs, street_heights(P["state"], (), build_settings({"build": C.get("build")})))
+    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs)
     st = P["state"]
     check(m, st)
     from gotic_stats import label
@@ -52,7 +58,7 @@ def make(city, name, seed, furnish=True):
                        "towers": len(label(st.tower)[1]) if p.roman else 0,
                        "gate_towers": 2 * len(st.gates) if p.roman and S["gate_towers"] else 0, "gates": len(st.gates) if p.roman else 0},
         "outer_wall": m.log.get("outer_wall", {}).get("closed", "off") if wall is not None else "off",
-        "aqueduct": aq.get("status", "off"), "blocks": len(m.blocks),
+        "aqueduct": aq.get("status", "off"), "plots_removed": aq.get("plots_removed", 0), "blocks": len(m.blocks),
     }
     return P, m, summary
 
