@@ -340,6 +340,18 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
             if o is not None and o < off[(x, z)]:
                 for y in range(yr + o + 1, yr + off[(x, z)]):
                     m.set(x, y, z, *wall)
+    if S.get("bpm", 1) > 1:           # MSCAI-31: half-metre detail on the street fronts (house_detail.py)
+        from types import SimpleNamespace
+        import house_detail
+        house_detail.facade(SimpleNamespace(m=m, st=st, pid=pid, cellset=cellset, faces=faces, bykey=bykey, at=at,
+                                            door=door, base=base, S=S, wall=wall, trim=trim, cornice=cornice,
+                                            tslab=tslab, style=style, edge=edge, log=log, xr=xr, net=net, W=W, D=D,
+                                            hs=hs))
+        roof(m, st, cells, faces, yr, wall, roof_kind, rng, S["roof_steps"], off)
+        if roof_kind == "flat":       # a parapet 1 m high
+            for (x, z), fl in faces.items():
+                m.set(x, at(x, z)[2] + 2, z, *wall)
+        return base
     (x, z), d = door
     opening(x, z, d, range(base + 1, base + 4), [("dark_oak_door", DOOR[DIR[d]]), ("dark_oak_door", 8), ("glass_pane", 0)])
     log["doors"].append((pid, x, z, d, base + 1, int(hs[x + d[0], z + d[1]])))

@@ -39,22 +39,25 @@ from style import build_settings, style_builds
 HERE = Path(__file__).resolve().parent
 
 
-def plan_for(city, name, seed, scale="real"):
+def plan_for(city, name, seed, scale="real", bpm=None):
     """city.plan with the pack's layout and street settings, as make_city builds it."""
-    return plan(name, seed, citypack.profile(city, scale=scale), streets=citypack.load(city, scale=scale).get("streets"))
+    return plan(name, seed, citypack.profile(city, scale=scale, bpm=bpm),
+                streets=citypack.load(city, scale=scale, bpm=bpm).get("streets"))
 
 
-def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"):
-    """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings."""
-    C = citypack.load(city, scale=scale)
+def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real", bpm=None):
+    """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings.
+    bpm (MSCAI-31): blocks per metre at real scale (None: the pack's real_scale "bpm", 1)."""
+    C = citypack.load(city, scale=scale, bpm=bpm)
+    bpm = C["build"].get("bpm", 1)
     C["build"] = {**(C.get("build") or {}), **{k: v for k, v in (("wall_h", wall_h), ("tower_h", tower_h))
                                                 if v is not None}}
-    p = citypack.profile(city, scale=scale)
-    P = plan_for(city, name, seed, scale)
+    p = citypack.profile(city, scale=scale, bpm=bpm)
+    P = plan_for(city, name, seed, scale, bpm)
     check_plan(P, p)
     if scale == "real" and p.roman and C.get("styles"):     # MSCAI-29: cathedral, temple, palace, parish churches
         import old_town
-        P = old_town.place(P, seed)
+        P = old_town.place(P, seed, bpm)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
     aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
@@ -70,7 +73,8 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"
     S = build_settings({"build": C.get("build")})
     aq = m.log.get("aqueduct") or {}
     summary = {
-        "city": city, "map": name, "seed": seed, "scale": scale, "core": P["core_used"],
+        "city": city, "map": name, "seed": seed, "scale": scale, **({"bpm": bpm} if bpm != 1 else {}),
+        "core": P["core_used"],
         "roman_area": int(st.walled.sum()) if p.roman else 0,
         "city_area": int(((st.plots > 0) | st.square | st.street | st.courtyard).sum()),
         "map_area": int(st.street.size), "plots": len(m.log["base"]),
@@ -175,6 +179,9 @@ def main(argv=None):
     a.add_argument("--no-furniture", action="store_true")
     a.add_argument("--scale", default="real", choices=citypack.SCALES,
                    help="real: 1 block = 1 m for everything (default); compact: the pack as before MSCAI-28")
+    a.add_argument("--bpm", type=int, metavar="N",
+                   help="blocks per metre at real scale (default: the pack's real_scale bpm, 1); 2 doubles every size "
+                        "and builds the houses with half-metre detail (MSCAI-31)")
     a.add_argument("--wall-height", type=int, metavar="N",
                    help="Roman wall height in blocks over the ground (default: the pack's build wall_h)")
     a.add_argument("--tower-height", type=int, metavar="N",
@@ -203,8 +210,10 @@ def main(argv=None):
         figure(P, out)
         print(out)
         return
-    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height, o.scale)
-    out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}" + ("_compact" if o.scale == "compact" else ""))
+    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height, o.scale,
+                         **({"bpm": o.bpm} if o.bpm else {}))
+    out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}" + ("_compact" if o.scale == "compact" else "")
+               + (f"_bpm{o.bpm}" if o.bpm and o.bpm != 1 else ""))
     np.save(out / "plots.npy", P["state"].plots)
     info = json.loads((out / "build.json").read_text())
     info.update(summary=summary, aqueduct=m.log.get("aqueduct"), outer_wall=m.log.get("outer_wall"))

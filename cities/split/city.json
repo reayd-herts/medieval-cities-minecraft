@@ -122,6 +122,7 @@
   }
  },
  "real_scale": {
+  "bpm": 1,
   "_source": "MSCAI-28: 1 block = 1 m. Diocletian's Palace about 215 x 180 m with 16 towers (docs/roman_town.md, published dimensions); quarters as in the palace (no insula grid). Wall and tower heights as in the compact pack. Forum by the same rule as Barcelona (2% of the walled area). Square areas: the measured quantiles by the same rule as the other packs (no setting tuned on Split).",
   "layout": {
    "core": [

@@ -860,3 +860,38 @@ earlier result are unchanged (compact hashes; the real-scale hash in `tests/test
 - **Rating round 3** (`human.py round3-houses`, `round3-elements`; reports `round3-report-houses|elements`, run by
   `rate_server.py` on save): sets `round3_houses` and `round3_elements` on `rate.html`, pictures drawn with block
   shapes (`tools/block_picture.py`).
+
+## 18. Blocks per metre (MSCAI-31)
+
+After round 3 the student asked for everything at 2 blocks per metre: at 1 block = 1 m a window, a sill and a balcony
+are each one block and the houses "don't look right". This adds the setting and a sample; the full rebuild waits for
+his answer to the sample.
+
+- **Setting.** The pack's `real_scale` section has `"bpm": 1`; `make_city.py --bpm 2` (or `citypack.load(..., bpm=2)`)
+  overrides it. `citypack.per_metre` multiplies the metric sizes once, after the real-scale overlay: layout `core`,
+  `forum`, `depth`, `frontage`; streets' widths, `wall_t`, `tower_w`, `tower_out`, `tower_every`, `insula`; build
+  `wall_h`, `tower_h`, `ground_floor`, `storey`, `bay`, `lamp_every`, `street_clear`, `roof_steps` (filled from
+  `style.DEFAULT_BUILD` first, and the styles' own builds); aqueduct `source_distance`, `arch_spacing`, `max_height`;
+  areas (`block_t`, `square_area`, `square_quantiles`) by bpm squared. `old_town.place(P, seed, bpm)` scales the
+  cathedral, smaller cathedral and parish church dimensions, the temple and palace sizes, the 120 m parish band, and
+  the temple's and palace's heights, spacings, gate and tower. bpm 1 changes nothing (the compact and real-scale hash
+  tests hold).
+- **Houses at 2 blocks per metre** (`house_detail.py`, called by `gotic_build.building` when the build's `bpm` > 1):
+  the shell is building()'s (storey 8 blocks, bay 6 or 8); the street fronts are drawn at half-metre detail: windows
+  2 (old town) or 3 wide set back one block with stone frames, sills, hood mouldings or round arches of stairs;
+  balconies 1 or 2 deep with iron railings and stair brackets; Juliet railings; shutters; string courses of stairs;
+  three-course cornices; old-town rusticated ground floors (stone brick and polished andesite courses) with a 4-wide
+  arched doorway and barred windows; later-town shop fronts with stall risers and striped awnings and a 3-wide
+  doorway. Draws come from the house's own stream (bpm 1 builds keep their hashes).
+- **Maps.** `tools/upsample_map.py m512_06` writes `generator/layers/m1024_06` (local, not committed): heights
+  bilinear and doubled above the lowest ground, water, canopy and surface nearest.
+- **Judges.** `judges.per_m(e)` (the element's `bpm`, else its build settings' `bpm`, else 1) turns block measures
+  into metres: ProportionJudge (ground floor, storey, frontage), RhythmJudge (window spacing; at bpm > 1 one position
+  per opening, not per cell), the façade reader (window rows up to 3 m, balcony railings up to bpm cells out,
+  shutters), LightJudge (lamp spacing), WalkJudge (2 m in front), EarthJudge (metres of earth per column), and the
+  element judges (square area, bridge width and span, tower spacing and height, aqueduct heights and lengths). At bpm
+  1 every judge is unchanged.
+- **Limits.** gotic.py's cell constants used by city.plan (`MIN_PLOT`, `SLIVER`, `MIN_BLOCK`, `SQUARE_SPACING`,
+  `JITTER`, the gate-lane offsets) and the real-scale wall, bridge and aqueduct details (tower room walls, arrow slits,
+  gate clearance, bridge pier spacing 9 and arch clearance, aqueduct channel) are still in blocks: at bpm 2 they come
+  out at half size. The viewer export stores y as uint8; at bpm 2 tall landmarks pass 255 (see the MSCAI-31 report).

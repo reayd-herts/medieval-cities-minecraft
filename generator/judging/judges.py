@@ -52,6 +52,12 @@ def block(m, x, y, z):
     return m.blocks.get((x, y, z), ("air", 0))[0]
 
 
+def per_m(e):
+    """MSCAI-31: blocks per metre of the element (1 unless built with bpm > 1); the judges' targets are in metres,
+    so lengths measured in blocks are divided by it, areas by its square."""
+    return getattr(e, "bpm", None) or getattr(e, "settings", {}).get("bpm", 1)
+
+
 def offset(e, x, z):
     """Terrace offset of a plot cell (0 unless plot_levels > 1): building() levels each cell to its band."""
     return int(e.m.surf[x, z]) - e.base
@@ -71,15 +77,18 @@ def facade(e):
         corner cell is another façade, whose own windows must not count."""
         back = (x - d[0], z - d[1])
         return [(x, z), back] if back in inner else [(x, z)]
+    k = per_m(e)
     floors = []
     for y0 in e.floors[1:]:
         row = []
         for (x, z), d in e.fronts:
             y = y0 + offset(e, x, z)
             ox, oz = x + d[0], z + d[1]
-            win = any(block(m, a, yy, b) in WINDOW for a, b in opening(x, z, d) for yy in (y + 1, y + 2, y + 3))
-            bal = block(m, ox, y, oz) == "stone_slab" and block(m, ox, y + 1, oz) == "iron_bars"
-            shut = block(m, ox, y + 2, oz) == "trapdoor"
+            win = any(block(m, a, yy, b) in WINDOW for a, b in opening(x, z, d) for yy in range(y + 1, y + 1 + 3 * k))
+            # at bpm > 1 the railing may stand on the balcony's outer edge, up to bpm cells out
+            bal = block(m, ox, y, oz) == "stone_slab" and any(
+                block(m, x + d[0] * i, y + 1, z + d[1] * i) == "iron_bars" for i in range(1, k + 1))
+            shut = any(block(m, ox, yy, oz) == "trapdoor" for yy in range(y + 2, y + 2 + k))
             row.append((win, bal, shut))
         floors.append(row)
     shops = 0
@@ -115,15 +124,17 @@ class ProportionJudge:
         t, fl = e.targets, e.profile.floors
         F = len(e.floors)
         p = fl.get(F, 0.0) / max(fl.values())
-        frontage = len({c for c, _ in e.fronts}) or 1
+        k = per_m(e)                                         # MSCAI-31: heights and frontage in metres
+        frontage = len({c for c, _ in e.fronts}) / k or 1
+        gf, storey = e.gf / k, e.storey / k
         ref_f = max(fl, key=fl.get)                          # the city's commonest number of floors
-        ratio = (e.gf + e.storey * (F - 1)) / frontage
-        ref = (t["ground_floor"] + t["storey"] * (ref_f - 1)) / (sum(e.profile.frontage) / 2)
-        parts = [p, near(e.gf, t["ground_floor"], 1.0), near(e.storey, t["storey"], 0.75) if F > 1 else 0.0,
+        ratio = (gf + storey * (F - 1)) / frontage
+        ref = (t["ground_floor"] + t["storey"] * (ref_f - 1)) / (sum(e.profile.frontage) / 2 / k)
+        parts = [p, near(gf, t["ground_floor"], 1.0), near(storey, t["storey"], 0.75) if F > 1 else 0.0,
                  near(math.log(ratio / ref), 0, 0.3)]
         return result(10 * sum(parts) / 4,
-                      f"{F} floors ({fl.get(F, 0.0):.0%} of real buildings); ground floor {e.gf} (target "
-                      f"{t['ground_floor']:g}), storey {e.storey} (target {t['storey']:g}); height/frontage "
+                      f"{F} floors ({fl.get(F, 0.0):.0%} of real buildings); ground floor {gf:g} (target "
+                      f"{t['ground_floor']:g}), storey {storey:g} (target {t['storey']:g}); height/frontage "
                       f"{ratio:.1f} against {ref:.1f} for a typical {ref_f}-floor house")
 
 
@@ -143,8 +154,21 @@ def window_spacing(e, floors):
     for row in floors:
         for d, run in front_runs(e):
             at = [i for i, c in enumerate(run) if row[col[(c, d)]][0]]
+            if per_m(e) > 1:          # MSCAI-31: a window is several cells wide; one position per opening
+                at = [(a + b) / 2 for a, b in openings(at)]
             gaps += [b - a for a, b in zip(at, at[1:])] or ([len(run)] if at else [])
     return sum(gaps) / len(gaps)
+
+
+def openings(at):
+    """[(first, last)] of each group of consecutive indices in the sorted list `at`."""
+    out = []
+    for i in at:
+        if out and i == out[-1][1] + 1:
+            out[-1][1] = i
+        else:
+            out.append([i, i])
+    return out
 
 
 def long_balcony(e, floors):
@@ -170,7 +194,7 @@ class RhythmJudge:
             return result(0, "no upper floors on a street")
         if not any(w for row in floors for w, _, _ in row):
             return result(0, "no upper windows on the street front")
-        spacing = window_spacing(e, floors)
+        spacing = window_spacing(e, floors) / per_m(e)          # metres
         n = len({tuple((w, b) for w, b, _ in row) for row in floors})      # window and balcony layouts
         v = n / len(floors)
         s1 = near(math.log(spacing / t["bay"]), 0, 0.25)
@@ -234,7 +258,7 @@ class LightJudge:
         lvl = [max(14 - min(abs(a - x) + abs(b - z) + abs(y - int(e.hs[x, z]) - 1) for a, y, b in lamps), 0)
                for x, z in street]
         cover = sum(min(v, t["lit_level"]) for v in lvl) / (t["lit_level"] * len(street))
-        dense = min(1.0, len(street) / len(lamps) / t["lamp_spacing_min"])
+        dense = min(1.0, len(street) / per_m(e) / len(lamps) / t["lamp_spacing_min"])
         return result(10 * cover * dense, f"{len(lamps)} torch{'es' if len(lamps) != 1 else ''} on "
                       f"{len(street)} street cells; mean light {sum(lvl) / len(lvl):.1f} "
                       f"(target {t['lit_level']}){note}")
@@ -246,7 +270,7 @@ class WalkJudge:
     def score(self, e):
         net = e.st.street | e.st.square
         W, D = net.shape
-        cells = {(x + d[0] * k, z + d[1] * k) for (x, z), d in e.fronts for k in (1, 2)}
+        cells = {(x + d[0] * k, z + d[1] * k) for (x, z), d in e.fronts for k in range(1, 2 * per_m(e) + 1)}
         cells = [(a, b) for a, b in cells if 0 <= a < W and 0 <= b < D and net[a, b]]
         if not cells:
             return result(None, "no street in front")
@@ -263,7 +287,7 @@ class EarthJudge:
         cells = set(map(tuple, e.cells.tolist()))
         cut = sum(max(int(h[x, z]) - int(e.m.surf[x, z]), 0) for x, z in cells)
         fill = sum(1 for (x, _, z), nd in e.m.blocks.items() if nd[0] == "dirt" and (x, z) in cells)
-        per = (cut + fill) / len(cells)
+        per = (cut + fill) / len(cells) / per_m(e)        # metres of earth moved per column
         return result(10 / (1 + per), f"{cut} blocks cut, {fill} filled on {len(cells)} plot cells "
                       f"({per:.2f} per cell)")
 
@@ -438,9 +462,10 @@ class SquareJudge:
     def score(self, e):
         q = e.quantiles
         lo, hi = q[0], q[-1]
-        out = 0.0 if lo <= e.area <= hi else math.log(lo / e.area if e.area < lo else e.area / hi)
+        area = e.area / per_m(e) ** 2                       # m2
+        out = 0.0 if lo <= area <= hi else math.log(lo / area if area < lo else area / hi)
         parts = [near(e.flat, 0, 1.0), near(e.rect, 1.0, 0.1), near(out, 0, 0.5)]
-        return result(10 * sum(parts) / 3, f"{e.area} m2 (measured {lo:g}-{hi:g}); rectangularity {e.rect:.2f}; "
+        return result(10 * sum(parts) / 3, f"{area:g} m2 (measured {lo:g}-{hi:g}); rectangularity {e.rect:.2f}; "
                       f"paving height range {e.flat:g}")
 
 
@@ -451,8 +476,10 @@ class BridgeJudge:
     name = "bridge"
 
     def score(self, e):
-        need = max(1, e.span / getattr(e, "arch_span", 12))
-        parts = [near(min(e.fill, 1.0), 1.0, 0.25) * (1.0 if e.width <= 8 else near(e.width, 8, 2)),
+        k = per_m(e)
+        need = max(1, e.span / k / getattr(e, "arch_span", 12))
+        width = e.width / k
+        parts = [near(min(e.fill, 1.0), 1.0, 0.25) * (1.0 if width <= 8 else near(width, 8, 2)),
                  min(1.0, e.arches / need), 1.0 if e.parapet else 0.0]
         return result(10 * sum(parts) / 3, f"fill {e.fill:.2f}, width {e.width}; {e.arches} arches for a span of "
                       f"{e.span} (want {need:.0f}); parapets {'yes' if e.parapet else 'no'}")
@@ -465,8 +492,9 @@ class WallJudge:
     name = "wall"
 
     def score(self, e):
+        k = per_m(e)
         parts = [e.walk_largest_share, e.walk_sides / 4,
-                 near(math.log(max(e.tower_spacing, 1) / e.target_every), 0, 0.3), near(e.tower_h, e.target_h, 3)]
+                 near(math.log(max(e.tower_spacing / k, 1) / e.target_every), 0, 0.3), near(e.tower_h / k, e.target_h, 3)]
         return result(10 * sum(parts) / 4, f"walk {e.walk_largest_share:.0%} in one piece on {e.walk_sides} sides; "
                       f"towers every {e.tower_spacing:g} m (target {e.target_every:g}), {e.tower_h} high "
                       f"(target {e.target_h})")
@@ -481,8 +509,10 @@ class AqueductJudge:
     def score(self, e):
         if e.status != "ok":
             return result(0, f"aqueduct not built ({e.status})")
-        parts = [min(1.0, e.arcade_height_median / e.target_height), min(1.0, e.arcade_cells / max(1, e.target_arcade)),
-                 min(1.0, e.length / e.target_length), 1.0 if e.source else 0.0]
+        k = per_m(e)
+        parts = [min(1.0, e.arcade_height_median / k / e.target_height),
+                 min(1.0, e.arcade_cells / k / max(1, e.target_arcade)),
+                 min(1.0, e.length / k / e.target_length), 1.0 if e.source else 0.0]
         return result(10 * sum(parts) / 4, f"arcade {e.arcade_cells} cells, median height {e.arcade_height_median} "
                       f"(target {e.target_height}); length {e.length} (target {e.target_length}); source "
                       f"{'visible' if e.source else 'not visible'}")

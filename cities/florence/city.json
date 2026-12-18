@@ -120,6 +120,7 @@
  },
  "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m",
  "real_scale": {
+  "bpm": 1,
   "_source": "MSCAI-28: 1 block = 1 m. Florentia: about 450 m a side (20 ha), forum 44 x 92, insulae about 65 x 70, brick wall about 2 m thick, round towers (docs/roman_town.md); wall and tower heights and tower spacing taken from Barcino (no source for Florentia). Square areas: the measured quantiles.",
   "layout": {
    "core": [

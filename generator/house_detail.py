@@ -1,0 +1,267 @@
+"""MSCAI-31: the street façade of a house at 2 blocks per metre, one block = 0.5 m of detail.
+
+gotic_build.building calls facade(H) in place of its 1 block = 1 m façade loop when the build setting "bpm" is 2
+or more (citypack.per_metre doubles storey, bay and ground floor). The shell (levelled plot, walls, floors, roof)
+is building()'s; this draws on the street fronts:
+
+- windows 2 (old town "small") or 3 blocks wide, 3 to 5 high, set back one block (a 0.5 m reveal), glazed with
+  panes (iron bars on old-town ground floors), a stone frame (jambs and lintel in the trim block), a sill and a
+  hood moulding of slabs, a round arch of upside-down stairs over old-town windows;
+- balconies 1 (old town) or 2 (later town) blocks deep on slabs, iron railings, upside-down stair brackets;
+  windows without one get a railing in the reveal (a Juliet balcony) in the later town;
+- shutters (open trapdoors) either side of the window where the house has them;
+- a string course of upside-down stairs at every upper floor line and a cornice of three courses at the roof line
+  ("eaves": two slab courses, "plain": one);
+- ground floor: old town rusticated (courses of two blocks, stone brick and polished andesite, alternating), an
+  arched doorway 4 wide and barred windows; later town shop fronts 3 wide with a stall riser and a striped awning,
+  a square-headed doorway 3 wide. The door itself is a pair of 1-block doors under panelled leaves and a fanlight.
+
+Every draw is from the house's own stream (xr) and the build's stream is not touched, so bpm 1 builds are as before.
+"""
+
+from gotic_build import DOOR, DIR, STAIRS, TORCH, TRAP_OPEN, ahead, bays, runs
+
+AWNING = (("wool", 14), ("wool", 0))      # red and white stripes
+
+
+def facade(H):
+    """H: building()'s locals (SimpleNamespace): m, st, pid, cellset, faces, bykey, at, door, base, S, wall, trim,
+    cornice, tslab, style, edge, log, xr, net, W, D."""
+    m, S, d0 = H.m, H.S, H.door[1]
+    old = S.get("window") == "small"
+    k = S["bpm"]
+    GF = S["ground_floor"]
+    W, D = H.W, H.D
+
+    def street(a, b):
+        return 0 <= a < W and 0 <= b < D and H.net[a, b] and not H.st.L["water"][a, b]
+
+    def recessed(x, z, d):
+        inner = (x - d[0], z - d[1])
+        return inner in H.cellset and inner not in H.faces
+
+    def put(x, y, z, d, outer, inner):
+        """An opening cell: `outer` in the façade plane, `inner` one block back (flush where there is no room)."""
+        if recessed(x, z, d):
+            m.set(x, y, z, *outer)
+            m.set(x - d[0], y, z - d[1], *inner)
+        else:
+            m.set(x, y, z, *inner)
+
+    def out(x, y, z, d, blk, n=1):
+        """A block n cells out in front of the façade, on a street cell."""
+        a, b = x + d[0] * n, z + d[1] * n
+        if street(a, b) and m.blocks.get((a, y, b), ("air",))[0] == "air":
+            m.set(a, y, b, *blk)
+
+    up = lambda d: STAIRS[DIR[(-d[0], -d[1])]] + 4          # noqa: E731  upside-down stair, tall side to the wall
+    side = lambda v: STAIRS[DIR[v]] + 4                      # noqa: E731  upside-down stair, tall side toward v
+    slab_top = ("stone_slab", H.tslab | 8)
+    n_bal = 0
+    for (d, kind), cs in H.bykey.items():
+        if kind != "street":
+            continue
+        n = DIR[d]
+        for run in runs(cs, d):
+            L = len(run)
+            centres = bays(L, S["bay"])
+            w = 2 if old else 3
+            span = lambda c: [j for j in range(c - (w - 1) // 2, c + w // 2 + 1) if 0 <= j < L]  # noqa: E731
+            # ground floor: rustication, doorway, shop fronts or barred windows
+            door_j = run.index(H.door[0]) if d == d0 and H.door[0] in run else None
+            dw = 4 if old else 3
+            door_span = [] if door_j is None else \
+                [j for j in range(door_j - (dw - 1) // 2, door_j + dw // 2 + 1) if 0 <= j < L]
+            for j, (x, z) in enumerate(run):
+                b = H.at(x, z)[0]
+                if old:                                    # rusticated courses, 2 blocks high
+                    for y in range(b + 1, b + GF + 1):
+                        m.set(x, y, z, *(("stonebrick", 0) if ((y - b - 1) // 2) % 2 else ("stone", 6)))
+                if j % S["lamp_every"] == S["lamp_every"] // 2 and j not in door_span:
+                    out(x, b + GF - 2, z, d, ("torch", TORCH[n]))
+            if door_span:
+                doorway(H, run, d, door_span, old, put, out)
+            for c in centres:
+                cols = span(c)
+                if set(cols) & set(door_span) or len(cols) < 2:
+                    continue
+                if old or not H.style["shop"]:
+                    window(H, run, d, cols, H.at(*run[c])[0] + (4 if old else 2), 3 if old else 6, old, put, out,
+                           ground=True)
+                else:
+                    shop(H, run, d, cols, put, out)
+            # upper floors
+            for f in range(1, len(H.at(*run[0])[1])):
+                for c in centres:
+                    cols = span(c)
+                    if len(cols) < 2:
+                        continue
+                    x, z = run[c]
+                    y = H.at(x, z)[1][f]
+                    top_floor = f == len(H.at(x, z)[1]) - 1
+                    if S.get("window_skip", 0) > 0 and H.xr.random() < S["window_skip"]:
+                        continue
+                    deep = 1 if old else 2
+                    spots = [(run[j][0] + d[0] * i, run[j][1] + d[1] * i) for j in
+                             range(cols[0] - 1, cols[-1] + 2) if 0 <= j < L for i in range(1, deep + 1)]
+                    bal = (not top_floor and H.xr.random() < H.style["balcony"]
+                           and all(ahead(H.st, a, bb, d, need=3 * k) for a, bb in spots)
+                           and not any((a, y, bb) in H.log["balcony_cells"] for a, bb in spots))
+                    if bal:
+                        balcony(H, run, d, cols, y, deep, n)
+                        n_bal += 1
+                    window(H, run, d, cols, y + (1 if bal or not old else 3), 5 if bal or not old else 3, old, put,
+                           out, juliet=not old and not bal, door=bal)
+            # string courses and cornice
+            for j, (x, z) in enumerate(run):
+                fls, yt = H.at(x, z)[1], H.at(x, z)[2]
+                if S.get("string_course") or not old:
+                    for y in fls[1:]:
+                        out(x, y, z, d, (H.cornice, up(d)))
+                cornice(H, x, z, d, yt, out, slab_top, up)
+    H.log.setdefault("bpm_balconies", {})[H.pid] = n_bal
+
+
+def window(H, run, d, cols, y0, h, old, put, out, ground=False, juliet=False, door=False):
+    """An opening over run[cols] from y0, h high: reveal, glazing, frame, sill, lintel or arch, shutters."""
+    m, n = H.m, DIR[d]
+    glass = ("iron_bars", 0) if ground and old else ("glass_pane", 0)
+    for j in cols:
+        x, z = run[j]
+        for y in range(y0, y0 + h):
+            inner = glass
+            if door and y < y0 + 2 and j in cols[len(cols) // 2: len(cols) // 2 + 1]:
+                inner = ("dark_oak_door", DOOR[n] if y == y0 else 8)
+            if juliet and y == y0:
+                put(x, y, z, d, ("iron_bars", 0), ("glass_pane", 0))
+            else:
+                put(x, y, z, d, ("air", 0), inner)
+    lo, hi = cols[0] - 1, cols[-1] + 1
+    trim = H.trim
+    if H.S.get("frames"):                                         # stone frame: jambs and lintel
+        for j in (lo, hi):
+            if 0 <= j < len(run):
+                for y in range(y0 - 1, y0 + h + 1):
+                    m.set(*xyz(run[j], y), *trim)
+        for j in range(max(lo, 0), min(hi, len(run) - 1) + 1):
+            x, z = run[j]
+            if old and j in cols:                                 # round arch: springers, keystone over the pair
+                v = (run[cols[0]][0] - run[cols[-1]][0], run[cols[0]][1] - run[cols[-1]][1])
+                v = (max(-1, min(1, v[0])), max(-1, min(1, v[1])))
+                m.set(x, y0 + h - 1, z, "stone_brick_stairs", STAIRS[DIR[v if j == cols[0] else (-v[0], -v[1])]] + 4)
+                m.set(x, y0 + h, z, "stonebrick", 3 if len(cols) == 2 else 0)
+            else:
+                m.set(x, y0 + h, z, *trim)
+            if not (ground and not old):
+                out(x, y0 - 1, z, d, ("stone_slab", H.tslab & 7))          # sill
+            if not old:
+                out(x, y0 + h, z, d, ("stone_slab", H.tslab & 7))          # hood moulding
+    if H.style["shutters"] and not ground:
+        for j in (lo, hi):
+            if 0 <= j < len(run):
+                for y in range(y0, y0 + h):
+                    out(run[j][0], y, run[j][1], d, ("trapdoor", TRAP_OPEN[n]))
+
+
+def xyz(c, y):
+    return c[0], y, c[1]
+
+
+def balcony(H, run, d, cols, y, deep, n):
+    """A balcony one cell wider than the window each side, `deep` cells out: slab floor, iron railing on the open
+    sides, upside-down stair brackets under its ends."""
+    m = H.m
+    js = [j for j in range(cols[0] - 1, cols[-1] + 2) if 0 <= j < len(run)]
+    for j in js:
+        x, z = run[j]
+        for i in range(1, deep + 1):
+            a, b = x + d[0] * i, z + d[1] * i
+            m.set(a, y, b, "stone_slab", H.tslab)
+            if i == deep or j in (js[0], js[-1]):
+                m.set(a, y + 1, b, "iron_bars")
+            H.log["balcony_cells"].add((a, y, b))
+            H.log["balcony_fronts"].add((a + d[0], y, b + d[1]))
+            if i == deep:                                  # the outer edge: check() looks past it
+                H.log["balconies"].append((H.pid, a, b, d, y))
+        if j in (js[0], js[-1]):
+            for i in range(1, deep + 1):
+                a, b = x + d[0] * i, z + d[1] * i
+                if m.blocks.get((a, y - 1, b), ("",))[0] != "torch":
+                    m.set(a, y - 1, b, H.cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
+
+
+def doorway(H, run, d, js, old, put, out):
+    """The doorway over run[js]: a pair of doors (1 m) under panelled leaves and a fanlight, set back one block;
+    old town a round arch of stairs with a keystone, later town a stone lintel and a hood of slabs."""
+    m, n = H.m, DIR[d]
+    b = H.base
+    hgt = 7                                                            # 3.5 m clear
+    mid = js[len(js) // 2 - (1 if len(js) % 2 == 0 else 0): len(js) // 2 + 1]
+    for j in js:
+        x, z = run[j]
+        for y in range(b + 1, b + 1 + hgt):
+            if y >= b + hgt:
+                inner = ("glass_pane", 0)                              # fanlight
+            elif j in mid and y <= b + 2:
+                inner = ("dark_oak_door", DOOR[n] if y == b + 1 else 8)
+            else:
+                inner = ("planks", 5)                                  # dark oak leaves
+            put(x, y, z, d, ("air", 0), inner)
+    lo, hi = js[0] - 1, js[-1] + 1
+    for j in (lo, hi):
+        if 0 <= j < len(run):
+            for y in range(b + 1, b + hgt + 1):
+                m.set(*xyz(run[j], y), *H.trim)
+    for j in js:
+        x, z = run[j]
+        if old and j in (js[0], js[-1]):
+            v = (x - run[js[1]][0], z - run[js[1]][1]) if j == js[0] else (x - run[js[-2]][0], z - run[js[-2]][1])
+            m.set(x, b + hgt, z, "stone_brick_stairs", STAIRS[DIR[v]] + 4)
+            m.set(x, b + hgt + 1, z, *H.trim)
+        elif old:
+            m.set(x, b + hgt, z, "air")
+            if (x - d[0], z - d[1]) in H.cellset:
+                m.set(x - d[0], b + hgt, z - d[1], "glass_pane", 0)
+            m.set(x, b + hgt + 1, z, "stonebrick", 3 if j in mid else 0)
+        else:
+            m.set(x, b + hgt + 1, z, *H.trim)
+            out(x, b + hgt + 1, z, d, ("stone_slab", H.tslab & 7))
+    if old and len(js) >= 2:
+        H.log.setdefault("arches", []).append((H.pid, *run[js[len(js) // 2]], d, "round"))
+    x, z = H.door[0]
+    H.log["doors"].append((H.pid, x, z, d, b + 1, int(H.hs[x + d[0], z + d[1]])))
+
+
+def shop(H, run, d, cols, put, out):
+    """A shop front over run[cols]: stall riser, glass to 3.5 m, a stone lintel, a striped awning two cells deep."""
+    m = H.m
+    b = H.at(*run[cols[0]])[0]
+    for j in cols:
+        x, z = run[j]
+        put(x, b + 1, z, d, ("air", 0), H.trim)                             # stall riser
+        for y in range(b + 2, b + 8):
+            put(x, y, z, d, ("air", 0), ("glass_pane", 0))
+        m.set(x, b + 8, z, *H.trim)
+    stripe = int(H.xr.integers(2))
+    for j in range(cols[0] - 1, cols[-1] + 2):
+        if 0 <= j < len(run):
+            x, z = run[j]
+            blk = AWNING[(j + stripe) % 2]
+            out(x, b + 8, z, d, blk)
+            out(x, b + 7, z, d, blk, 2)
+
+
+def cornice(H, x, z, d, yt, out, slab_top, up):
+    """Three courses at the roof line (a slab band, an upside-down stair, a stair one further out), or two slab
+    courses ("eaves"), or one ("plain")."""
+    if H.edge == "cornice":
+        out(x, yt - 2, z, d, slab_top)
+        out(x, yt - 1, z, d, (H.cornice, up(d)))
+        out(x, yt, z, d, H.trim)
+        out(x, yt, z, d, (H.cornice, up(d)), 2)
+    elif H.edge == "eaves":
+        out(x, yt - 1, z, d, slab_top)
+        out(x, yt, z, d, ("stone_slab", 12))
+        out(x, yt, z, d, ("stone_slab", 4), 2)
+    else:
+        out(x, yt, z, d, slab_top)

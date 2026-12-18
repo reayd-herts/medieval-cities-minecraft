@@ -45,6 +45,7 @@ DEFAULT_BUILD = {
     "string_course": False,       # a stone slab band along the street front at every upper floor line. Likeness
     "roof_edge": "cornice",       # "eaves" (slab), "plain" (none) or "varied" (one of the three per house). Likeness
     "window_skip": 0.0,           # share of upper window positions left as wall (irregular façades). Likeness
+    "bpm": 1,                     # MSCAI-31: blocks per metre (citypack scales the sizes); 2: half-metre house detail
     # houses on slopes (MSCAI-22)
     "plot_levels": 1,             # 1 = level the plot to one height; 2-3 = terraces along the slope. Adaptability
     "foundation": "cut_fill",     # "cut_fill" = dirt fill under the floor; "plinth" = stone walls, no fill. Adaptability

@@ -45,10 +45,51 @@ def photos(folder, asset_id):
 
 
 SCALES = ("real", "compact")
+# MSCAI-31: blocks per metre. At real scale with bpm > 1 these sizes (metres in the pack) are multiplied by bpm,
+# areas by bpm squared; the build's metric settings are filled from style.DEFAULT_BUILD first so that every house
+# (both styles) is scaled once. Details (sills, frames, railings) stay one block: gotic_build.building at bpm 2.
+LENGTHS = {"layout": ("core", "forum", "depth", "frontage"),
+           "streets": ("lane_w", "main_w", "grid_w", "gate_w", "ring_w", "link_w", "wall_t", "tower_w", "tower_out",
+                       "tower_every", "insula"),
+           "build": ("wall_h", "tower_h", "ground_floor", "storey", "bay", "lamp_every", "street_clear", "roof_steps"),
+           "aqueduct": ("source_distance", "arch_spacing", "max_height")}
+AREAS = {"layout": ("block_t", "square_area", "square_quantiles")}
 
 
-def load(city, for_tuning=False, scale="compact"):
-    """The city's pack as a dict; raises for a held-out city when the caller tunes or evolves settings."""
+def times(v, k):
+    """v (a number or a list of numbers) times k; integers stay integers."""
+    if isinstance(v, (list, tuple)):
+        return [times(a, k) for a in v]
+    return v * k if isinstance(v, int) else round(v * k, 3)
+
+
+def per_metre(C, bpm):
+    """Scale the loaded real-scale pack C to bpm blocks per metre, in place (bpm 1: nothing changes)."""
+    if bpm == 1:
+        return C
+    from aqueduct import DEFAULTS as AQ
+    from style import DEFAULT_BUILD
+    C["build"] = {**{k: DEFAULT_BUILD[k] for k in LENGTHS["build"]}, **(C.get("build") or {})}
+    if C.get("aqueduct") is not None:
+        C["aqueduct"] = {**{k: AQ[k] for k in LENGTHS["aqueduct"]}, **C["aqueduct"]}
+    secs = [(C.get(s), s) for s in LENGTHS] + [((sty or {}).get("build"), "build")
+                                               for n, sty in (C.get("styles") or {}).items() if not n.startswith("_")]
+    for d, sec in secs:
+        if not isinstance(d, dict):
+            continue
+        for k in LENGTHS[sec]:
+            if d.get(k) is not None:
+                d[k] = times(d[k], bpm)
+        for k in AREAS.get(sec, ()):
+            if d.get(k) is not None:
+                d[k] = times(d[k], bpm * bpm)
+    C["build"]["bpm"] = bpm
+    return C
+
+
+def load(city, for_tuning=False, scale="compact", bpm=None):
+    """The city's pack as a dict; raises for a held-out city when the caller tunes or evolves settings.
+    bpm (MSCAI-31): blocks per metre, real scale only (the pack's real_scale "bpm", 1 by default)."""
     C = json.loads((ROOT / city / "city.json").read_text(encoding="utf-8"))
     if for_tuning and C.get("held_out"):
         raise PermissionError(f"{city} is the held-out test city: its pack is not used for tuning")
@@ -57,18 +98,23 @@ def load(city, for_tuning=False, scale="compact"):
     over = C.pop("real_scale", None)
     if scale == "real":
         for k, v in over.items():
-            if not k.startswith("_"):              # "_source": notes
+            if not k.startswith("_") and k != "bpm":     # "_source": notes; "bpm": below
                 C[k] = {**(C.get(k) or {}), **v}
     C["scale"] = scale
+    if scale == "real":
+        bpm = bpm or (over or {}).get("bpm", 1)
+        per_metre(C, bpm)
+    elif bpm not in (1, None):
+        raise ValueError("bpm > 1 needs scale='real'")
     folder = photo_root() / C["photos"]
     C["photo_dir"] = folder
     C["photos"] = lambda asset_id: photos(folder, asset_id)
     return C
 
 
-def profile(city, for_tuning=False, scale="compact"):
+def profile(city, for_tuning=False, scale="compact", bpm=None):
     """A profile for city.plan (a SimpleNamespace, as city.profile returns), from the pack's layout."""
-    C = load(city, for_tuning, scale)
+    C = load(city, for_tuning, scale, bpm)
     if not isinstance(C.get("layout"), dict):
         raise ValueError(f"{city}: layout is {C.get('layout')!r}; measure it with city_stats.py first")
     p = dict(C["layout"], name=C["name"], title=C["title"], roman=C["roman"])
