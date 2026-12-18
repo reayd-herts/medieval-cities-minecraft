@@ -628,11 +628,11 @@ Settings are in `aqueduct.DEFAULTS` (section 11): `enabled`, `gradient` 4, `max_
 
 ### Aqueduct for the Roman town (`"town": "roman"`, the pack default)
 
-Historically the aqueduct served the Roman colony, and the medieval city later grew round it and over it. With no growth limit (`make_city.py`, section 15) the medieval city fills the map, so the old rule (source 30 cells from any plot, castellum within 8 cells of any plot) seldom finds a site. The setting `town` (`aqueduct.DEFAULTS`, default `"city"`, the old behaviour) chooses what "the town" is. The Barcelona and Florence packs set `"aqueduct": {"town": "roman"}`:
+Historically the aqueduct served the Roman colony, and the medieval city later grew round it and over it. With no growth limit (`make_city.py`, section 15) the medieval city fills the map, so the old rule (source 30 cells from any plot, castellum within 8 cells of any plot) seldom finds a site. The setting `town` (`aqueduct.DEFAULTS`, default `"city"`, the old behaviour) chooses what "the town" is. The Barcelona and Florence packs set `"aqueduct": {"town": "roman"}`, and `make_city.make` uses it for any pack that does not set `town`:
 
 - **Town.** The Roman wall zone (`st.walled`: the grid, the wall and its towers), not the whole built area. With no Roman zone (an organic core) the setting falls back to `"city"`.
 - **Source.** High ground at least `source_distance` (30) cells from the Roman wall zone, as before otherwise. It may lie among medieval plots.
-- **Route.** The route may not enter the Roman wall zone, touch a Roman house (or the cell beside it), a tower or a church. Medieval plots, and the cells beside them, may be crossed at an extra cost of 3 a cell (`PLOT`), as if the aqueduct had come first. All other rules are unchanged: the channel never rises, falls at most 1 block per `gradient` cells, and crosses at most 2 street cells in a row when raised (`SPAN`).
+- **Route.** The street-side rule (high enough for a clear arch, or buried) also holds on cleared medieval cells beside a street. The route may not enter the Roman wall zone, touch a Roman house (or the cell beside it), a tower or a church. Medieval plots, and the cells beside them, may be crossed at an extra cost of 3 a cell (`PLOT`), as if the aqueduct had come first. All other rules are unchanged: the channel never rises, falls at most 1 block per `gradient` cells, and crosses at most 2 street cells in a row when raised (`SPAN`).
 - **Castellum.** Outside the Roman wall, within 8 cells of it, on a 3 × 3 patch that is not a street or beside one, not a square and not water. It may stand on a medieval plot. The search first takes only castellum cells within 12 cells (`GATE_NEAR`) of a Roman gate; if none can be reached, any castellum cell by the wall.
 - **Conduit.** The buried conduit (no blocks) runs to the fountain on the forum as before. It may pass under medieval plots, as the medieval city was built over the Roman conduits, but never under Roman houses.
 - **Plots cleared.** `aqueduct.prepare(P, settings, hs)` plans the aqueduct before the build and returns a copy of the plan in which every medieval plot that has a cell on, or one cell beside, the route or the castellum's 3 × 3 is set to 0 (open ground). `make_city.make` calls it when the pack's `town` is `"roman"`, and `aqueduct.apply` then builds this plan instead of planning again. The houses are built only for the plots that remain, so `gotic_build.check` (a door at street level for every built plot) still passes, and no house stands under or beside the arcade. `make_city` reports the number in `plots_removed`.
@@ -646,6 +646,7 @@ Historically the aqueduct served the Roman colony, and the medieval city later g
 | Elevated length, cells: median (range) | 175 (149–184) | 24 (23–65) | 185 (139–246) | 24 (23–61) |
 | Cells on arches (3 or more above the ground) | 155.5 (16–168) | 8 (1–59) | 139 (1–246) | 4.5 (1–51) |
 | Highest arch, blocks | 8 (6–8) | 4 (3–16) | 7 (3–8) | 3 (3–17) |
+| Castellum within 12 cells of a Roman gate | — | 28 | — | 28 |
 | Medieval plots removed: median (range), total | 0 | 4 (1–5), 102 | 0 | 4 (1–6), 94 |
 | Conduit to the forum fountain, cells | 48 (19–85) | 44 (8–120) | 19 (16–165) | 58 (18–120) |
 
@@ -657,7 +658,7 @@ Historically the aqueduct served the Roman colony, and the medieval city later g
 
 `python3 generator/aqueduct.py --figure-roman barcelona gotic256` (and `hills256`) draws the plan after the plots are cleared, with the route coloured by height above the ground, and the side elevation. On `gotic256` the aqueduct is 23 cells from open ground west of the town to a castellum by the west gate (4 plots removed); on `hills256` it is 24 cells down the hill north of the town, falling 6 blocks on 21 arch cells (5 plots removed). `make_city.py --city barcelona --map gotic256` builds it with `gotic_build.check` passing.
 
-**Limits of the Roman mode.** The elevated part is short: the search takes the nearest source 30 cells from the wall (as with the old mode, see above). Plots are removed whole, not cut. The outer wall (off in every pack) is not planned round the aqueduct when both are on. The Split pack still has `"aqueduct": {}` (it is being filled in on another branch); it needs `"town": "roman"` for the same behaviour.
+**Limits of the Roman mode.** The elevated part is short: the search takes the nearest source 30 cells from the wall (as with the old mode, see above). Plots are removed whole, not cut. The outer wall (off in every pack) is not planned round the aqueduct when both are on. `make_city.make` takes `"town": "roman"` unless the pack's `aqueduct` section says otherwise, so a pack with `"aqueduct": {}` (Split) gets the same behaviour; a pack can set `"town": "city"` for the old one. The castellum always stands on a cleared medieval plot, as streets and squares are kept clear. Routes are planned on the terrain; courtyard cells under the route and its margin are no longer levelled by the build, so the built ground matches the planned ground (checked on gotic256).
 
 ## 15. Roman town first, city over the whole map (MSCAI-11)
 

@@ -228,7 +228,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     own = plots & walled if roman else plots              # plots the route may not touch (Roman houses)
     block = grow8(own, 1) | hard | (walled if roman else no)
     extra = PLOT * (grow8(plots & ~own, 1) & ~block) if roman else None
-    street = grow4(st.street) & ~plots
+    street = grow4(st.street) & ~own                       # "roman": cleared frontage cells keep the street-side rule
     fountain = goals(st, soft | hard)
     summary = {"status": "", "settings": s}
     out = {"route": None, "summary": summary, "ground": g, "goal": fountain, "conduit": None, "clear": []}
@@ -258,7 +258,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
         return out
     hmax = int(g[cand].max())
     starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE) for c in map(tuple, np.argwhere(cand))]
-    goals_ = [goal]
+    goals_, near_gate = [goal], no
     if roman:                                              # near a Roman gate first, then anywhere by the wall
         gate = no.copy()
         for (gx, gz), _ in st.gates:
@@ -266,6 +266,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
                 gate[gx, gz] = True
         near_gate = goal & (bfs(gate)[0] <= GATE_NEAR)
         goals_ = [near_gate, goal] if near_gate.any() else [goal]
+        near_gate = near_gate if near_gate.any() else no
     t, n = time.time(), 0
     for gl_ in goals_:
         path, cost, k = search(g, block, soft, street, L["water"], gl_, starts, s, st.street & ~plots, need, extra)
@@ -285,7 +286,8 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
             foot[x_, z_] = True
         cx, cz = path[-1][:2]
         foot[max(cx - 1, 0):cx + 2, max(cz - 1, 0):cz + 2] = True
-        ids = np.unique(st.plots[grow8(foot, 1) & plots])
+        out["foot"] = grow8(foot, 1)
+        ids = np.unique(st.plots[out["foot"] & plots])
         out["clear"] = [int(i) for i in ids]
     summary.update(status="ok", length=len(path), cost=round(cost, 1), source=path[0][:2], source_ground=int(g[path[0][:2]]),
                    castellum=path[-1][:2], fountain=out["conduit"][-1], conduit_length=len(out["conduit"]) - 1,
@@ -293,7 +295,8 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
                    side_run=street_run(path, g, street), drop=ys[0] - ys[-1], max_above=int(a.max()), arch_cells=int((a >= 3).sum()),
                    wall_cells=int(((a >= 1) & (a < 3)).sum()), covered_cells=int((a <= 0).sum()),
                    street_cells=int(sum(bool(st.street[c[:2]]) for c in path)),
-                   wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)), plots_removed=len(out["clear"]))
+                   wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)), plots_removed=len(out["clear"]),
+                   near_gate=bool(near_gate[path[-1][:2]]))
     out["route"] = path
     return out
 
@@ -304,10 +307,11 @@ def prepare(P, settings=None, hs=None, busy=None):
     in P["aqueduct_plan"] for apply. ponytail: the outer wall (off in every pack) is not planned round it."""
     pl = plan(P, settings, hs, None, busy)
     Q = dict(P, aqueduct_plan=pl)
-    if pl["clear"]:
+    if "foot" in pl:
         from types import SimpleNamespace
         Q["state"] = SimpleNamespace(**vars(P["state"]))
         Q["state"].plots = np.where(np.isin(P["state"].plots, pl["clear"]), 0, P["state"].plots)
+        Q["state"].courtyard = P["state"].courtyard & ~pl["foot"]   # not levelled by the build: terrain, as planned
     return Q
 
 

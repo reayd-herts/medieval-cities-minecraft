@@ -172,7 +172,8 @@ def test_roman_mode_ends_at_the_roman_wall_and_clears_the_medieval_plots_on_the_
     x, z, _ = path[-1]
     near, _, _ = aq.bfs(st.walled)
     assert 0 < near[x, z] <= aq.CASTELLUM, "castellum not by the Roman wall"
-    assert aq.street_run(path, pl["ground"], st.street) <= aq.SPAN
+    assert aq.street_run(path, pl["ground"], aq.grow4(st.street)) <= aq.SPAN, "elevated run on or beside a street"
+    assert pl["summary"]["near_gate"], "castellum not near the Roman gate"
     assert 9 not in pl["clear"] and pl["clear"], "no medieval plot cleared, or a Roman house cleared"
     Q = aq.prepare(P, s)
     sq = Q["state"]
@@ -258,6 +259,12 @@ def test_make_city_roman_aqueduct_on_gotic256_keeps_every_remaining_door_reached
     assert 0 < near[x, z] <= aq.CASTELLUM and not any(st.walled[a, c] for a, c, _ in pl["route"])
     assert not any(st.plots[a, c] for a, _, c in m.log["aqueduct_cells"])
     assert not np.isin(st.plots, pl["clear"]).any()
+    route = pl["route"]
+    ys = [y for _, _, y in route]
+    assert all(b <= a for a, b in zip(ys, ys[1:])), "channel rises"
+    assert aq.street_run(route, pl["ground"], aq.grow4(st.street)) <= aq.SPAN, "elevated run on or beside a street"
+    built = aq.ground(st, m.hs, m.surf)                     # the ground the route was planned on is the built ground
+    assert all(built[a, c] == pl["ground"][a, c] for a, c, _ in route)
     C = citypack.load("barcelona")
     P0 = plan("gotic256", 0, citypack.profile("barcelona"))
     m0 = gotic_build.build(P0, 0, settings=C["build"])

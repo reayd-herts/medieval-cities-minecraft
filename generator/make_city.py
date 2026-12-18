@@ -38,12 +38,12 @@ def make(city, name, seed, furnish=True):
     check_plan(P, p)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
-    aqs = C.get("aqueduct")
-    if aqs is not None and aqs.get("town") == "roman":      # the aqueduct first, then the medieval plots it crosses go
+    aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
+    if aqs is not None and aqs["town"] == "roman":      # the aqueduct first, then the medieval plots it crosses go
         import aqueduct
         from gotic_build import street_heights
         P = aqueduct.prepare(P, aqs, street_heights(P["state"], (), build_settings({"build": C.get("build")})))
-    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=C.get("aqueduct"))
+    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs)
     st = P["state"]
     check(m, st)
     from gotic_stats import label
