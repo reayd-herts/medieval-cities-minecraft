@@ -30,7 +30,8 @@ def test_order_recorded_and_export(tmp_path):
     meta = ev.export(m, st, tmp_path / "flat.json")
     assert json.loads((tmp_path / "flat.json").read_text())["n"] == meta["n"]
     C = meta["W"] * meta["D"]
-    assert (tmp_path / "flat.bin").stat().st_size == 4 * meta["n"] + 8 * C
+    back, a = ev.load(tmp_path / "flat.json")          # gzipped .bin read back: same layout and length
+    assert back["bytes"] == 4 * meta["n"] + 8 * C and len(a["x"]) == meta["n"] and len(a["cut_at"]) == C
 
     # visible blocks counted independently: not air, and not opaque on all six sides
     h = st.L["h"].astype(int)
@@ -51,3 +52,18 @@ def test_order_recorded_and_export(tmp_path):
     assert meta["n"] == visible
     starts = [s["start"] for s in meta["stages"]]
     assert starts == sorted(starts) and np.all(np.array(starts) <= meta["n"])
+
+
+def test_all_entry_and_thumbnail(tmp_path):
+    """One --all job on the flat map: gzip export, index.json entry and thumbnail; a failing map gives an error."""
+    spec = importlib.util.spec_from_file_location("export_viewer", ROOT / "tools" / "export_viewer.py")
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    e = ev.run(("barcelona", "flat", 0), tmp_path)
+    assert "error" not in e and e["W"] == e["D"] == 128 and e["blocks"] > 0 and "aqueduct" in e
+    assert (tmp_path / "barcelona_flat_s0.bin.gz").read_bytes()[:2] == b"\x1f\x8b"
+    from PIL import Image
+    assert Image.open(tmp_path / "thumbs" / "barcelona_flat.png").size == (256, 256)
+    assert "error" in ev.run(("barcelona", "no_such_map", 0), tmp_path)
+    names, skipped = ev.maps()
+    assert "gotic256" in names and "full" in skipped

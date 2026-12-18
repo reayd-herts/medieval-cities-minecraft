@@ -16,15 +16,23 @@
   table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
   td, th { border: 1px solid #ccc; padding: 3px 7px; }
   details { margin: 10px 0; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .thumbs a { font-size: 12px; text-align: center; color: #222; text-decoration: none; }
+  .thumbs img { width: 100%; image-rendering: pixelated; display: block; }
+  .thumbs .failed { color: #a00; border: 1px dashed #c99; padding: 40px 4px; }
   .md { max-height: 600px; overflow: auto; border: 1px solid #eee; padding: 0 12px; }
 </style>
 </head>
 <body>
-<nav><a href="index.html">Watch a city being built (3D)</a> <a href="#results">Experiment results</a></nav>
+<nav><a href="index.html">Watch a city being built (3D)</a> <a href="#every-map">Every map</a> <a href="#results">Experiment results</a></nav>
 <h1>Results gallery</h1>
 <p>Every figure in <code>docs/img/</code>, grouped. Click a picture to enlarge it. Serve the repository root
 (<code>python3 -m http.server</code>) and open <code>/tools/viewer/gallery.html</code>, so the pictures and result files are reachable.</p>
 <div id="groups"></div>
+<h2 id="every-map">Every map</h2>
+<p>Each city built on every map (seed 0), seen from above. Click a map to watch that build in 3D.
+Written by <code>python3 tools/export_viewer.py --all</code>.</p>
+<div id="maps"></div>
 <h2 id="results">Experiment results (page 5)</h2>
 <details open><summary>Barcelona: evolved against starting house settings (results/README_page5.md)</summary><div class="md" data-src="../../results/README_page5.md"></div></details>
 <details><summary>Florence (results/README_page5_florence.md)</summary><div class="md" data-src="../../results/README_page5_florence.md"></div></details>
@@ -87,6 +95,27 @@ for (const [title, items] of GROUPS) {
   }
   document.getElementById('groups').append(h, grid);
 }
+fetch('data/index.json').then((r) => r.json()).then((index) => {
+  for (const city of new Set(index.map((e) => e.city))) {
+    const h = document.createElement('h3');
+    h.textContent = city[0].toUpperCase() + city.slice(1);
+    const grid = document.createElement('div');
+    grid.className = 'thumbs';
+    for (const e of index.filter((e) => e.city === city)) {
+      const a = document.createElement('a');
+      if (e.error) {
+        a.className = 'failed';
+        a.title = e.error;
+        a.textContent = `${e.map}: ${e.skipped ? 'not exported (map too large)' : 'build failed'}`;
+      } else {
+        a.href = `index.html#${city}/${e.map}`;
+        a.innerHTML = `<img loading="lazy" src="data/thumbs/${city}_${e.map}.png" alt="${city} on ${e.map}">${e.map}`;
+      }
+      grid.append(a);
+    }
+    document.getElementById('maps').append(h, grid);
+  }
+}).catch(() => { document.getElementById('maps').textContent = 'No data/index.json: run python3 tools/export_viewer.py --all.'; });
 // a small Markdown reader: headings, tables, code blocks, lists and paragraphs (enough for the results READMEs)
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
