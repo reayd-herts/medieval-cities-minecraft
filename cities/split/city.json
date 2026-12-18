@@ -151,6 +151,11 @@
    "tower_every": 49,
    "square_rect": true
   },
-  "build": {}
+  "build": {
+   "wall_style": "real",
+   "gate_towers": true,
+   "wall_walk": true,
+   "flat_squares": true
+  }
  }
 }

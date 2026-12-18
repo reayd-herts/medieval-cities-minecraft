@@ -1,0 +1,16 @@
+{
+  "name": "m512_12",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Project_GothicQuarter/generator/worlds/gdmc2022_volcanolarge",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -176,
+    "z0": -592,
+    "x1": 336,
+    "z1": -80
+  },
+  "shape": [
+    512,
+    512
+  ],
+  "scan_seconds": 271.0
+}

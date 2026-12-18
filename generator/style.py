@@ -29,6 +29,10 @@ DEFAULT_BUILD = {
     "street_smooth": 2,           # radius of the median filter on street heights (2 = 5 x 5; 0 = none). Adaptability
     "street_step": 1,             # largest height step between neighbouring street cells. Functionality, Adaptability
     "street_clear": 4,            # air kept above the paving. Functionality
+    # real scale (MSCAI-28; the pack's real_scale "build"); the defaults give the build as before
+    "wall_style": "block",        # "real": walk, parapets, tower rooms and gate stairs (real_scale.roman_wall). Likeness
+    "flat_squares": False,        # each square paved at one height, steps where it meets higher street. Likeness
+    "bridge_style": "flat",       # "arch": straight stone arch bridges with parapets (real_scale.bridges). Likeness
     # houses on slopes (MSCAI-22)
     "plot_levels": 1,             # 1 = level the plot to one height; 2-3 = terraces along the slope. Adaptability
     "foundation": "cut_fill",     # "cut_fill" = dirt fill under the floor; "plinth" = stone walls, no fill. Adaptability
@@ -45,4 +49,5 @@ def build_settings(profile=None):
         raise KeyError(f"unknown build settings: {bad}")
     s = {**DEFAULT_BUILD, **over}
     assert s["plot_levels"] in (1, 2, 3) and s["foundation"] in ("cut_fill", "plinth"), s
+    assert s["wall_style"] in ("block", "real") and s["bridge_style"] in ("flat", "arch"), s
     return s

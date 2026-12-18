@@ -77,11 +77,18 @@ def street_heights(st, flats=(), settings=None):
         hs = np.where(L["water"], raw, np.round(np.nanmedian(win, axis=(2, 3))))
     for f in flats:
         hs[f] = np.round(np.median(hs[f]))
+    fixed = np.zeros(net.shape, dtype=bool)
+    if s.get("flat_squares"):            # MSCAI-28: each square at one height (its median); streets ramp to it
+        from gotic_stats import label
+        for cells in groups(label(st.square)[0]).values():
+            c = tuple(cells.T)
+            hs[c] = np.round(np.median(hs[c]))
+            fixed[c] = True
     hs[~net] = -np.inf
     for _ in range(64):
         p = np.pad(hs, 1, constant_values=-np.inf)
         lift = np.maximum.reduce([p[2:, 1:-1], p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2]]) - s["street_step"]
-        new = np.where(net, np.maximum(hs, lift), hs)
+        new = np.where(net & ~fixed, np.maximum(hs, lift), hs)
         if (new == hs).all():
             break
         hs = new
@@ -542,6 +549,9 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
         area = rect(own.shape, *(np.argwhere(own).min(0) - 6), *(np.ptp(np.argwhere(own), 0) + 13))
     m.stage = "streets"
     pave(m, st, hs, area, S)
+    if S["flat_squares"]:
+        import real_scale
+        real_scale.square_steps(m, st, hs)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
     core = getattr(st, "walled", None)                  # the Roman zone: city.plan's walled mask, else the core
@@ -560,7 +570,11 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
         for x, z in cells:
             level(m, x, z, y, ("grass", 0))
     m.stage = "roman wall"
-    if block is None:
+    m.log = log
+    if block is None and S["wall_style"] == "real":
+        import real_scale
+        real_scale.roman_wall(m, st, hs, rng, S)
+    elif block is None:
         roman_wall(m, st, hs, rng, S)
     if v2:                            # before the furniture, so its walk map sees piers and church walls
         import landmarks

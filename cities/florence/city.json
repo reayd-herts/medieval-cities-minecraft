@@ -152,7 +152,11 @@
   },
   "build": {
    "wall_h": 10,
-   "tower_h": 15
+   "tower_h": 15,
+   "wall_style": "real",
+   "gate_towers": true,
+   "wall_walk": true,
+   "flat_squares": true
   }
  }
 }
