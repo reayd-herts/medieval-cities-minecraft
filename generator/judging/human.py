@@ -620,8 +620,8 @@ def write_element(r, m, st, out):
     thumbnail(out / f"{r['id']}.json", out / f"{r['id']}.png", px=max(256, 4 * max(W, D)))
 
 
-def sample_elements(res=RES, pages=PAGES, maps=None, seed=0, name="elements2"):
-    """Rating set `name`: bridges, squares, walls and gates, streets, the aqueduct and whole cities,
+def sample_elements(res=RES, pages=PAGES, maps=None, seed=0, set_name="elements2"):
+    """Rating set `set_name`: bridges, squares, walls and gates, streets, the aqueduct and whole cities,
     from make_city builds of Barcelona on unseen test maps (seed 0). Up to PER_KIND items per kind, N_CITY cities.
     The set "elements" (rated) was made before the aqueduct fix in city_parts: new samples go to "elements2"."""
     import make_city
@@ -647,15 +647,15 @@ def sample_elements(res=RES, pages=PAGES, maps=None, seed=0, name="elements2"):
     rows = [{"type": kind, "map": name, "seed": seed, "x0": x0, "x1": x1, "z0": z0, "z1": z1,
              "measure": KINDS[kind], "value": v} for kind, name, x0, x1, z0, z1, v in rows]
     rows = shuffle_ids(rows, rng, "e")
-    out = Path(pages) / name
+    out = Path(pages) / set_name
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*"):
         f.unlink()
     for r in rows:
         write_element(r, *built[r["map"]], out)
-    (out / "index.json").write_text(json.dumps({"set": name, "city": CITY, "version": version(rows), "items": [
+    (out / "index.json").write_text(json.dumps({"set": set_name, "city": CITY, "version": version(rows), "items": [
         {"id": r["id"], "type": r["type"]} for r in sorted(rows, key=lambda r: list(KINDS).index(r["type"]))]}))
-    write(Path(res) / sample_name(name), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
+    write(Path(res) / sample_name(set_name), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
                                                       "measure", "value"])
     size = sum(f.stat().st_size for f in out.iterdir())
     print(f"{len(rows)} items -> {out} ({size / 1e6:.2f} MB): "

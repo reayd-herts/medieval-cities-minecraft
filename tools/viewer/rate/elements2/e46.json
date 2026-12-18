@@ -1,0 +1,1 @@
+{"W": 32, "D": 32, "n": 588, "bytes": 10544, "version": 2, "palette": [["5f9f35", 1.0, 0], ["7a7a7a", 1.0, 0], ["2f5fd0", 0.6, 0]], "shapes": [[[0, 0, 0, 16, 16, 16]]], "terrain_palette": ["5f9f35", "3f6b2a", "2f5fd0", "8a8a80"], "core": [0, 0, 32, 32], "blocks_total": 1063, "dropped": 0, "centre": [16.0, 62, 16.0], "top": 66, "front": [-0.6, 0.8]}

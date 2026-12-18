@@ -5,8 +5,8 @@
 "seed": 0,
 "W": 128,
 "D": 128,
-"blocks": 164521,
-"blocks_total": 222797,
+"blocks": 157271,
+"blocks_total": 218425,
 "stages": 9,
 "aqueduct": "no high ground far enough from the town"
 },
@@ -16,8 +16,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 595038,
-"blocks_total": 784935,
+"blocks": 404104,
+"blocks_total": 586311,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -27,9 +27,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 662124,
-"blocks_total": 913126,
-"stages": 10,
+"blocks": 442155,
+"blocks_total": 683351,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -38,8 +38,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 594138,
-"blocks_total": 860241,
+"blocks": 432271,
+"blocks_total": 715426,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -49,8 +49,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 498382,
-"blocks_total": 661497,
+"blocks": 322225,
+"blocks_total": 468920,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -60,9 +60,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 678092,
-"blocks_total": 963848,
-"stages": 10,
+"blocks": 485746,
+"blocks_total": 772250,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -71,8 +71,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 543897,
-"blocks_total": 833237,
+"blocks": 397871,
+"blocks_total": 683967,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -82,8 +82,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 505112,
-"blocks_total": 679679,
+"blocks": 349918,
+"blocks_total": 511658,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -93,8 +93,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 576779,
-"blocks_total": 794885,
+"blocks": 416938,
+"blocks_total": 630317,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -104,8 +104,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 652309,
-"blocks_total": 955825,
+"blocks": 510914,
+"blocks_total": 836591,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -115,8 +115,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 635241,
-"blocks_total": 950111,
+"blocks": 491056,
+"blocks_total": 905394,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -126,8 +126,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 359919,
-"blocks_total": 546293,
+"blocks": 221964,
+"blocks_total": 411430,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -137,8 +137,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 628480,
-"blocks_total": 945674,
+"blocks": 516516,
+"blocks_total": 881917,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -148,8 +148,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 377084,
-"blocks_total": 518967,
+"blocks": 266800,
+"blocks_total": 400637,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -159,9 +159,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 603908,
-"blocks_total": 865320,
-"stages": 10,
+"blocks": 464963,
+"blocks_total": 716294,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -170,8 +170,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 234341,
-"blocks_total": 331951,
+"blocks": 164609,
+"blocks_total": 266280,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -181,9 +181,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 548923,
-"blocks_total": 790308,
-"stages": 10,
+"blocks": 464371,
+"blocks_total": 766287,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -192,9 +192,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 492159,
-"blocks_total": 665123,
-"stages": 10,
+"blocks": 332218,
+"blocks_total": 499624,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -203,8 +203,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 535908,
-"blocks_total": 778625,
+"blocks": 418346,
+"blocks_total": 674802,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -214,8 +214,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 522701,
-"blocks_total": 728039,
+"blocks": 383859,
+"blocks_total": 605097,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -225,9 +225,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 567422,
-"blocks_total": 838990,
-"stages": 11,
+"blocks": 433846,
+"blocks_total": 752444,
+"stages": 10,
 "aqueduct": "ok"
 },
 {
@@ -236,8 +236,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 389578,
-"blocks_total": 546493,
+"blocks": 285027,
+"blocks_total": 439988,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -247,8 +247,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 464800,
-"blocks_total": 676905,
+"blocks": 311147,
+"blocks_total": 534793,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -258,9 +258,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 364528,
-"blocks_total": 502082,
-"stages": 10,
+"blocks": 309750,
+"blocks_total": 447753,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -273,7 +273,12 @@
 "city": "barcelona",
 "map": "gdmc24_b",
 "seed": 0,
-"error": "AssertionError: street network in 2 pieces: [np.int64(1), np.int64(11217)]"
+"W": 256,
+"D": 256,
+"blocks": 378575,
+"blocks_total": 616744,
+"stages": 11,
+"aqueduct": "ok"
 },
 {
 "city": "barcelona",
@@ -281,8 +286,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 588826,
-"blocks_total": 983141,
+"blocks": 439982,
+"blocks_total": 794571,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -292,9 +297,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 656027,
-"blocks_total": 1104549,
-"stages": 10,
+"blocks": 487217,
+"blocks_total": 1163769,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -303,8 +308,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 561711,
-"blocks_total": 779291,
+"blocks": 475875,
+"blocks_total": 688565,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -314,8 +319,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 596201,
-"blocks_total": 1139168,
+"blocks": 532201,
+"blocks_total": 1128337,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -325,8 +330,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 521360,
-"blocks_total": 728419,
+"blocks": 400647,
+"blocks_total": 667177,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -336,8 +341,8 @@
 "seed": 0,
 "W": 128,
 "D": 128,
-"blocks": 115342,
-"blocks_total": 156740,
+"blocks": 87494,
+"blocks_total": 124354,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -351,12 +356,7 @@
 "city": "barcelona",
 "map": "west256",
 "seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 633258,
-"blocks_total": 1130434,
-"stages": 10,
-"aqueduct": "ok"
+"error": "AssertionError: plots without a door at street level: [142]"
 },
 {
 "city": "florence",
@@ -364,362 +364,367 @@
 "seed": 0,
 "W": 128,
 "D": 128,
-"blocks": 140734,
-"blocks_total": 198326,
-"stages": 9,
-"aqueduct": "no high ground far enough from the town"
-},
-{
-"city": "florence",
-"map": "gdmc21v_a",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 528168,
-"blocks_total": 715938,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22m_01",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 597186,
-"blocks_total": 852101,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22m_02",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 584944,
-"blocks_total": 816814,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22m_03",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 446075,
-"blocks_total": 607417,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22v_01",
-"seed": 0,
-"error": "AssertionError: plots without a door at street level: [368]"
-},
-{
-"city": "florence",
-"map": "gdmc22v_02",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 544575,
-"blocks_total": 812975,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22v_03",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 489204,
-"blocks_total": 669493,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc22v_04",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 544436,
-"blocks_total": 757650,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc23_01",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 599586,
-"blocks_total": 877211,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc23_03",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 607141,
-"blocks_total": 896622,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc23_04",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 333296,
-"blocks_total": 485690,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc23_05",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 588929,
-"blocks_total": 883468,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_01",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 380639,
-"blocks_total": 517977,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_02",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 560353,
-"blocks_total": 804819,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_03",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 261587,
-"blocks_total": 356785,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_04",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 521208,
-"blocks_total": 755569,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_05",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 428365,
-"blocks_total": 591792,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_06",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 509370,
-"blocks_total": 733110,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_07",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 496843,
-"blocks_total": 692606,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_08",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 553035,
-"blocks_total": 803835,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_09",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 383129,
-"blocks_total": 529325,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_10",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 456272,
-"blocks_total": 667903,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_11",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 349733,
-"blocks_total": 481285,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_a",
-"seed": 0,
-"error": "RuntimeError: no site for the Roman core even at 50%"
-},
-{
-"city": "florence",
-"map": "gdmc24_b",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 483102,
-"blocks_total": 679336,
-"stages": 10,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_c",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 544374,
-"blocks_total": 891970,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "gdmc24_d",
-"seed": 0,
-"error": "AssertionError: plots without a door at street level: [146]"
-},
-{
-"city": "florence",
-"map": "gotic256",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 529570,
-"blocks_total": 764496,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "hills256",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 564657,
-"blocks_total": 1088470,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "lakes256",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 458022,
-"blocks_total": 661139,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "river",
-"seed": 0,
-"W": 128,
-"D": 128,
-"blocks": 100150,
-"blocks_total": 140157,
-"stages": 11,
-"aqueduct": "ok"
-},
-{
-"city": "florence",
-"map": "steep",
-"seed": 0,
-"error": "RuntimeError: no site for the Roman core even at 50%"
-},
-{
-"city": "florence",
-"map": "west256",
-"seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 587963,
-"blocks_total": 1116521,
+"blocks": 130584,
+"blocks_total": 187847,
 "stages": 9,
 "aqueduct": "no square with room for a fountain"
 },
 {
+"city": "florence",
+"map": "gdmc21v_a",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 439058,
+"blocks_total": 619097,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22m_01",
+"seed": 0,
+"error": "AssertionError: plots without a door at street level: [83]"
+},
+{
+"city": "florence",
+"map": "gdmc22m_02",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 524508,
+"blocks_total": 786365,
+"stages": 10,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22m_03",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 382548,
+"blocks_total": 548757,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22v_01",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 496855,
+"blocks_total": 786673,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22v_02",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 431190,
+"blocks_total": 680673,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22v_03",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 403566,
+"blocks_total": 582434,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc22v_04",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 451733,
+"blocks_total": 667855,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc23_01",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 539052,
+"blocks_total": 842710,
+"stages": 9,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc23_03",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 480118,
+"blocks_total": 798477,
+"stages": 10,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc23_04",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 263618,
+"blocks_total": 420294,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc23_05",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 511837,
+"blocks_total": 835825,
+"stages": 9,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc24_01",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 313835,
+"blocks_total": 450038,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_02",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 475374,
+"blocks_total": 729839,
+"stages": 10,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc24_03",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 207865,
+"blocks_total": 311377,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_04",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 470286,
+"blocks_total": 729237,
+"stages": 10,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc24_05",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 373564,
+"blocks_total": 540423,
+"stages": 10,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc24_06",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 431137,
+"blocks_total": 669828,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_07",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 452041,
+"blocks_total": 652227,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_08",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 444342,
+"blocks_total": 705341,
+"stages": 10,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_09",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 320163,
+"blocks_total": 473580,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_10",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 365839,
+"blocks_total": 581025,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_11",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 294256,
+"blocks_total": 427912,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_a",
+"seed": 0,
+"error": "RuntimeError: no site for the Roman core even at 50%"
+},
+{
+"city": "florence",
+"map": "gdmc24_b",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 410471,
+"blocks_total": 617364,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gdmc24_c",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 445877,
+"blocks_total": 771327,
+"stages": 10,
+"aqueduct": "no square with room for a fountain"
+},
+{
+"city": "florence",
+"map": "gdmc24_d",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 533266,
+"blocks_total": 966435,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "gotic256",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 453298,
+"blocks_total": 665769,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "hills256",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 484737,
+"blocks_total": 1097482,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "lakes256",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 407937,
+"blocks_total": 609967,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "river",
+"seed": 0,
+"W": 128,
+"D": 128,
+"blocks": 95880,
+"blocks_total": 136907,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
+"city": "florence",
+"map": "steep",
+"seed": 0,
+"error": "RuntimeError: no site for the Roman core even at 50%"
+},
+{
+"city": "florence",
+"map": "west256",
+"seed": 0,
+"W": 256,
+"D": 256,
+"blocks": 508547,
+"blocks_total": 981168,
+"stages": 11,
+"aqueduct": "ok"
+},
+{
 "city": "split",
 "map": "flat",
 "seed": 0,
 "W": 128,
 "D": 128,
-"blocks": 121409,
-"blocks_total": 176491,
+"blocks": 111918,
+"blocks_total": 167579,
 "stages": 9,
 "aqueduct": "no high ground far enough from the town"
 },
@@ -729,8 +734,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 440933,
-"blocks_total": 620627,
+"blocks": 409531,
+"blocks_total": 590072,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -740,9 +745,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 497689,
-"blocks_total": 729182,
-"stages": 10,
+"blocks": 435359,
+"blocks_total": 660346,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -751,8 +756,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 484265,
-"blocks_total": 697158,
+"blocks": 443906,
+"blocks_total": 682490,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -762,8 +767,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 371902,
-"blocks_total": 532116,
+"blocks": 357673,
+"blocks_total": 520604,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -771,7 +776,12 @@
 "city": "split",
 "map": "gdmc22v_01",
 "seed": 0,
-"error": "AssertionError: plots without a door at street level: [190]"
+"W": 256,
+"D": 256,
+"blocks": 438319,
+"blocks_total": 688824,
+"stages": 11,
+"aqueduct": "ok"
 },
 {
 "city": "split",
@@ -779,8 +789,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 428884,
-"blocks_total": 713356,
+"blocks": 398359,
+"blocks_total": 649501,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -790,8 +800,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 383180,
-"blocks_total": 559175,
+"blocks": 316783,
+"blocks_total": 503648,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -801,8 +811,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 428913,
-"blocks_total": 632204,
+"blocks": 397238,
+"blocks_total": 596914,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -812,8 +822,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 494339,
-"blocks_total": 741914,
+"blocks": 460937,
+"blocks_total": 721106,
 "stages": 10,
 "aqueduct": "ok"
 },
@@ -821,12 +831,7 @@
 "city": "split",
 "map": "gdmc23_03",
 "seed": 0,
-"W": 256,
-"D": 256,
-"blocks": 501220,
-"blocks_total": 761793,
-"stages": 10,
-"aqueduct": "ok"
+"error": "AssertionError: plots without a door at street level: [146]"
 },
 {
 "city": "split",
@@ -834,8 +839,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 261704,
-"blocks_total": 411696,
+"blocks": 243715,
+"blocks_total": 390435,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -843,7 +848,12 @@
 "city": "split",
 "map": "gdmc23_05",
 "seed": 0,
-"error": "AssertionError: plots without a door at street level: [114]"
+"W": 256,
+"D": 256,
+"blocks": 440164,
+"blocks_total": 708896,
+"stages": 10,
+"aqueduct": "ok"
 },
 {
 "city": "split",
@@ -851,8 +861,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 285955,
-"blocks_total": 426014,
+"blocks": 244941,
+"blocks_total": 390772,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -862,9 +872,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 453051,
-"blocks_total": 681365,
-"stages": 10,
+"blocks": 424229,
+"blocks_total": 655110,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -873,8 +883,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 213673,
-"blocks_total": 314468,
+"blocks": 191228,
+"blocks_total": 298184,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -884,9 +894,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 431492,
-"blocks_total": 646307,
-"stages": 10,
+"blocks": 400373,
+"blocks_total": 626436,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -895,22 +905,27 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 356100,
-"blocks_total": 513836,
-"stages": 10,
+"blocks": 327447,
+"blocks_total": 489548,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
 "city": "split",
 "map": "gdmc24_06",
 "seed": 0,
-"error": "AssertionError: plots without a door at street level: [9]"
+"W": 256,
+"D": 256,
+"blocks": 373963,
+"blocks_total": 574847,
+"stages": 11,
+"aqueduct": "ok"
 },
 {
 "city": "split",
 "map": "gdmc24_07",
 "seed": 0,
-"error": "AssertionError: block of 2799 cells outside the core"
+"error": "AssertionError: block of 6839 cells outside the core"
 },
 {
 "city": "split",
@@ -918,9 +933,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 466584,
-"blocks_total": 696968,
-"stages": 11,
+"blocks": 429334,
+"blocks_total": 667164,
+"stages": 10,
 "aqueduct": "ok"
 },
 {
@@ -929,8 +944,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 291495,
-"blocks_total": 436306,
+"blocks": 267449,
+"blocks_total": 420764,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -940,8 +955,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 327209,
-"blocks_total": 573731,
+"blocks": 301634,
+"blocks_total": 510438,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -951,9 +966,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 281948,
-"blocks_total": 412754,
-"stages": 10,
+"blocks": 228438,
+"blocks_total": 360361,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -968,9 +983,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 393576,
-"blocks_total": 580461,
-"stages": 10,
+"blocks": 333632,
+"blocks_total": 529351,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -979,8 +994,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 445685,
-"blocks_total": 785234,
+"blocks": 435345,
+"blocks_total": 795608,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -990,9 +1005,9 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 501138,
-"blocks_total": 858659,
-"stages": 10,
+"blocks": 481553,
+"blocks_total": 843202,
+"stages": 11,
 "aqueduct": "ok"
 },
 {
@@ -1001,8 +1016,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 438938,
-"blocks_total": 663657,
+"blocks": 410778,
+"blocks_total": 611174,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -1012,8 +1027,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 480792,
-"blocks_total": 1056828,
+"blocks": 447212,
+"blocks_total": 1071160,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -1023,8 +1038,8 @@
 "seed": 0,
 "W": 256,
 "D": 256,
-"blocks": 382455,
-"blocks_total": 571142,
+"blocks": 369301,
+"blocks_total": 567988,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -1034,8 +1049,8 @@
 "seed": 0,
 "W": 128,
 "D": 128,
-"blocks": 91037,
-"blocks_total": 134293,
+"blocks": 93008,
+"blocks_total": 135816,
 "stages": 11,
 "aqueduct": "ok"
 },
@@ -1049,7 +1064,7 @@
 "city": "split",
 "map": "west256",
 "seed": 0,
-"error": "AssertionError: plots without a door at street level: [51, 67]"
+"error": "AssertionError: plots without a door at street level: [6]"
 },
 {
 "city": "barcelona",
