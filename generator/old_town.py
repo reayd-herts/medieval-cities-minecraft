@@ -27,12 +27,14 @@ STAIRS = {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}
 DOOR = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 CATHEDRAL = dict(HALF=13, BAY=8, BAYS=7, APSE=13, TOWER_C=(30, 18), TOWER_R=5, H_WALL=26, H_FRONT=32, H_TOWER=52)
 SMALLER = dict(HALF=11, BAY=7, BAYS=6, APSE=10, TOWER_C=(26, 15), TOWER_R=4, H_WALL=24, H_FRONT=30, H_TOWER=48)
-TEMPLE = (15, 33, 3, 9)          # podium width, length, height; column height
+TEMPLE = (15, 33, 3, 9)
+TEMPLE_SIZES = ((15, 33), (13, 25), (11, 19))   # the full podium, then smaller where no block holds it          # podium width, length, height; column height
 PALACE = (30, 30, 7, 3, 5)       # width, depth, wing depth, storeys, storey height
 PARISH = 2
 # after landmarks.py's four stated tiers, inside the wall only one relaxed tier (the footprint may cover lanes, no lane
 # round it, terrain range 8); outside none: every failed tier scans all candidates, so fewer tiers keep the build fast
 INSIDE_TIERS = [(False, 0, 1, 8)]
+CANDIDATES = 800       # candidate fronts per tier, nearest the forum (inside) or the wall (outside) first
 BAND = 120             # parish churches stand within this distance of the Roman wall (the medieval suburbs)
 
 
@@ -63,7 +65,7 @@ def clear(st, mask):
     st.courtyard &= ~mask
 
 
-def church_site(st, kw, inside):
+def church_site(st, kw, inside, limit=CANDIDATES):
     """landmarks.church on the state, with block cells only on the chosen side of the Roman wall."""
     keep = st.block.copy()
     from scipy.ndimage import distance_transform_edt
@@ -75,7 +77,7 @@ def church_site(st, kw, inside):
         st.walled = np.zeros_like(walled)
     try:
         with dims(**kw):
-            LM.church(st)
+            LM.church(st, limit=limit)
     finally:
         st.block, st.walled = keep, walled
     if st.sites.get("church") is None:
@@ -90,9 +92,10 @@ def rect_site(st, w, d, taken, inside, front_on):
     with at least 70% of one long side on `front_on`; nearest the forum. Returns (x0, z0, sx, sz, front dir)."""
     ok = (st.block > 0) & ~st.L["water"] & ~st.wall & ~st.tower & ~taken & (st.walled == inside)
     fx, fz = st.forum
-    best = None
-    for sx, sz in ((w, d), (d, w)):
-        for x0, z0 in LM.fits(ok, sx, sz):
+    pos = [(float((x0 + sx / 2 - fx) ** 2 + (z0 + sz / 2 - fz) ** 2), int(x0), int(z0), sx, sz)
+           for sx, sz in ((w, d), (d, w)) for x0, z0 in LM.fits(ok, sx, sz)]
+    for _, x0, z0, sx, sz in sorted(pos):          # nearest the forum first: the first that fits is the site
+        if True:
             h = st.L["h"][x0:x0 + sx, z0:z0 + sz]
             if h.max() - h.min() > 4:
                 continue
@@ -107,10 +110,8 @@ def rect_site(st, w, d, taken, inside, front_on):
                     continue
                 if cells.size < min(sx, sz) or cells.mean() < 0.7:
                     continue
-                dist = (x0 + sx / 2 - fx) ** 2 + (z0 + sz / 2 - fz) ** 2
-                if best is None or dist < best[0]:
-                    best = (dist, int(x0), int(z0), sx, sz, dirn)
-    return None if best is None else best[1:]
+                return x0, z0, sx, sz, dirn
+    return None
 
 
 def place(P, seed=0):
@@ -132,9 +133,9 @@ def place(P, seed=0):
         taken |= o["mask"]
     forum = label(st.square)[0]
     forum = forum == forum[st.forum]
-    t = rect_site(st, TEMPLE[0], TEMPLE[1], taken, True, forum)
-    if t is None:
-        t = rect_site(st, TEMPLE[0], TEMPLE[1], taken, True, st.square)
+    t = None
+    for (w, d), front in ((s, f) for f in (forum, st.square, st.street | st.square) for s in TEMPLE_SIZES):
+        t = t or rect_site(st, w, d, taken, True, front)      # beside the forum first, then any square or street
     if t:
         x0, z0, sx, sz, dirn = t
         mask = np.zeros_like(taken)
@@ -152,7 +153,7 @@ def place(P, seed=0):
         out.append({"kind": "palace", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask})
     for _ in range(PARISH):
         st.block = np.where(taken, 0, st.block)
-        c = church_site(st, {"CHURCH_TIERS": []}, False)
+        c = church_site(st, {"CHURCH_TIERS": []}, False, limit=4 * CANDIDATES)
         if c is None:
             break
         taken |= c["mask"]

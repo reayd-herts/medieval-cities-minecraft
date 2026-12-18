@@ -304,7 +304,16 @@ def site_cells(lane):
     return [(u, v) for u in range(0, max(us) + 1 + lane) for v in range(min(vs) - lane, max(vs) + 1 + lane)]
 
 
-def church(st):
+def pieces(mask):
+    """Number of 4-connected pieces (as len(gotic_stats.label(mask)[1]), by scipy: MSCAI-29, speed only)."""
+    from scipy.ndimage import label as nd_label
+    return nd_label(mask)[1]
+
+
+def church(st, limit=None):
+    """limit (MSCAI-29, real scale): only the `limit` candidate fronts nearest the forum are tried in each tier
+    (None: all, as before). The piece count of the network is computed once (it does not change until a site is
+    taken)."""
     W, D = st.plots.shape
     n = net(st)
     lab, sizes, _ = label(st.square & ~st.plaza)
@@ -329,7 +338,9 @@ def church(st):
                 cand.append((((cx - fx) ** 2 + (cz - fz) ** 2), int(cx), int(cz), d, p, bool(ok[x, z])))
     tried, sites = set(), {}
     tiers = [(sq, ln, 0, CHURCH_SLOPE) for sq in (True, False) for ln in (LANE, 0)] + CHURCH_TIERS
-    for (sq, lane, cross, slope), (_, cx, cz, d, p, on_square) in [(t, c) for t in tiers for c in sorted(cand)]:
+    cand = sorted(cand)[:limit]
+    before = pieces(net(st))
+    for (sq, lane, cross, slope), (_, cx, cz, d, p, on_square) in [(t, c) for t in tiers for c in cand]:
         if (sq and not on_square) or (sq, lane, cross, slope, cx, cz, d, p) in tried:
             continue
         tried.add((sq, lane, cross, slope, cx, cz, d, p))
@@ -359,7 +370,6 @@ def church(st):
         h = st.L["h"][ux, uz]
         if h.max() - h.min() > slope:
             continue
-        before = len(label(net(st))[1])
         trial = copy.copy(st)
         trial.street = st.street.copy()
         lanes = np.zeros((W, D), dtype=bool)
@@ -369,7 +379,7 @@ def church(st):
         lanes &= ~fm
         trial.street |= lanes
         trial.street &= ~fm                     # relaxed tiers: the lanes (squares) under the church are built over
-        if len(label(trial.street | (st.square & ~fm))[1]) != before:
+        if pieces(trial.street | (st.square & ~fm)) != before:
             continue
         carve(st, lanes, "street")
         st.street &= ~fm

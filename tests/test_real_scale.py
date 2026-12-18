@@ -145,9 +145,10 @@ COMPACT = {
         "8c4f942810e1b78167d2a9983ac312bb18e2ac9251b66bab0c0bf351c20a5e7d"),
 }
 # Re-recorded for MSCAI-29: at real scale the houses follow the pack's two design sets (old_town inside the Roman
-# wall, later_town outside) and old_town.place removes the plots under the landmarks (plan hash: plots, placed).
-REAL = {"barcelona/gotic256": ("2c557bf0f14202040dd0a10f8e90492a94748cdcaba74296189d7bbbe2f07fd0",
-                               "baec60f95ae9322020e68b6620c7a10f91119f69e8e78435e9eaa0be8bd26fc8")}
+# wall, later_town outside) and old_town.place removes the plots under the landmarks (plan hash: plots, placed);
+# again after the landmark search was capped to the nearest candidates and the temple got smaller fallbacks.
+REAL = {"barcelona/gotic256": ("552b2727417c9b5bfb52807c6fe76c46f062e290a370889d7ef357ede24133bf",
+                               "2d6c40afe7a7e34ab8576aa8d75206732c397e3f1aa95b5657deecbd594bc7bb")}
 
 
 def hashes(P, m):
