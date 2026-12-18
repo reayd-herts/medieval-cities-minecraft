@@ -38,9 +38,14 @@ def simulated(n=40, seed=0):
         r["panel"] = mean_score(res)
         rows.append(r)
         y = 0.8 * mean_score(res, TRUE) + 1 + rng.normal(0, 0.3)
-        ratings.append({"id": r["id"], "type": "house", "score": round(float(np.clip(y, 0, 10)), 1),
+        ratings.append({"id": r["id"], "type": "house", "likeness": likert(y), "quality": likert(10 - y),
                         "note": "too regular, windows repeat" if i == 3 else ""})
     return rows, ratings
+
+
+def likert(y):
+    """A 0-10 value as a 7-point Likert answer: rounded and clipped to 1-7."""
+    return int(np.clip(round(1 + 0.6 * y), 1, 7))
 
 
 def write_csv(path, rows):
@@ -68,6 +73,8 @@ def test_fit_recovers_heavy_judge(tmp_path):
     out = human.fit(tmp_path, pack, tmp_path / "simulated_ratings_round1.csv", tmp_path / "sample.csv")
     w = out["weights"]
     assert max(w, key=w.get) == "rhythm" and w["rhythm"] > 0.55 and abs(sum(w.values()) - 1) < 0.01
+    assert out["fitted_to"].startswith("likeness") and "quality_fit_information_only" in out
+    assert out["agreement_spearman_quality"]["rhythm"]["rho"] < 0                  # quality = the reverse here
     assert out["loo_rmse"]["human_weights"] < out["loo_rmse"]["equal_weights"]
     assert out["n"] == 40 and out["agreement_spearman"]["rhythm"]["rho"] > 0.6
     assert out["agreement_spearman"]["door"]["rho"] is None                    # constant judge: no ranking
@@ -115,10 +122,12 @@ def test_evolve_round2_and_compare(toy, tmp_path):
     meta = json.loads((tmp_path / "pages" / "round2" / f"{idx['items'][0]['id']}.json").read_text())
     assert meta["W"] <= 40 and meta["n"] > 100 and "front" in meta
     sample = list(csv.DictReader((tmp_path / "human_sample_barcelona_round2.csv").open()))
-    fake = [{"id": r["id"], "score": 8 if r["source"].startswith("round2") else 4, "note": ""} for r in sample]
+    fake = [{"id": r["id"], "likeness": 6 if r["source"].startswith("round2") else 3, "quality": 4, "note": ""}
+            for r in sample]
     write_csv(tmp_path / "simulated_ratings_round2.csv", fake)
     c = human.compare(tmp_path, tmp_path / "simulated_ratings_round2.csv")
-    assert c["pairs"] == 2 and c["round2_mean"] == 8 and c["better"] == 2
+    assert c["pairs"] == 2 and c["likeness"]["round2_median"] == 6 and c["likeness"]["better"] == 2
+    assert c["quality"]["better"] == 0 and c["quality"]["p"] == 1.0
 
 
 def test_rate_server_writes_csv(tmp_path):
@@ -133,15 +142,16 @@ def test_rate_server_writes_csv(tmp_path):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_port}"
     ids = [it["id"] for it in json.loads((ROOT / "tools/viewer/rate/round1/index.json").read_text())["items"]]
-    body = f'id,type,score,note\n{ids[0]},house,7,"nice, but ""flat"""\n{ids[1]},house,3,\n'.encode()
+    body = f'id,type,likeness,quality,note\n{ids[0]},house,7,5,"nice, but ""flat"""\n{ids[1]},house,3,2,\n'.encode()
     try:
         r = urllib.request.urlopen(urllib.request.Request(f"{url}/ratings?set=round1", body, method="POST"))
         assert json.loads(r.read())["n"] == 2
         rows = list(csv.DictReader((tmp_path / "human_ratings_barcelona_round1.csv").open()))
-        assert rows[0]["note"] == 'nice, but "flat"' and rows[1]["score"] == "3"
-        bad = urllib.request.Request(f"{url}/ratings?set=round1", b"id,score\nnope,5\n", method="POST")
-        with pytest.raises(urllib.error.HTTPError):
-            urllib.request.urlopen(bad)
+        assert rows[0]["note"] == 'nice, but "flat"' and rows[1]["likeness"] == "3" and rows[1]["quality"] == "2"
+        for b in (b"id,likeness,quality\nnope,5,5\n", f"id,likeness,quality\n{ids[0]},8,5\n".encode()):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(urllib.request.Request(f"{url}/ratings?set=round1", b, method="POST"))
+        assert json.loads(urllib.request.urlopen(f"{url}/status").read())["state"] == "idle"
         assert urllib.request.urlopen(f"{url}/tools/viewer/rate.html").status == 200
     finally:
         httpd.shutdown()
@@ -149,17 +159,18 @@ def test_rate_server_writes_csv(tmp_path):
 
 
 def test_elements_summary(tmp_path):
-    """Other parts: per-kind means, Spearman with the program measure and a 'what to change' list."""
+    """Other parts: per-kind medians and counts, Spearman with the program measure and a 'what to change' list."""
     rows = [{"id": f"e{i:02d}", "type": t, "map": "toy", "seed": 0, "x0": 0, "x1": 1, "z0": 0, "z1": 1,
              "measure": human.KINDS[t], "value": v} for i, (t, v) in enumerate(
         [("bridge", s) for s in (8, 12, 16, 20, 24)] + [("square", 300), ("square", 500)])]
     write_csv(tmp_path / "sample.csv", rows)
-    fake = [{"id": r["id"], "score": r["value"] / 4 if r["type"] == "bridge" else 5, "note": "too narrow"
-             if r["id"] == "e00" else ""} for r in rows]
+    fake = [{"id": r["id"], "likeness": r["value"] // 4 if r["type"] == "bridge" else 5, "quality": 4,
+             "note": "too narrow" if r["id"] == "e00" else ""} for r in rows]
     write_csv(tmp_path / "simulated_ratings_elements.csv", fake)
     out = human.elements(tmp_path, tmp_path / "simulated_ratings_elements.csv", tmp_path / "sample.csv")
     b = out["kinds"]["bridge"]
-    assert b["n"] == 5 and b["spearman_with_measure"]["rho"] == 1.0 and b["lowest"][0]["id"] == "e00"
+    assert b["n"] == 5 and b["likeness"]["spearman_with_measure"]["rho"] == 1.0 and b["lowest"][0]["id"] == "e00"
+    assert b["likeness"]["median"] == 4 and b["likeness"]["counts"]["2"] == 1 and b["quality"]["counts"]["4"] == 5
     md = (tmp_path / "human_ratings_barcelona_elements.md").read_text()
     assert "try larger values" in md and "too narrow" in md
 
@@ -174,9 +185,8 @@ def test_feedback_cli_simulated(tmp_path):
     fake = []
     for r in sample:
         res = {k: {"score": float(r[k])} for k in ("door", "walk", "earth", *human.QUALITY)}
-        y = float(np.clip(mean_score(res, TRUE) + rng.normal(0, 0.3), 0, 10))
-        fake.append({"id": r["id"], "score": round(y, 1),
-                     "note": ""})
+        y = float(mean_score(res, TRUE) + rng.normal(0, 0.3))
+        fake.append({"id": r["id"], "likeness": likert(y), "quality": likert(y), "note": ""})
     write_csv(tmp_path / "simulated_ratings_round1.csv", fake)
     pack = tmp_path / "city.json"
     shutil.copy(human.PACK, pack)

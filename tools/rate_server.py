@@ -6,10 +6,11 @@
         --generations 2 --pop 4 --maps gdmc21v_a"                                 # tests: short feedback step
 
 GET serves files from the repository root (as python3 -m http.server). POST /ratings?set=round1|round2|elements
-with the page's CSV (id,type,score,note) checks every id against tools/viewer/rate/<set>/index.json and every
-score against 0-10, writes <results>/human_ratings_barcelona_<set>.csv and runs the next step of
-generator/judging/human.py (round1: feedback; round2: compare; elements: elements); its printed summary is sent
-back to the page. Listens on 127.0.0.1 only.
+with the page's CSV (id,type,likeness,quality,note; two 7-point Likert answers) checks every id against
+tools/viewer/rate/<set>/index.json and every answer against 1-7, writes <results>/human_ratings_barcelona_<set>.csv
+and starts the next step of generator/judging/human.py in the background (round1: feedback; round2: compare;
+elements: elements). GET /status gives {"state": idle|running|done|failed, "summary": its printed output}; the
+page polls it. Listens on 127.0.0.1 only.
 """
 
 import argparse
@@ -19,6 +20,7 @@ import json
 import shlex
 import subprocess
 import sys
+import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,16 +32,28 @@ STEP = {"round1": "feedback", "round2": "compare", "elements": "elements"}
 
 
 def check(text, ids):
-    """Rows of a ratings CSV, checked; raises ValueError with the reason."""
+    """Rows of a ratings CSV (two 7-point Likert answers per item), checked; raises ValueError with the reason."""
     rows = list(csv.DictReader(io.StringIO(text)))
-    if not rows or not {"id", "score"} <= set(rows[0]):
-        raise ValueError("expected a CSV with columns id,score,note")
+    if not rows or not {"id", "likeness", "quality"} <= set(rows[0]):
+        raise ValueError("expected a CSV with columns id,type,likeness,quality,note")
     for r in rows:
         if r["id"] not in ids:
             raise ValueError(f"unknown id {r['id']!r}")
-        if not 0 <= float(r["score"]) <= 10:
-            raise ValueError(f"score {r['score']} for {r['id']} is outside 0-10")
+        for k in ("likeness", "quality"):
+            if r[k] not in {str(i) for i in range(1, 8)}:
+                raise ValueError(f"{k} {r[k]!r} for {r['id']} is not 1-7")
     return rows
+
+
+JOB = {"state": "idle", "summary": "", "set": ""}       # the one feedback run at a time (GET /status)
+LOCK = threading.Lock()
+
+
+def run_step(cmd, rnd):
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    with LOCK:
+        JOB.update(state="failed" if p.returncode else "done", set=rnd,
+                   summary=p.stdout[-6000:] + (f"\nFAILED:\n{p.stderr[-3000:]}" if p.returncode else ""))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -55,6 +69,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_GET(self):
+        if urlparse(self.path).path == "/status":
+            with LOCK:
+                return self.reply(200, json.dumps(JOB))
+        return super().do_GET()
+
     def do_POST(self):
         u = urlparse(self.path)
         rnd = parse_qs(u.query).get("set", ["round1"])[0]
@@ -68,18 +88,23 @@ class Handler(SimpleHTTPRequestHandler):
             rows = check(self.rfile.read(size).decode("utf-8"), {it["id"] for it in index["items"]})
         except (OSError, ValueError, KeyError) as e:
             return self.reply(400, f"ratings not saved: {e}", "text/plain")
+        with LOCK:
+            if JOB["state"] == "running":
+                return self.reply(409, "the feedback step is still running: wait for it", "text/plain")
         out = Path(self.results) / f"human_ratings_barcelona_{rnd}.csv"
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, ["id", "type", "score", "note"], extrasaction="ignore")
+            w = csv.DictWriter(f, ["id", "type", "likeness", "quality", "note"], extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
-        summary = ""
-        if self.feedback:
-            p = subprocess.run([sys.executable, str(HUMAN), STEP[rnd], "--results", str(self.results), *self.extra],
-                               capture_output=True, text=True, cwd=ROOT)
-            summary = p.stdout[-6000:] + (f"\nFAILED:\n{p.stderr[-3000:]}" if p.returncode else "")
-        self.reply(200, json.dumps({"written": str(out), "n": len(rows), "summary": summary}))
+        running = False
+        if self.feedback:                 # in the background: the page polls GET /status
+            with LOCK:
+                JOB.update(state="running", set=rnd, summary="")
+            cmd = [sys.executable, str(HUMAN), STEP[rnd], "--results", str(self.results), *self.extra]
+            threading.Thread(target=run_step, args=(cmd, rnd), daemon=True).start()
+            running = True
+        self.reply(200, json.dumps({"written": str(out), "n": len(rows), "running": running}))
 
 
 def main(argv=None):

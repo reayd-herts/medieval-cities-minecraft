@@ -82,7 +82,7 @@ Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must p
 
 ## Licences
 
-Code: to be decided by the author. Photographs: Wikimedia Commons, under the licence recorded for each file in the city's `assets.csv`. Map data © OpenStreetMap contributors (ODbL).
+Code: to be decided by the author. Photographs: Wikimedia Commons, under the licence recorded for each file in the city's `assets.csv`. The reference photographs on the rating page (`tools/viewer/rate/photos/barcelona/`, reduced copies) are only those under CC BY, CC BY-SA or in the public domain; author, licence and source of each are in `photos.json` and shown under each photograph and in the page's "Photograph credits". Map data © OpenStreetMap contributors (ODbL).
 
 ## Watch a city being built
 
@@ -103,7 +103,7 @@ Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and 
 
 ## Rate the houses
 
-The judging panel is checked by a person. 40 Barcelona houses, built on maps not used in training, are shown one at a time without their scores or where they came from. Give each a score from 0 to 10 (click a number or press 0–9, T for 10) and, if you like, a note. Ratings stay in the browser until saved.
+The judging panel is checked by a person. 40 Barcelona houses, built on maps not used in training, are shown one at a time without their scores or where they came from. Beside each one is a strip of reference photographs of the real Barcelona (the same for every item of a kind; click to enlarge). Answer two 7-point Likert questions, by clicking or with keys 1–7: Q1 likeness ("How much does this look like the Barcelona in the photographs?", 1 Not at all to 7 Exactly like it) and Q2 quality ("How well made is it as part of a city?", 1 Very poor to 7 Excellent), and, if you like, a note. Ratings stay in the browser until saved.
 
 Locally (saves straight into the repository and runs the feedback step):
 
@@ -111,11 +111,11 @@ Locally (saves straight into the repository and runs the feedback step):
 python3 tools/rate_server.py            # then open http://localhost:8000/tools/viewer/rate.html
 ```
 
-"Save to results/" writes `results/human_ratings_barcelona_round1.csv` and runs `python3 generator/judging/human.py feedback` (about 10 minutes): agreement with the judges (`results/human_check_barcelona.md`), judge weights fitted to the ratings (`cities/barcelona/city.json`, `judge_weights`), a second round of the house search with those weights (`results/human_round2_barcelona.md`) and a second, smaller rating set. Rate that one with `?set=round2`; saving it runs `human.py compare`.
+"Save to results/" writes `results/human_ratings_barcelona_round1.csv` (`id,type,likeness,quality,note`) and runs `python3 generator/judging/human.py feedback` in the background (about 10 minutes; the page shows progress and then the summary): agreement with the judges (`results/human_check_barcelona.md`), judge weights fitted to the likeness answers (`cities/barcelona/city.json`, `judge_weights`; a fit to quality is reported for information), a second round of the house search with those weights (`results/human_round2_barcelona.md`) and a second, smaller rating set. Rate that one with `?set=round2`; saving it runs `human.py compare`.
 
 On GitHub Pages (https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/rate.html): "Download ratings", put the file in `results/` under the name it has, and run `python3 generator/judging/human.py feedback` (round 1), `compare` (round 2) or `elements` (other parts).
 
-The other parts of the city (bridges, squares, walls and gates, streets, the aqueduct and whole cities) are rated the same way with `?set=elements` (one tab per kind). They have no evolution loop: `human.py elements` writes `results/human_ratings_barcelona_elements.md` with the mean per kind, the notes, how the scores follow a measure of each part (bridge span, square area, wall height, street width, aqueduct height) and what to change; settings are not changed automatically.
+The other parts of the city (bridges, squares, walls and gates, streets, the aqueduct and whole cities) are rated the same way with `?set=elements` (one tab per kind). They have no evolution loop: `human.py elements` writes `results/human_ratings_barcelona_elements.md` with the median and the count of each answer per kind and question, the notes, how the scores follow a measure of each part (bridge span, square area, wall height, street width, aqueduct height) and what to change; settings are not changed automatically.
 
 ## References
 

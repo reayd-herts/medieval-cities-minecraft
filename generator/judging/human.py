@@ -10,7 +10,8 @@ sample   About 40 houses, each built alone on its own plot from the unseen test 
          score range, generation-best genomes of the page-5 searches and random genomes (fixed seeds). The page
          gets only an opaque id and the blocks (tools/viewer/rate/round1/); genome, plot, source and every judge's
          score go to results/human_sample_barcelona_round1.csv.
-fit      The person's ratings (results/human_ratings_barcelona_round1.csv: id,score,note) against the panel and
+fit      The person's ratings (results/human_ratings_barcelona_round1.csv: id,type,likeness,quality,note; two
+         7-point Likert scales; weights are fitted to likeness, quality is reported) against the panel and
          each judge (Spearman, 95% bootstrap interval) -> results/human_check_barcelona.json/.md; weights on the
          four quality judges fitted to the ratings (non-negative least squares, normalised to sum 1; the gates
          still multiply) -> cities/barcelona/city.json "judge_weights". Targets are never changed: judges the
@@ -233,19 +234,24 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+LIKERT = {"likeness": ("Not at all", "Very little", "A little", "Somewhat", "Quite a lot", "Very much", "Exactly"),
+          "quality": ("Very poor", "Poor", "Below average", "Acceptable", "Good", "Very good", "Excellent")}
+
+
 def joined(ratings, sample_rows):
-    """Sample rows that were rated, with the person's score as "human" and the note; ids checked."""
+    """Sample rows rated on both 7-point Likert questions: "human" = likeness (what the judges measure: likeness
+    to the photographs' targets), "quality" = how well made; with the note. Ids and values checked."""
     by = {r["id"]: r for r in sample_rows}
     out = []
     for r in ratings:
-        if r.get("score", "") == "":
+        if r.get("likeness", "") in ("", None) or r.get("quality", "") in ("", None):
             continue
         if r["id"] not in by:
-            raise ValueError(f"rating for unknown house {r['id']!r}")
-        s = float(r["score"])
-        if not 0 <= s <= 10:
-            raise ValueError(f"score {s} for {r['id']} is outside 0-10")
-        out.append({**by[r["id"]], "human": s, "note": r.get("note", "")})
+            raise ValueError(f"rating for unknown item {r['id']!r}")
+        v = {k: int(r[k]) for k in LIKERT}
+        if not all(1 <= x <= 7 for x in v.values()):
+            raise ValueError(f"ratings {v} for {r['id']} are outside 1-7")
+        out.append({**by[r["id"]], "human": v["likeness"], "quality": v["quality"], "note": r.get("note", "")})
     return out
 
 
@@ -308,11 +314,13 @@ def fit(res=RES, pack=PACK, ratings=None, sample_path=None, save=True):
                   read_csv(sample_path or res / sample_name("round1")))
     if len(rows) < 5:
         raise ValueError(f"{len(rows)} rated houses: at least 5 are needed")
-    y = num(rows, "human")
+    y, yq = num(rows, "human"), num(rows, "quality")
     rng = np.random.default_rng(SEED)
     agree = {k: spearman_ci(num(rows, k), y, rng) for k in ("panel", *JUDGES)}
+    agree_q = {k: spearman_ci(num(rows, k), yq, rng) for k in ("panel", *JUDGES)}
     X = design(rows)
-    f = fit_weights(X, y)
+    f = fit_weights(X, y)                      # likeness: used in round 2
+    fq = fit_weights(X, yq)                    # quality: for information only
     w = f["weights"]
     yh = f["intercept"] + X @ np.array([f["coef"][q] for q in QUALITY])
     resid = y - yh
@@ -327,7 +335,9 @@ def fit(res=RES, pack=PACK, ratings=None, sample_path=None, save=True):
              for q in QUALITY}
     odd = [{"id": r["id"], "human": r["human"], "fitted": round(float(p), 2), "panel": float(r["panel"]),
             "note": r["note"]} for r, p, e in zip(rows, yh, resid) if abs(e) > 2 * sd]
-    out = {"city": CITY, "n": len(rows), "agreement_spearman": agree, **f, "flags": flags,
+    out = {"city": CITY, "n": len(rows), "fitted_to": "likeness (1-7)", "agreement_spearman": agree,
+           "agreement_spearman_quality": agree_q, **f,
+           "quality_fit_information_only": {k: fq[k] for k in ("weights", "loo_rmse", "collapsed")}, "flags": flags,
            "notes_by_judge": {q: v for q, v in notes.items() if v}, "large_residuals": odd,
            "human_weighted_panel_rho": spearman_ci(design(rows) @ np.array(list(w.values())), y, rng),
            "ratings": str(ratings or res / ratings_name("round1"))}
@@ -355,17 +365,23 @@ def fmt(a):
 
 def check_md(o):
     L = [f"# Human check of the judging panel, {o['city'].capitalize()} (MSCAI-26)", "",
-         f"One person rated {o['n']} houses blind (0-10). Spearman rank correlation with the panel and each judge, "
-         "95% bootstrap interval (2000 resamples):", "", "| Judge | rho [95% CI] |", "|---|---|"]
-    L += [f"| {k} | {fmt(a)} |" for k, a in o["agreement_spearman"].items()]
+         f"One person rated {o['n']} houses blind on two 7-point Likert scales: likeness (how much it looks like "
+         "the Barcelona in the photographs) and quality (how well made as part of a city). Spearman rank "
+         "correlation with the panel and each judge, 95% bootstrap interval (2000 resamples):", "",
+         "| Judge | likeness: rho [95% CI] | quality: rho [95% CI] |", "|---|---|---|"]
+    L += [f"| {k} | {fmt(a)} | {fmt(o['agreement_spearman_quality'][k])} |" for k, a in o["agreement_spearman"].items()]
     L += ["", "## Weights fitted to the ratings", "",
-          "Non-negative least squares on gate x judge score with a free intercept, normalised to sum 1. "
-          "Leave-one-out RMSE (0-10 scale):", "",
+          "Fitted to the likeness score (the judges measure likeness to the photographs' targets); these weights "
+          "drive round 2. Non-negative least squares on gate x judge score with a free intercept, normalised to sum "
+          "1. Leave-one-out RMSE (Likert points):", "",
           "| | " + " | ".join(QUALITY) + " | LOO RMSE |", "|---|" + "---|" * (len(QUALITY) + 1),
           "| equal (panel) | " + " | ".join("0.25" for _ in QUALITY) + f" | {o['loo_rmse']['equal_weights']:.2f} |",
           "| fitted | " + " | ".join(f"{o['weights'][q]:.2f}" for q in QUALITY)
           + f" | {o['loo_rmse']['human_weights']:.2f} |", "",
-          f"Human-weighted panel against the ratings: rho {fmt(o['human_weighted_panel_rho'])}."]
+          "| fitted to quality (information only) | " + " | ".join(
+              f"{o['quality_fit_information_only']['weights'][q]:.2f}" for q in QUALITY)
+          + f" | {o['quality_fit_information_only']['loo_rmse']['human_weights']:.2f} |", "",
+          f"Human-weighted panel against the likeness ratings: rho {fmt(o['human_weighted_panel_rho'])}."]
     if o["collapsed"]:
         L += ["", "**The ratings follow none of the quality judges: weights left equal.**"]
     nz = [q for q in QUALITY if o["weights"][q] > 0]
@@ -455,26 +471,36 @@ def evolve(res=RES, pages=PAGES, pack=PACK, train=None, test=None, seeds=SEEDS, 
 
 
 def compare(res=RES, ratings=None, sample_path=None):
-    """The person's round-2 ratings: mean score of round-1 against round-2 houses, Wilcoxon paired by plot."""
+    """The person's round-2 ratings: round-1 against round-2 houses on likeness and quality, Wilcoxon paired by
+    plot."""
     res = Path(res)
     rows = joined(read_csv(ratings or res / ratings_name("round2")),
                   read_csv(sample_path or res / sample_name("round2")))
     by = {}
     for r in rows:
-        by.setdefault(r["pair"], {})[r["source"].split(" ")[0]] = r["human"]
+        by.setdefault(r["pair"], {})[r["source"].split(" ")[0]] = r
     pairs = [p for p in by.values() if len(p) == 2]
     if not pairs:
         raise ValueError("no plot has both of its houses rated")
-    a, b = [p["round1"] for p in pairs], [p["round2"] for p in pairs]
-    out = {"city": CITY, "pairs": len(pairs), "round1_mean": round(float(np.mean(a)), 3),
-           "round2_mean": round(float(np.mean(b)), 3), **paired(a, b)}
+    out = {"city": CITY, "pairs": len(pairs)}
+    for k, name in (("human", "likeness"), ("quality", "quality")):
+        a, b = [p["round1"][k] for p in pairs], [p["round2"][k] for p in pairs]
+        out[name] = {"round1_median": float(np.median(a)), "round2_median": float(np.median(b)),
+                     "round1_mean": round(float(np.mean(a)), 3), "round2_mean": round(float(np.mean(b)), 3),
+                     **paired(a, b)}
     (res / f"human_compare_{CITY}_round2.json").write_text(json.dumps(out, indent=1))
-    md = (f"# Round 2 check by the person, {CITY.capitalize()} (MSCAI-26)\n\n{len(pairs)} unseen plots, each with "
-          f"the round-1 and the round-2 house, rated blind. Mean score: round 1 {out['round1_mean']:.2f}, round 2 "
-          f"{out['round2_mean']:.2f}; round 2 better on {out['better']}, worse on {out['worse']} plots; Wilcoxon "
-          f"signed-rank p = {out['p']:.3g}, rank-biserial r = {out['rank_biserial']:+.2f}.\n")
-    (res / f"human_compare_{CITY}_round2.md").write_text(md)
-    print(md)
+    md = [f"# Round 2 check by the person, {CITY.capitalize()} (MSCAI-26)", "",
+          f"{len(pairs)} unseen plots, each with the round-1 and the round-2 house, rated blind on two 7-point "
+          "Likert scales. Wilcoxon signed-rank test paired by plot.", "",
+          "| Question | round 1 median (mean) | round 2 median (mean) | better / worse | p | rank-biserial r |",
+          "|---|---|---|---|---|---|"]
+    for name in ("likeness", "quality"):
+        o = out[name]
+        md.append(f"| {name} | {o['round1_median']:g} ({o['round1_mean']:.2f}) | {o['round2_median']:g} "
+                  f"({o['round2_mean']:.2f}) | {o['better']} / {o['worse']} | {o['p']:.3g} | "
+                  f"{o['rank_biserial']:+.2f} |")
+    (res / f"human_compare_{CITY}_round2.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
     return out
 
 
@@ -610,50 +636,54 @@ def sample_elements(res=RES, pages=PAGES, maps=None, seed=0):
 
 
 def elements(res=RES, ratings=None, sample_path=None):
-    """Ratings of the other parts: per kind the mean, the notes, Spearman with the program measure, and what to
-    change (the lowest-rated items with their notes). Suggestions only: no setting is changed."""
+    """Ratings of the other parts: per kind the median and the count of each answer for both questions, the
+    notes, Spearman with the program measure, and what to change (the lowest-rated items with their notes).
+    Suggestions only: no setting is changed."""
     res = Path(res)
-    by = {r["id"]: r for r in read_csv(sample_path or res / sample_name("elements"))}
-    rated = []
-    for r in read_csv(ratings or res / ratings_name("elements")):
-        if r.get("score", "") == "":
-            continue
-        if r["id"] not in by:
-            raise ValueError(f"rating for unknown item {r['id']!r}")
-        rated.append({**by[r["id"]], "human": float(r["score"]), "note": r.get("note", "")})
+    rated = joined(read_csv(ratings or res / ratings_name("elements")),
+                   read_csv(sample_path or res / sample_name("elements")))
     rng = np.random.default_rng(SEED)
     out = {"city": CITY, "n": len(rated), "kinds": {}}
     for kind in KINDS:
         rs = [r for r in rated if r["type"] == kind]
         if not rs:
             continue
-        y, v = num(rs, "human"), num(rs, "value")
-        low = sorted(rs, key=lambda r: r["human"])[:3]
-        out["kinds"][kind] = {
-            "n": len(rs), "mean": round(float(y.mean()), 2),
-            "sd": round(float(y.std(ddof=1)), 2) if len(rs) > 1 else None,
-            "measure": KINDS[kind],
-            "spearman_with_measure": spearman_ci(v, y, rng) if len(rs) >= 4 else {"rho": None, "note": "under 4 rated"},
-            "notes": [f"{r['id']} ({r['human']:g}): {r['note']}" for r in rs if r["note"]],
-            "lowest": [{"id": r["id"], "score": r["human"], "map": r["map"], "value": float(r["value"]),
-                        "note": r["note"]} for r in low]}
+        v = num(rs, "value")
+        k = {"n": len(rs), "measure": KINDS[kind]}
+        for col, q in (("human", "likeness"), ("quality", "quality")):
+            y = num(rs, col)
+            k[q] = {"median": float(np.median(y)), "counts": {str(i): int((y == i).sum()) for i in range(1, 8)},
+                    "spearman_with_measure": spearman_ci(v, y, rng) if len(rs) >= 4 else
+                    {"rho": None, "note": "under 4 rated"}}
+        k["notes"] = [f"{r['id']} ({r['human']}/{r['quality']}): {r['note']}" for r in rs if r["note"]]
+        k["lowest"] = [{"id": r["id"], "likeness": r["human"], "quality": r["quality"], "map": r["map"],
+                        "value": float(r["value"]), "note": r["note"]}
+                       for r in sorted(rs, key=lambda r: r["human"] + r["quality"])[:3]]
+        out["kinds"][kind] = k
     (res / f"human_ratings_{CITY}_elements.json").write_text(json.dumps(out, indent=1))
     L = [f"# Ratings of the other parts of the city, {CITY.capitalize()} (MSCAI-26)", "",
-         f"{out['n']} items rated blind (0-10), built by make_city.py on unseen maps. Suggestions only: no "
-         "generator setting is changed from these ratings.", "",
-         "| Part | n | mean (SD) | program measure | Spearman with the measure [95% CI] |", "|---|---|---|---|---|"]
+         f"{out['n']} items rated blind on two 7-point Likert scales (likeness to the photographs; quality as part "
+         "of a city), built by make_city.py on unseen maps. Medians and the count of each answer 1-7. Suggestions "
+         "only: no generator setting is changed from these ratings.", "",
+         "| Part | n | likeness median | likeness 1-7 | quality median | quality 1-7 | program measure | "
+         "Spearman with the measure: likeness, quality |", "|---|---|---|---|---|---|---|---|"]
+    sp = lambda a: fmt(a) if "ci95" in a else a.get("note", "")  # noqa: E731
     for kind, k in out["kinds"].items():
-        sp = k["spearman_with_measure"]
-        L.append(f"| {kind} | {k['n']} | {k['mean']:.1f} ({k['sd'] if k['sd'] is not None else '-'}) | "
-                 f"{k['measure']} | {fmt(sp) if 'ci95' in sp else sp.get('note', '')} |")
+        L.append(f"| {kind} | {k['n']} | {k['likeness']['median']:g} | "
+                 f"{' '.join(map(str, k['likeness']['counts'].values()))} | {k['quality']['median']:g} | "
+                 f"{' '.join(map(str, k['quality']['counts'].values()))} | {k['measure']} | "
+                 f"{sp(k['likeness']['spearman_with_measure'])}; {sp(k['quality']['spearman_with_measure'])} |")
     L += ["", "## What to change (lowest-rated parts first)", ""]
-    for kind, k in sorted(out["kinds"].items(), key=lambda t: t[1]["mean"]):
-        sp = k["spearman_with_measure"].get("rho")
-        hint = "" if sp is None or abs(sp) < 0.3 else (
-            f" Scores rise with {k['measure']} (rho {sp:+.2f}): try larger values." if sp > 0 else
-            f" Scores fall as {k['measure']} rises (rho {sp:+.2f}): try smaller values.")
-        L.append(f"- **{kind}** (mean {k['mean']:.1f}).{hint} Lowest: " + "; ".join(
-            f"{r['id']} on {r['map']} ({r['score']:g}, {k['measure']} {r['value']:g})"
+    for kind, k in sorted(out["kinds"].items(), key=lambda t: t[1]["likeness"]["median"] + t[1]["quality"]["median"]):
+        hints = []
+        for q in ("likeness", "quality"):
+            rho = k[q]["spearman_with_measure"].get("rho")
+            if rho is not None and abs(rho) >= 0.3:
+                hints.append(f"{q} rises with {k['measure']} (rho {rho:+.2f}): try larger values" if rho > 0 else
+                             f"{q} falls as {k['measure']} rises (rho {rho:+.2f}): try smaller values")
+        L.append(f"- **{kind}** (medians: likeness {k['likeness']['median']:g}, quality {k['quality']['median']:g})."
+                 + (" " + "; ".join(hints) + "." if hints else "") + " Lowest: " + "; ".join(
+            f"{r['id']} on {r['map']} ({r['likeness']}/{r['quality']}, {k['measure']} {r['value']:g})"
             + (f": {r['note']}" if r["note"] else "") for r in k["lowest"]))
     L += ["", "## Notes", ""] + [f"- {kind}: {n}" for kind, k in out["kinds"].items() for n in k["notes"]]
     (res / f"human_ratings_{CITY}_elements.md").write_text("\n".join(L) + "\n")
@@ -661,9 +691,48 @@ def elements(res=RES, ratings=None, sample_path=None):
     return out
 
 
+# ---------------------------------------------------------------- reference photographs for the page
+
+PHOTO_ASSETS = {"house": ("09", "10", "11"), "bridge": ("19",), "square": ("16", "17"), "wall": ("05", "06", "07"),
+                "street": ("08",), "aqueduct": ("20a",), "city": ("04", "02")}
+FREE = ("CC BY ", "CC BY-SA ", "Public domain")   # licences that allow copying with credit; not NC, ND or unknown
+
+
+def photos(pages=PAGES, per_type=4, px=1200, thumb=240):
+    """Copy Barcelona reference photographs into <pages>/photos/barcelona/ (at most px on the long side, JPEG q85;
+    thumb_<name> at most `thumb`) with photos.json: per element type up to per_type photos with caption, author,
+    licence and source."""
+    from PIL import Image
+    C = citypack.load(CITY, for_tuning=True)
+    out = Path(pages) / "photos" / CITY
+    out.mkdir(parents=True, exist_ok=True)
+    index, skipped = {}, []
+    for kind, assets in PHOTO_ASSETS.items():
+        index[kind] = []
+        for a in assets:
+            for ph in C["photos"](a):
+                if not (ph["licence"] + " ").startswith(FREE):
+                    skipped.append(f"{ph['path'].name} ({ph['licence']})")
+                    continue
+                if len(index[kind]) >= per_type:
+                    break
+                name = Path(ph["path"]).stem[:60] + ".jpg"
+                im = Image.open(ph["path"]).convert("RGB")
+                im.thumbnail((px, px))
+                im.save(out / name, quality=85, optimize=True)
+                im.thumbnail((thumb, thumb))
+                im.save(out / ("thumb_" + name), quality=80, optimize=True)
+                index[kind].append({"file": name, **{k: ph[k] for k in ("caption", "author", "licence", "source")}})
+    (out / "photos.json").write_text(json.dumps(index, indent=1, ensure_ascii=False))
+    size = sum(f.stat().st_size for f in out.iterdir())
+    print(f"{sum(map(len, index.values()))} photos -> {out} ({size / 1e6:.1f} MB); skipped: {skipped or 'none'}")
+    return index
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements"])
+    a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
+                                       "photos"])
     a.add_argument("--ratings", help="ratings CSV (id,score,note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -683,6 +752,8 @@ def main(argv=None):
         return sample_elements(res, pages, o.maps)
     if o.cmd == "elements":
         return elements(res, o.ratings)
+    if o.cmd == "photos":
+        return photos(pages)
     if o.cmd in ("fit", "feedback"):
         fit(res, o.pack, o.ratings)
     if o.cmd in ("evolve", "feedback"):
