@@ -7,12 +7,104 @@
  ],
  "centre_source": "Peristyle, style_reference/split/scripts/osm_draw.py",
  "roman": true,
- "layout": "to measure",
+ "layout": {
+  "core": [
+   96,
+   80
+  ],
+  "core_min": 0.5,
+  "forum": [
+   24,
+   18
+  ],
+  "drop": 0.5,
+  "block_t": [
+   580,
+   1391
+  ],
+  "depth": [
+   15,
+   22
+  ],
+  "frontage": [
+   5,
+   8
+  ],
+  "square_area": [
+   156,
+   730
+  ],
+  "floors": {
+   "1": 0.073,
+   "2": 0.091,
+   "3": 0.273,
+   "4": 0.4,
+   "5": 0.127,
+   "6": 0.036
+  },
+  "materials": [
+   "sandstone",
+   "sandstone",
+   "clay_grey",
+   "clay_white",
+   "clay_yellow"
+  ],
+  "pitched": 0.8,
+  "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+  "targets": {
+   "block_area_median": 401.5,
+   "footprint_short_median": 10.9,
+   "footprint_long_median": 18.4,
+   "floors_median": 4.0,
+   "square_area_median": 540.7,
+   "street_share": 0.256,
+   "direction_entropy": 3.77
+  },
+  "targets_n": {
+   "buildings": 325,
+   "floors": 55,
+   "blocks": 92,
+   "squares": 15
+  }
+ },
  "photos": "split/assets",
- "build": {},
+ "build": {
+  "wall_h": 20,
+  "tower_h": 24,
+  "tower_round": false,
+  "gate_towers": true,
+  "wall_walk": true
+ },
  "outer_wall": {
   "enabled": false
  },
  "aqueduct": {},
- "held_out": true
+ "held_out": true,
+ "layout_source": "generator/profiles/split.json, derived by city_stats.derive from style_reference/med_towns/split/osm.json (MSCAI-16, final test only)",
+ "build_source": "Diocletian's Palace: wall about 20 m (sources give 20 to nearly 30 m), square corner towers, two towers at each land gate (docs/roman_town.md [7, 10, 11]); 1 block = 1 m",
+ "house_targets": {
+  "source": "by eye from nine photographs: asset 09_facades (House in Split's Old Town, Trg braće Radića (Voćni trg), panoramio 5), asset 08_streets (A Corner in Split, Narrow street, Diocletian Palace Street, Old Town P1080851, Historical Complex Part2 025) and asset 22_lighting (Riva under night); 1 block = 1 m; final test only, not used for tuning",
+  "ground_floor": 4.5,
+  "storey": 3.5,
+  "bay": 4,
+  "balcony_share": 0.05,
+  "long_balcony_share": 0.0,
+  "shop_share": 0.7,
+  "shutter_share": 0.9,
+  "distinct_floors": 0.6,
+  "lit_level": 8,
+  "lamp_spacing_min": 4,
+  "notes": {
+   "ground_floor": "ground floors about 4 to 5 m, shop doors with awnings and stone frames, no tall arcades (Voćni trg, panoramio 5, Old Town P1080851)",
+   "storey": "upper storeys about 3 to 3.5 m; a three-storey house with dormer is about 12 m to the eaves (panoramio 5, Voćni trg, House in Split's Old Town)",
+   "bay": "few windows, about one every 3.5 to 5 m and not in strict columns (panoramio 5: two per floor on about 9 m; Voćni trg right-hand house)",
+   "balcony_share": "balconies rare: one small iron balcony on the dormer and one at the corner on Voćni trg, a window basket at A Corner in Split, one in Diocletian Palace Street; about 1 window in 20",
+   "long_balcony_share": "no balcony along a whole front in the nine photographs",
+   "shop_share": "shop fronts on most ground floors (Voćni trg, panoramio 5, Old Town P1080851, Narrow street restaurants); plain doors at A Corner in Split and Historical Complex",
+   "shutter_share": "green louvred shutters on nearly every window (Voćni trg, panoramio 5, House in Split's Old Town, Old Town P1080851, Historical Complex)",
+   "distinct_floors": "windows do not line up from floor to floor on the rebuilt stone houses (Voćni trg right-hand house, panoramio 5); more variety than Florence",
+   "lit_level": "iron wall lanterns on brackets at about first-floor level (A Corner in Split, Narrow street); no measurement, kept equal to Barcelona",
+   "lamp_spacing_min": "kept equal to Barcelona; about one lantern per house front where seen"
+  }
+ }
 }
