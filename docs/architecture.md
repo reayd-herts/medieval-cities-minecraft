@@ -917,6 +917,8 @@ in blocks is now in metres; bpm 1 is unchanged (the compact and real-scale hash 
   merlons 1 m; tower-room walls 1 m thick; doors 2 m high cut through the thick walls; arrow slits 2 m high through
   the wall; the gate towers' stair door through the wall. Bridges: span 9 m, piers 2 m, arch clearance 4 m, parapet
   1 m over the deck.
+  At bpm 2 a bridge whose street the Roman wall cuts from the network is dropped with that street (city.py); on
+  barcelona m1024_08 two such stubs failed the one-network check.
 - **Street furniture.** Trees and fountains are drawn at 2 × 2 × 2 per block (`gotic_furniture.scaled`; slabs, water
   and flowers keep one block's height); distances and square areas are in metres (tree, bench, terrace, planter,
   bin, container spacing; junction and wide-street tests). Lamp spacing, the paving-light lattice and the light
