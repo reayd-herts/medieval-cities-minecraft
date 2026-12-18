@@ -896,3 +896,49 @@ his answer to the sample.
   `JITTER`, the gate-lane offsets) and the real-scale wall, bridge and aqueduct details (tower room walls, arrow slits,
   gate clearance, bridge pier spacing 9 and arch clearance, aqueduct channel) are still in blocks: at bpm 2 they come
   out at half size. The viewer export stores y as uint8; at bpm 2 tall landmarks pass 255 (see the MSCAI-31 report).
+
+## 19. The whole city at 2 blocks per metre (MSCAI-32)
+
+The student approved a full rebuild at 2 blocks per metre after the MSCAI-31 sample. Everything that section 18 left
+in blocks is now in metres; bpm 1 is unchanged (the compact and real-scale hash tests and the slow suite pass).
+
+- **Plan (city.py).** A street setting `bpm` (set by `citypack.per_metre`, which also sets the aqueduct's) multiplies
+  gotic's cell constants used by the plan, without touching the frozen gotic.py: `JITTER`, `SQUARE_SPACING`, the
+  gate-lane offsets (±40 and ±12), `BRIDGE_MIN_W`, the squares' margins and least side, `land_path`'s pad; its
+  areas `MIN_PLOT`, `SLIVER` and `MIN_BLOCK` by bpm squared. gotic.cut's `MIN_LANE` (6 cells) is still in cells.
+- **Aqueduct.** Setting `bpm` multiplies `CASTELLUM`, `GATE_NEAR`, `RAISE`, `EDGE`, `STREET_CLEAR` (and the clear
+  height over streets), the castellum (5 × 5), fountain (9 × 9), reservoir (13 × 13), the arcade threshold (3 m) and
+  the piers (1 m: two cells along the route). Before, at bpm 2 the doubled ring lane filled the 8-cell band in which
+  the castellum must stand ("no site for a castellum"). The channel itself is still one cell (0.5 m) wide.
+- **Landmarks' sites (old_town.py).** `church_dims` also scales the site search: terrain range (`CHURCH_SLOPE` and
+  the relaxed tiers' ranges; the map's heights are doubled), lane width, the square a church may face (an area),
+  the candidate count; `rect_site`'s terrain range. On `m1024_06` both parish churches are found again.
+- **Wall and bridges (real_scale.py, `real_scale.bpm(st)`).** Gate clearance 6 m; parapets, inner parapet and
+  merlons 1 m; tower-room walls 1 m thick; doors 2 m high cut through the thick walls; arrow slits 2 m high through
+  the wall; the gate towers' stair door through the wall. Bridges: span 9 m, piers 2 m, arch clearance 4 m, parapet
+  1 m over the deck.
+- **Street furniture.** Trees and fountains are drawn at 2 × 2 × 2 per block (`gotic_furniture.scaled`; slabs, water
+  and flowers keep one block's height); distances and square areas are in metres (tree, bench, terrace, planter,
+  bin, container spacing; junction and wide-street tests). Lamp spacing, the paving-light lattice and the light
+  model stay in blocks (light falls one level per block), so every street is lit as before; the wall lanterns hang
+  2 blocks higher at bpm 2 (about 2.5 m), lamp posts are not scaled.
+- **Houses.** Back and courtyard walls get windows at bpm 2 (`house_detail.facade`), old-town windows are 2 wide and
+  4 or 5 high (per house).
+- **Old-town material (M2).** The Barri Gòtic photographs (07, 08, 13, 14, 15) show warm sandstone ashlar of mixed
+  tone, not one grey block. At bpm 2 the old-town walls are a weighted mix drawn stone by stone
+  (`house_detail.ashlar`: courses one block high, stones 2 or 3 blocks long, joints offset per course, a stable hash,
+  no random stream): pack `styles.old_town.build.wall_mix` (white terracotta 55, light grey terracotta 20, cut
+  sandstone 10, packed mud 10, andesite 5; the choice and the photographs are in the pack's notes). The ground floor
+  keeps a 1 m stone plinth and then larger stones; the cathedral, parish churches and palace are relaid with the same
+  mix. Streets and squares inside the Roman wall are relaid in a warmer flagstone mix (pack
+  `real_scale.build.paving_mix`; stairs, paving lights and the squares' stone-brick grid kept). New blocks
+  `mud_bricks`, `packed_mud` and `tuff` (Java 1.19+, not behind a feature flag in 1.20.4; tuff bricks are, and are not
+  used) are in the palette, the colours, the world writer and the viewer. Mixes apply at bpm > 1 only, so the
+  rated 1 block = 1 m builds keep their blocks. The later town is unchanged.
+- **Detail judge (M3).** The target share is set at 1 block = 1 m. Detail is lines one block thick, which have bpm
+  times the cells on a façade of bpm squared times the cells, so the target and its tolerance divide by bpm (35% is
+  17.5% at bpm 2; `tests/test_bpm.py`: the default old-town house scores 19% against 18%, later-town 32% against 20%).
+- **Viewer.** The export shifts y down (`y_offset` in the .json) when a build reaches y 254 (heights are uint8);
+  `&win=x0,z0,w,d` draws a window of a large export (blocks.js `crop`); `export_viewer.py --bpm2 CITY MAP` builds and
+  exports one city at bpm 2 with its index entry in `data/entries/` (time, memory, landmarks, wall walk, places to
+  look at), `--merge` adds the entries to `index.json` (labelled "2x").

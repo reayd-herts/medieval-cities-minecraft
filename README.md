@@ -102,6 +102,8 @@ python3 -m http.server 8000             # from the repository root; open http://
 
 Maps the build fails on are listed in `index.json` with the error, marked "(failed)" in the map picker and in the gallery. `full` (576 × 464) is not exported: block coordinates are stored as one byte.
 
+**Builds at 2 blocks per metre (MSCAI-32).** `python3 tools/export_viewer.py --bpm2 barcelona m1024_06` builds one city on a 1024 map (the 512 maps doubled, `tools/upsample_map.py`) at 2 blocks per metre (about 10 minutes and 10 GB of memory) and exports it; `python3 tools/export_viewer.py --merge` adds it to the picker, where its map reads `m1024_06 (2x)`. A whole 2x city is 6 to 9 million visible blocks: a slow computer draws it at a frame or two a second. `&win=x0,z0,w,d` in the address draws only that window of the map (map cells), e.g. `index.html#barcelona/m1024_06` then `?data=barcelona_m1024_06_s0&win=300,300,320,320`.
+
 Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/`, a top-down picture of every city on every map (each opens that build in the viewer) and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.
 
 ### Minecraft textures (local only)
