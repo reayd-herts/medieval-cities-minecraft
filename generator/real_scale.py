@@ -213,6 +213,84 @@ def square_steps(m, st, hs):
     return n
 
 
+SPAN = 9              # pier to pier along a bridge
+PIER = 2              # pier thickness along the bridge
+ARCH_CLEAR = 4        # least height of an arch's crown over the water
+
+
+def bridge_mask(st, b):
+    from gotic import stamp
+    return stamp(st.L["h"].shape, b["cells"], b["w"])
+
+
+def deck(st, b):
+    """(cells, deck level) of one bridge: level with the higher bank, and high enough for its arches."""
+    mask = bridge_mask(st, b) & (st.street | st.square)
+    L = st.L
+    ends = [b["cells"][0], b["cells"][-1]]
+    y = max([int(L["h"][e]) for e in ends] + [int(L["h_w"][mask & L["water"]].max()) + ARCH_CLEAR + 1
+                                              if (mask & L["water"]).any() else 0])
+    return np.nonzero(mask), y
+
+
+def bridges(m, st, hs):
+    """Stone arch bridges on city.plan's straight bridges: piers PIER thick every SPAN cells standing in the
+    water from the river bed, between them an arch (spandrel filled from the curve up to the deck), a parapet
+    on each side (pave's low wall over the water beside the deck, carried on to the banks here)."""
+    L = st.L
+    W, D = hs.shape
+    arches = piers = 0
+    for b in getattr(st, "bridges", ()):
+        cells = b["cells"]
+        (_, _), y = deck(st, b)
+        ax = (int(np.sign(cells[-1][0] - cells[0][0])), int(np.sign(cells[-1][1] - cells[0][1])))
+        across = (abs(ax[1]), abs(ax[0]))
+        half = (b["w"] - 1) // 2, b["w"] // 2
+        wet = [i for i, c in enumerate(cells) if L["water"][c]]
+        if not wet:
+            continue
+        i0, i1 = wet[0], wet[-1]
+        n = i1 - i0 + 1
+        k = max(1, round(n / SPAN))                     # arches across the water
+        edges = [i0 + round(j * n / k) for j in range(k + 1)]
+        pier_at = set()
+        for e in edges[1:-1]:
+            pier_at |= {e - 1, e} if PIER == 2 else {e}
+        water_top = int(L["h_w"][tuple(np.array([cells[i] for i in wet]).T)].max())
+        for i, c in enumerate(cells):
+            # the arch below this cell: distance to the nearest arch springing
+            j = max(e for e in edges if e <= max(i, i0)) if i >= i0 else i0
+            nxt = min([e for e in edges if e > j] + [i1 + 1])
+            span = max(1, nxt - j)
+            t = (i - j + 0.5) / span
+            under = water_top + 1 + int(round((y - 2 - water_top - 1) * (4 * t * (1 - t)) ** 0.5)) \
+                if i0 <= i <= i1 else None
+            for o in range(-half[0], half[1] + 1):
+                x, z = c[0] + across[0] * o, c[1] + across[1] * o
+                if not (0 <= x < W and 0 <= z < D):
+                    continue
+                g = int(L["h"][x, z])
+                if i in pier_at:
+                    lo = g + 1
+                elif under is not None and L["water"][x, z]:
+                    lo = max(under, g + 1)
+                else:
+                    lo = g + 1
+                for yy in range(lo, y):
+                    m.set(x, yy, z, "stonebrick", 0)
+            for o in (-half[0] - 1, half[1] + 1):        # parapets on both sides, the whole length
+                x, z = c[0] + across[0] * o, c[1] + across[1] * o
+                if 0 <= x < W and 0 <= z < D and not (st.street | st.square)[x, z]:
+                    g = int(L["h"][x, z])
+                    lo = g + 1 if not L["water"][x, z] else (y if i not in pier_at else g + 1)
+                    for yy in range(min(lo, y), y + 1):
+                        m.set(x, yy, z, "stonebrick", 0)
+                    m.set(x, y + 1, z, "cobblestone_wall", 0)
+        arches += k
+        piers += k - 1
+    return {"n": len(getattr(st, "bridges", ())), "arches": arches, "piers": piers}
+
+
 # ---------------------------------------------------------------------------------------------- measures
 
 
@@ -302,8 +380,9 @@ def square_measures(P, hs):
 
 
 def bridge_measures(P, m):
-    """Straightness (M5): a bridge is the street cells over one stretch of water; it is straight when its cells
-    fill the rectangle round them (one span axis, no corners: fill >= 0.9). Arch count from the build log."""
+    """Straightness (M5): a bridge is the street cells over one stretch of water (at least 3 cells); it is straight
+    when its cells lie on one line along x or z (the narrower side of the rectangle round them at most 8, the widest
+    street, a Roman main street, plus one) and fill at least half of that rectangle. Arch count from the build log."""
     st = P["state"]
     lab, sizes, _ = label(st.street & st.L["water"])
     rows = []
@@ -311,9 +390,9 @@ def bridge_measures(P, m):
         if len(cells) < 3:
             continue
         (a, b), (c, d) = cells.min(0), cells.max(0)
-        rows.append(len(cells) / ((c - a + 1) * (d - b + 1)))
-    return {"n": len(rows), "straight_share": round(float(np.mean([r >= 0.9 for r in rows])), 3) if rows else None,
-            "fill_median": round(float(np.median(rows)), 3) if rows else None,
+        rows.append((len(cells) / ((c - a + 1) * (d - b + 1)), min(c - a, d - b) + 1))
+    return {"n": len(rows), "straight_share": round(float(np.mean([f >= 0.5 and w <= 8 for f, w in rows])), 3)
+            if rows else None, "fill_median": round(float(np.median([f for f, _ in rows])), 3) if rows else None,
             "arches": int(m.log.get("bridges", {}).get("arches", 0))}
 
 

@@ -148,7 +148,8 @@
    "tower_out": 3,
    "tower_every": 17,
    "insula": 70,
-   "square_rect": true
+   "square_rect": true,
+   "straight_bridges": true
   },
   "build": {
    "wall_h": 10,
@@ -156,7 +157,14 @@
    "wall_style": "real",
    "gate_towers": true,
    "wall_walk": true,
-   "flat_squares": true
+   "flat_squares": true,
+   "bridge_style": "arch"
+  },
+  "aqueduct": {
+   "source_distance": 150,
+   "profile": "grand",
+   "reservoir": true,
+   "arch_spacing": 6
   }
  }
 }

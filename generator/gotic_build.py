@@ -84,6 +84,12 @@ def street_heights(st, flats=(), settings=None):
             c = tuple(cells.T)
             hs[c] = np.round(np.median(hs[c]))
             fixed[c] = True
+    if s.get("bridge_style") == "arch":  # MSCAI-28: each straight bridge's deck at one level; streets ramp to it
+        import real_scale
+        for b in getattr(st, "bridges", ()):
+            c, y = real_scale.deck(st, b)
+            hs[c] = y
+            fixed[c] = True
     hs[~net] = -np.inf
     for _ in range(64):
         p = np.pad(hs, 1, constant_values=-np.inf)
@@ -552,7 +558,13 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     if S["flat_squares"]:
         import real_scale
         real_scale.square_steps(m, st, hs)
+    if S["bridge_style"] == "arch" and block is None:
+        import real_scale
+        m.stage = "bridges"
+        log_b = real_scale.bridges(m, st, hs)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
+    if S["bridge_style"] == "arch" and block is None:
+        log["bridges"] = log_b
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
     core = getattr(st, "walled", None)                  # the Roman zone: city.plan's walled mask, else the core
     core = rect(st.plots.shape, *st.core) if core is None else core

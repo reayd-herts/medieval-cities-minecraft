@@ -50,7 +50,8 @@ STREETS = {"lane_w": LANE_W, "main_w": MAIN_W, "grid_w": GRID_W, "gate_w": GATE_
            "tower_out": 2,        # tower projection beyond the wall's outer face (tower depth = wall_t + tower_out)
            "tower_every": TOWER_EVERY,   # tower spacing along the wall (start to start)
            "insula": None,        # None: grid lines at the core's quarters (gotic); a number: one line every insula
-           "square_rect": False}  # True: each square one rectangle, area drawn from the profile's square_quantiles
+           "square_rect": False,  # True: each square one rectangle, area drawn from the profile's square_quantiles
+           "straight_bridges": False}   # True: every water crossing a straight bridge along one axis (road_real)
 
 
 def street_settings(s=None):
@@ -234,6 +235,100 @@ def road_w(L, path, w, default):
     return road(L, path, w) | (stamp(L["h"].shape, path, 3) & L["water"])
 
 
+BRIDGE_MIN_W = 4       # straight bridges are at least this wide
+
+
+def land_path(L, a, b, pad=24):
+    """Shortest 4-connected path from a to b over land (no water), within their bounding box plus pad; None if none."""
+    from collections import deque
+    W, D = L["h"].shape
+    x0, x1 = max(min(a[0], b[0]) - pad, 0), min(max(a[0], b[0]) + pad, W - 1)
+    z0, z1 = max(min(a[1], b[1]) - pad, 0), min(max(a[1], b[1]) + pad, D - 1)
+    par = {a: None}
+    q = deque([a])
+    while q:
+        c = q.popleft()
+        if c == b:
+            out = []
+            while c is not None:
+                out.append(c)
+                c = par[c]
+            return out[::-1]
+        for dx, dz in NEIGHBOURS:
+            n = (c[0] + dx, c[1] + dz)
+            if x0 <= n[0] <= x1 and z0 <= n[1] <= z1 and n not in par and not L["water"][n]:
+                par[n] = c
+                q.append(n)
+    return None
+
+
+def straighten(L, path):
+    """MSCAI-28: each water crossing of a routed path replaced by a straight run along one axis from the last land
+    cell before the water to the first land cell beyond it on that axis, then a land path to where the route went
+    on. Returns (path, spans), spans the straight runs (bank cell to bank cell). A crossing that cannot be
+    straightened (no land within three times its length on the axis, or no land path back) is kept."""
+    W, D = L["h"].shape
+    water = L["water"]
+    out, spans, i = [], [], 0
+    path = [tuple(map(int, c)) for c in path]
+    while i < len(path):
+        c = path[i]
+        if not water[c] or i == 0:
+            out.append(c)
+            i += 1
+            continue
+        j = i
+        while j < len(path) and water[path[j]]:
+            j += 1
+        if j == len(path):
+            out += path[i:]
+            break
+        a, b = path[i - 1], path[j]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        run, ok = None, False
+        for d in sorted({(int(np.sign(dx)), 0), (0, int(np.sign(dz)))} - {(0, 0)},
+                        key=lambda d: -abs(dx * d[0] + dz * d[1])):   # the main direction first, the shorter run wins
+            r, k = [a], 1
+            while k <= 3 * (j - i) + 10:
+                n = (a[0] + d[0] * k, a[1] + d[1] * k)
+                if not (0 <= n[0] < W and 0 <= n[1] < D):
+                    break
+                r.append(n)
+                if not water[n]:
+                    if k > 1 and (run is None or len(r) < len(run)):     # k == 1: this way does not cross
+                        run, ok = r, True
+                    break
+                k += 1
+        back = land_path(L, run[-1], b) if ok else None
+        if back is None:
+            out += path[i:j]
+            i = j
+            continue
+        out += run[1:] + back[1:]
+        spans.append(run)
+        i = j + 1
+    return out, spans
+
+
+def road_real(st, path, w):
+    """A routed path widened to w, its water crossings straight bridges (straighten) at least BRIDGE_MIN_W wide;
+    each bridge recorded in st.bridges (cells, axis, the two bank cells)."""
+    L = st.L
+    shape = L["h"].shape
+    path, spans = straighten(L, path)
+    out = stamp(shape, path, w) & ~L["water"]
+    bridged = {c for run in spans for c in run}
+    wet = [c for c in path if L["water"][c] and c not in bridged]
+    if wet:                                            # a crossing that could not be straightened, as road_w
+        out |= stamp(shape, wet, 3) & L["water"]
+    for run in spans:
+        bw = max(w, BRIDGE_MIN_W)
+        mask = stamp(shape, run, bw)
+        out |= mask
+        st.bridges.append({"cells": run, "axis": (run[1][0] - run[0][0], run[1][1] - run[0][1]), "w": bw})
+    return out
+
+
 def gate_lanes(st, rng):
     """gotic.gate_lanes with the street settings' gate_w and ring_w (same RNG calls)."""
     L = st.L
@@ -258,7 +353,9 @@ def gate_lanes(st, rng):
         if not np.isfinite(dist[start]):
             continue
         path = path_to_source(parent, D, start)
-        st.street |= road_w(L, path + [(gx, gz)], st.w.gate_w, GATE_W) & ~st.wall & ~st.tower
+        r = road_real(st, path + [(gx, gz)], st.w.gate_w) if st.w.straight_bridges else \
+            road_w(L, path + [(gx, gz)], st.w.gate_w, GATE_W)
+        st.street |= r & ~st.wall & ~st.tower
         st.segs += [(path[i], path[min(i + 8, len(path) - 1)]) for i in range(0, len(path) - 1, 8)]
 
 
@@ -277,7 +374,8 @@ def connect(st):
         best = min(map(tuple, cells), key=lambda c: dist[c])
         if np.isfinite(dist[best]):
             path = path_to_source(parent, D, best)
-            st.street |= road_w(L, path, st.w.link_w, 2) & ~st.wall & ~st.tower
+            r = road_real(st, path, st.w.link_w) if st.w.straight_bridges else road_w(L, path, st.w.link_w, 2)
+            st.street |= r & ~st.wall & ~st.tower
             st.segs.append((path[0], path[-1]))
 
 
@@ -338,6 +436,7 @@ def squares(st, rng, n_blocks, p):
 
 
 QUANTILES = (0.05, 0.25, 0.5, 0.75, 0.95)   # the measured quantiles in results/city_real.json
+SEEK = 400                                  # junctions tried for one square before it is dropped
 
 
 def square_area(rng, q):
@@ -347,29 +446,38 @@ def square_area(rng, q):
 
 def rect_squares(st, rng, n_blocks, p, cand):
     """MSCAI-28 (square_rect): each square is one rectangle (aspect 1 to 1.6) centred on a junction, its area drawn
-    from the profile's measured square_quantiles; squares keep SQUARE_SPACING clear of each other and the forum."""
+    from the profile's measured square_quantiles; squares keep SQUARE_SPACING clear of each other and the forum.
+    The area is drawn first and the junctions are then tried in turn (up to SEEK) until the whole rectangle fits on
+    dry land outside the Roman wall, so large squares are not lost more often than small ones."""
     shape = st.street.shape
     x0, z0, cw, cd = st.core
+    bad = st.L["water"] | st.walled | st.outside
     chosen = [(*st.forum, cw // 2, cd // 2)]          # centre and half sizes; the forum counts as a square
     st.square_rects = []
-    for c in rng.permutation(cand):
-        if len(chosen) > n_blocks // SQUARE_EVERY:
-            break
+    cand = rng.permutation(cand)
+    i = 0
+    while len(chosen) <= n_blocks // SQUARE_EVERY and i < len(cand):
         area = square_area(rng, p.square_quantiles)
         a = rng.uniform(1.0, 1.6)
         sx = max(6, int(round(math.sqrt(area * a))))
         sz = max(6, int(round(area / sx)))
         if rng.random() < 0.5:
             sx, sz = sz, sx
-        if any(abs(c[0] - u) < hu + sx // 2 + SQUARE_SPACING and abs(c[1] - v) < hv + sz // 2 + SQUARE_SPACING
-               for u, v, hu, hv in chosen):
-            continue
-        r = rect(shape, c[0] - sx // 2, c[1] - sz // 2, sx, sz)
-        if r.sum() < sx * sz or (r & (st.L["water"] | st.walled | st.outside)).any():
-            continue                                   # whole rectangles only
-        chosen.append((int(c[0]), int(c[1]), sx // 2, sz // 2))
-        st.square |= r
-        st.square_rects.append([int(c[0] - sx // 2), int(c[1] - sz // 2), sx, sz])
+        for k in range(i, min(i + SEEK, len(cand))):
+            c = cand[k]
+            u0, v0 = int(c[0]) - sx // 2, int(c[1]) - sz // 2
+            if u0 < 0 or v0 < 0 or u0 + sx > shape[0] or v0 + sz > shape[1] or bad[u0:u0 + sx, v0:v0 + sz].any():
+                continue
+            if any(abs(c[0] - u) < hu + sx // 2 + SQUARE_SPACING and abs(c[1] - v) < hv + sz // 2 + SQUARE_SPACING
+                   for u, v, hu, hv in chosen):
+                continue
+            chosen.append((int(c[0]), int(c[1]), sx // 2, sz // 2))
+            st.square[u0:u0 + sx, v0:v0 + sz] = True
+            st.square_rects.append([u0, v0, sx, sz])
+            i = k + 1
+            break
+        else:
+            i += SEEK
     lab, _, _ = label(st.square)
     st.square &= np.isin(lab, np.unique(lab[touching(st.street) & st.square]))
 
@@ -443,6 +551,7 @@ def plan(name, seed=0, prof=None, L=None, streets=None):
     shape = L["h"].shape
     st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
     st.w = street_settings(streets)
+    st.bridges = []
     st.core, scale = place_core(L, rng, p, st.w.ring_w, st.w.gate_w, st.w)
     forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
     st.outside = outside(shape, (st.core[0] + st.core[2] / 2, st.core[1] + st.core[3] / 2), p, seed)

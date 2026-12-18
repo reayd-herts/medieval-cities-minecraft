@@ -1,6 +1,7 @@
 """MSCAI-28: one scale, 1 block = 1 m (make_city's default); --scale compact keeps the earlier plans and builds."""
 
 import citypack
+import numpy as np
 import pytest
 
 C_REAL = {c: __import__("json").loads((citypack.ROOT / c / "city.json").read_text())["real_scale"]
@@ -75,3 +76,48 @@ def test_compact_wall_walk_is_broken():
     P, m, s = make_city.make("barcelona", "flat", 0, furnish=False, scale="compact")
     M = real_scale.wall_measures(P, m, build_settings({"build": citypack.load("barcelona")["build"]}))
     assert M["walk_largest_share"] < 0.5
+
+
+def test_straighten_makes_one_axis_bridge():
+    """M5: a path crossing a river on the diagonal becomes a straight run along one axis between two bank cells,
+    and the route goes on from the far bridge head over land."""
+    from city import straighten
+    W = 40
+    L = {"water": np.zeros((W, W), dtype=bool), "h": np.zeros((W, W))}
+    L["water"][:, 15:22] = True                                       # a river along x, 7 wide
+    path = [c for i in range(30) for c in ((5 + i, i), (6 + i, i))]  # a staircase across it, on the diagonal
+    out, spans = straighten(L, path)
+    assert len(spans) == 1
+    run = spans[0]
+    assert len({c[0] for c in run}) == 1 or len({c[1] for c in run}) == 1      # one axis
+    assert not L["water"][run[0]] and not L["water"][run[-1]] and all(L["water"][c] for c in run[1:-1])
+    assert all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(out, out[1:]))   # 4-connected
+    assert not any(L["water"][c] for c in out if c not in set(run))
+
+
+def test_grand_profile():
+    """M6: the channel never rises, stays above the ground, and clears a street by OVER_STREET."""
+    import aqueduct as aq
+    g = np.zeros((60, 3), dtype=int)
+    g[:10, :] = 20                                                    # high ground at the source
+    street = np.zeros((60, 3), dtype=bool)
+    street[40, :] = True
+    path = [(x, 1, 24) for x in range(60)]
+    need = g + 1
+    out = aq.grand_profile(path, g, street, need, {"max_height": 20})
+    ys = [y for _, _, y in out]
+    assert all(b <= a for a, b in zip(ys, ys[1:]))
+    assert all(y >= g[x, z] + 1 for x, z, y in out)
+    assert out[40][2] - g[40, 1] >= aq.OVER_STREET
+    assert sum(y - g[x, z] >= 3 for x, z, y in out) > 30                # an arcade over the low ground
+
+
+def test_real_bridges_and_aqueduct(real_gotic256):
+    """M5 and M6 on a real build: straight arch bridges, and an aqueduct from a reservoir on arches."""
+    P, m, s, S = real_gotic256
+    st = P["state"]
+    assert st.bridges and all(len({c[0] for c in b["cells"]}) == 1 or len({c[1] for c in b["cells"]}) == 1
+                              for b in st.bridges)
+    assert m.log["bridges"]["arches"] >= len(st.bridges)
+    aq = m.log["aqueduct"]
+    assert aq["status"] == "ok" and aq["arcade_cells"] > 0 and aq["arcade_height_median"] >= 5, aq

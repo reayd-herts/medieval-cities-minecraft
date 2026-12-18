@@ -62,6 +62,11 @@ DEFAULTS = {
     "source_distance": 30,    # least cells from the town to the source (Narrative, Adaptability)
     "town": "city",           # "city": the town is the whole built area; "roman": the Roman wall zone, the
                               # medieval plots on the route are cleared (prepare; the make_city packs) (Narrative)
+    # MSCAI-28 (real scale; the defaults give the aqueduct as before)
+    "weight": 1.5,            # A* heuristic weight (WEIGHT); larger is faster on 512 maps, the route less short
+    "profile": "astar",       # "grand": the channel re-levelled on the same route as a straight fall from the source
+                              # to the castellum, never below the ground + 1 (grand_profile) (Likeness, Narrative)
+    "reservoir": False,       # a stone reservoir (spring house) at the source (Narrative)
 }
 PLOT = 3.0                    # "roman": step cost on or beside a medieval plot (the plot is cleared)
 GATE_NEAR = 12                # "roman": castellum within this many cells of a Roman gate if any route reaches one
@@ -149,7 +154,7 @@ def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None,
     the ground, at most SPAN, so it crosses a street on one arch and never runs along it. `need`: the least
     water level at each goal cell (default one above its ground). `extra`: added step cost per cell. `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
     W, D = g.shape
-    G, top = s["gradient"], s["max_height"]
+    G, top, Wt = s["gradient"], s["max_height"], s.get("weight", WEIGHT)
     dist, _, _ = bfs(goal, ~block)
     lane = street if lane is None else lane
     need = (g + 1 if need is None else need).tolist()
@@ -164,7 +169,7 @@ def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None,
         st0 = (x, z, y, G - 1, 0)
         if c0 < best.get(st0, np.inf):
             best[st0], parent[st0] = c0, None
-            heap.append((c0 + WEIGHT * max(hl[x][z], fall(y)), -c0, st0))
+            heap.append((c0 + Wt * max(hl[x][z], fall(y)), -c0, st0))
     heapq.heapify(heap)
     n = 0
     while heap:
@@ -203,7 +208,7 @@ def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None,
                 ns = (nx, nz, ny, nk, nr)
                 if nc < best.get(ns, np.inf):
                     best[ns], parent[ns] = nc, cur
-                    heapq.heappush(heap, (nc + WEIGHT * max(h, fall(ny)), -nc, ns))   # ties: deepest first
+                    heapq.heappush(heap, (nc + Wt * max(h, fall(ny)), -nc, ns))   # ties: deepest first
     return None, None, n
 
 
@@ -270,7 +275,12 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
         near_gate = near_gate if near_gate.any() else no
     t, n = time.time(), 0
     for gl_ in goals_:
-        path, cost, k = search(g, block, soft, street, L["water"], gl_, starts, s, st.street & ~plots, need, extra)
+        if s["profile"] == "grand":
+            path, cost, k = route2d(g, block, soft, street, L["water"], gl_, starts, extra)
+            if path is not None:
+                path = grand_profile(path, g, grow4(st.street), need, s)
+        else:
+            path, cost, k = search(g, block, soft, street, L["water"], gl_, starts, s, st.street & ~plots, need, extra)
         n += k
         if path is not None:
             break
@@ -287,6 +297,9 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
             foot[x_, z_] = True
         cx, cz = path[-1][:2]
         foot[max(cx - 1, 0):cx + 2, max(cz - 1, 0):cz + 2] = True
+        if s["reservoir"]:
+            sx, sz = path[0][:2]
+            foot[max(sx - RES, 0):sx + RES + 1, max(sz - RES, 0):sz + RES + 1] = True
         out["foot"] = grow8(foot, 1)
         ids = np.unique(st.plots[out["foot"] & plots])
         out["clear"] = [int(i) for i in ids]
@@ -297,9 +310,75 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
                    wall_cells=int(((a >= 1) & (a < 3)).sum()), covered_cells=int((a <= 0).sum()),
                    street_cells=int(sum(bool(st.street[c[:2]]) for c in path)),
                    wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)), plots_removed=len(out["clear"]),
-                   near_gate=bool(near_gate[path[-1][:2]]))
+                   near_gate=bool(near_gate[path[-1][:2]]),
+                   arcade_height_median=float(np.median(a[a >= 3])) if (a >= 3).any() else 0.0,
+                   arcade_cells=int((a >= 3).sum()))
     out["route"] = path
     return out
+
+
+RES = 3                       # "reservoir": half-width of the source reservoir (7 x 7 with its walls)
+LANE2D = 6.0                  # "grand": step cost on or beside a street (cross streets, do not run along them)
+
+
+def route2d(g, block, soft, street, water, goal, starts, extra=None):
+    """MSCAI-28 ("grand"): Dijkstra over cells only (no channel height), from the source candidates (their start
+    cost) to the nearest goal cell. Step cost 1, plus WATER, WALL, LANE2D on or beside a street, `extra`. Returns
+    (path of (x, z, y0) with the source's channel height, cost, expansions); heights come from grand_profile."""
+    W, D = g.shape
+    cost = 1 + WATER * water + WALL * soft + LANE2D * street + (0 if extra is None else extra)
+    best = np.full((W, D), np.inf)
+    par = {}
+    heap = []
+    y0 = {}
+    for c0, x, z, y in starts:
+        if c0 < best[x, z]:
+            best[x, z] = c0
+            y0[x, z] = y
+            heapq.heappush(heap, (c0, x, z))
+    n = 0
+    while heap:
+        c, x, z = heapq.heappop(heap)
+        if c > best[x, z]:
+            continue
+        n += 1
+        if goal[x, z]:
+            out = [(x, z)]
+            while out[-1] in par:
+                out.append(par[out[-1]])
+            out = out[::-1]
+            return [(a, b, y0.get(out[0], int(g[out[0]]) + RAISE)) for a, b in out], float(c), n
+        for dx, dz in STEPS:
+            a, b = x + dx, z + dz
+            if 0 <= a < W and 0 <= b < D and not block[a, b]:
+                nc = c + cost[a, b]
+                if nc < best[a, b]:
+                    best[a, b] = nc
+                    par[a, b] = (x, z)
+                    heapq.heappush(heap, (nc, a, b))
+    return None, np.inf, n
+
+
+def grand_profile(path, g, near_street, need, s):
+    """MSCAI-28: channel heights on a route: a straight fall from the source (path[0]'s height) to the castellum,
+    never above max_height over the ground, never rising, never below ground + 1 (or the castellum's need), and
+    where it crosses or passes a street at least OVER_STREET above it, so the arch clears the street (the channel
+    upstream is lifted to keep it from rising)."""
+    n = len(path)
+    gg = np.array([g[x, z] for x, z, _ in path], dtype=float)
+    y0 = path[0][2]
+    y1 = max(gg[-1] + 1, need[path[-1][:2]])
+    line = y0 - (y0 - y1) * np.arange(n) / max(1, n - 1)
+    y = np.minimum.accumulate(np.minimum(line, gg + s["max_height"]))
+    floor = gg + 1
+    floor[-1] = max(floor[-1], need[path[-1][:2]])
+    ns = np.array([near_street[x, z] for x, z, _ in path])
+    y = np.maximum(y, np.maximum.accumulate(floor[::-1])[::-1])
+    for i in np.flatnonzero(ns):                       # clear arches over streets: lift everything upstream
+        if 0 < y[i] - gg[i] < OVER_STREET:
+            y[:i + 1] = np.maximum(y[:i + 1], gg[i] + OVER_STREET)
+    y = np.round(y).astype(int)
+    return [(x, z, int(v)) for (x, z, _), v in zip(path, y)]
 
 
 def prepare(P, settings=None, hs=None, busy=None):
@@ -352,6 +431,21 @@ def build(m, P, pl, settings=None, rng=None):
                     put(x, yy, z, "stonebrick", stone())
             put(x, cy + 2, z, "stone_slab")
 
+    if s["reservoir"]:                                     # MSCAI-28: the source, a walled reservoir on its high ground
+        sx, sz, sy = path[0]
+        for dx in range(-RES, RES + 1):
+            for dz in range(-RES, RES + 1):
+                x, z = sx + dx, sz + dz
+                if not (0 <= x < W and 0 <= z < D) or (x, z) in on:
+                    continue
+                rim = max(abs(dx), abs(dz)) == RES
+                for yy in range(base(x, z), sy + (2 if rim else 0)):
+                    put(x, yy, z, "stonebrick", stone())
+                if rim:
+                    put(x, sy + 2, z, "stone_slab", 0)
+                else:
+                    put(x, sy, z, "water")
+                    m.column_air(x, z, sy + 1, sy + 3)
     piers, since = set(), s["arch_spacing"]
     for i, (x, z, y) in enumerate(path):
         a = y - int(g[x, z])
