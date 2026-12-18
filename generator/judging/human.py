@@ -20,6 +20,10 @@ evolve   Round 2: the page-5 search (same training plots, seeds, generations, po
          human-weighted panel; round-1 and round-2 genomes on the same unseen plots under both panels ->
          results/human_*_round2.*; and a blind round-2 rating set (round-1 and round-2 best on the same plots).
 compare  The person's round-2 ratings: round-1 against round-2 houses, Wilcoxon paired by plot.
+sample-elements  The other parts of the city (bridges, squares, walls, streets, aqueduct, whole cities) -> set
+         "elements2" (the rated set "elements" predates the aqueduct-window fix, MSCAI-27).
+reexport Write the blocks of the rated sets (round1, elements) again in the current viewer format; ids, crops and
+         index.json unchanged, so saved ratings stay valid.
 
 Without "judge_weights" in the pack every other command (loop.py, page5.py) is unchanged: equal weights.
 Split and Florence are never read here.
@@ -139,25 +143,29 @@ def front_png(e, path, px=10):
     im.resize((im.width * px, im.height * px), Image.NEAREST).save(path, optimize=True)
 
 
+def write_house(r, c, out):
+    """One house's page files: <id>.json/.bin.gz (the viewer's format) and the front picture <id>.png."""
+    from export_viewer import export
+    e = build_house(c, json.loads(r["genome"]))
+    m2, st2, (x0, z0) = house_crop(e)
+    meta = export(m2, st2, out / f"{r['id']}.json")
+    cx, cz = e.cells.mean(0)
+    top = max(y for _, y, _ in m2.blocks)
+    meta.update(front=list(front(e)), centre=[float(cx - x0), float(e.base), float(cz - z0)], top=top)
+    meta.pop("stages")
+    (out / f"{r['id']}.json").write_text(json.dumps(meta))
+    front_png(e, out / f"{r['id']}.png")
+
+
 def write_set(rows, rnd, ctxs, pages):
     """The page's files for one rating set: index.json (ids only) and per house <id>.json/.bin.gz/.png."""
-    from export_viewer import export
     out = Path(pages) / rnd
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*"):
         f.unlink()
     by_key = {(c.map, c.plan_seed, c.pid): c for c in ctxs}
     for r in rows:
-        c = by_key[(r["map"], int(r["plan_seed"]), int(r["plot"]))]
-        e = build_house(c, json.loads(r["genome"]))
-        m2, st2, (x0, z0) = house_crop(e)
-        meta = export(m2, st2, out / f"{r['id']}.json")
-        cx, cz = e.cells.mean(0)
-        top = max(y for _, y, _ in m2.blocks)
-        meta.update(front=list(front(e)), centre=[float(cx - x0), float(e.base), float(cz - z0)], top=top)
-        meta.pop("stages")
-        (out / f"{r['id']}.json").write_text(json.dumps(meta))
-        front_png(e, out / f"{r['id']}.png")
+        write_house(r, by_key[(r["map"], int(r["plan_seed"]), int(r["plot"]))], out)
     (out / "index.json").write_text(json.dumps({"set": rnd, "city": CITY, "version": version(rows),
                                                 "items": [{"id": r["id"], "type": "house"} for r in rows]}))
     size = sum(f.stat().st_size for f in out.iterdir())
@@ -510,7 +518,7 @@ def compare(res=RES, ratings=None, sample_path=None):
 KINDS = {"bridge": "span (cells)", "square": "area (cells)",
          "wall": "height (blocks)", "street": "width (cells)", "aqueduct": "height above ground (blocks)",
          "city": "built share of the map"}
-PER_MAP, PER_KIND, N_CITY, MARGIN, WINDOW, HOUSE_CUT = 3, 8, 6, 6, 32, 6
+PER_MAP, PER_KIND, N_CITY, MARGIN, WINDOW, HOUSE_CUT, AQ_MIN = 3, 8, 6, 6, 32, 6, 12
 
 
 def components(mask, min_size):
@@ -561,9 +569,23 @@ def city_parts(m, st, summary, rng):
         out.append(("bridge", *box(c), span))
     for c in components(st.square, 20)[:PER_MAP]:
         out.append(("square", *box(c), len(c)))
-    for kind, mask in (("wall", (stage == 2) | (stage == 9)), ("aqueduct", stage == 10)):
+    # The aqueduct stage also holds the fountain: a 5 x 5 pool in a square, fed by a buried conduit that sets no
+    # blocks, often far from the channel. Windows centred anywhere on the stage gave each map one window on the
+    # fountain alone (5 of the 8 aqueduct items of the rated "elements" set showed no aqueduct; MSCAI-27):
+    # the aqueduct's windows are taken on the channel only (fountain patch removed, status "ok") and must hold
+    # at least AQ_MIN channel cells.
+    channel = stage == 10
+    aq = (getattr(m, "log", None) or {}).get("aqueduct") or {}
+    if aq.get("status") != "ok":
+        channel[:] = False
+    elif aq.get("fountain"):
+        fx, fz = aq["fountain"]
+        channel[max(fx - 2, 0):fx + 3, max(fz - 2, 0):fz + 3] = False
+    for kind, mask in (("wall", (stage == 2) | (stage == 9)), ("aqueduct", channel)):
         for x0, x1, z0, z1, _ in windows(mask, rng, PER_MAP):
             sub = mask[max(x0, 0):x1, max(z0, 0):z1]
+            if kind == "aqueduct" and sub.sum() < AQ_MIN:
+                continue
             hs = (top - h)[max(x0, 0):x1, max(z0, 0):z1][sub]
             out.append((kind, x0, x1, z0, z1, int(hs.max())))
     street = st.street & ~st.square
@@ -577,11 +599,32 @@ def city_parts(m, st, summary, rng):
     return out
 
 
-def sample_elements(res=RES, pages=PAGES, maps=None, seed=0):
-    """Rating set "elements": bridges, squares, walls and gates, streets, the aqueduct and whole cities,
-    from make_city builds of Barcelona on unseen test maps (seed 0). Up to PER_KIND items per kind, N_CITY cities."""
-    import make_city
+def write_element(r, m, st, out):
+    """One item's page files: <id>.json/.bin.gz (crop of the build; houses cut to HOUSE_CUT blocks above the
+    ground unless the item is a whole city) and the top-down picture <id>.png."""
     from export_viewer import export, thumbnail
+    m2, st2, (x0, z0) = crop(m, st, int(r["x0"]), int(r["x1"]), int(r["z0"]), int(r["z1"]))
+    if r["type"] != "city":           # houses cut to their ground floor, so they do not hide the part rated
+        hh = st2.L["h"]
+        keep = [k for k in m2.blocks if m2.order[k][1] not in ("roman houses", "medieval houses")
+                or k[1] <= hh[k[0], k[2]] + HOUSE_CUT]
+        m2.blocks = {k: m2.blocks[k] for k in keep}
+        m2.order = {k: m2.order[k] for k in keep}
+    meta = export(m2, st2, out / f"{r['id']}.json")
+    W, D = meta["W"], meta["D"]
+    ground = int(np.median(st2.L["h"]))
+    meta.update(centre=[W / 2, ground, D / 2], top=max(y for _, y, _ in m2.blocks) if m2.blocks else ground + 10,
+                front=[-0.6, 0.8])
+    meta.pop("stages")
+    (out / f"{r['id']}.json").write_text(json.dumps(meta))
+    thumbnail(out / f"{r['id']}.json", out / f"{r['id']}.png", px=max(256, 4 * max(W, D)))
+
+
+def sample_elements(res=RES, pages=PAGES, maps=None, seed=0, name="elements2"):
+    """Rating set `name`: bridges, squares, walls and gates, streets, the aqueduct and whole cities,
+    from make_city builds of Barcelona on unseen test maps (seed 0). Up to PER_KIND items per kind, N_CITY cities.
+    The set "elements" (rated) was made before the aqueduct fix in city_parts: new samples go to "elements2"."""
+    import make_city
     rng = np.random.default_rng(SEED + 1)
     maps = maps or [test_maps()[i] for i in rng.permutation(len(test_maps()))[:N_CITY + 2]]
     cand, built = [], {}
@@ -604,30 +647,15 @@ def sample_elements(res=RES, pages=PAGES, maps=None, seed=0):
     rows = [{"type": kind, "map": name, "seed": seed, "x0": x0, "x1": x1, "z0": z0, "z1": z1,
              "measure": KINDS[kind], "value": v} for kind, name, x0, x1, z0, z1, v in rows]
     rows = shuffle_ids(rows, rng, "e")
-    out = Path(pages) / "elements"
+    out = Path(pages) / name
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*"):
         f.unlink()
     for r in rows:
-        m, st = built[r["map"]]
-        m2, st2, (x0, z0) = crop(m, st, r["x0"], r["x1"], r["z0"], r["z1"])
-        if r["type"] != "city":           # houses cut to their ground floor, so they do not hide the part rated
-            hh = st2.L["h"]
-            keep = [k for k in m2.blocks if m2.order[k][1] not in ("roman houses", "medieval houses")
-                    or k[1] <= hh[k[0], k[2]] + HOUSE_CUT]
-            m2.blocks = {k: m2.blocks[k] for k in keep}
-            m2.order = {k: m2.order[k] for k in keep}
-        meta = export(m2, st2, out / f"{r['id']}.json")
-        W, D = meta["W"], meta["D"]
-        ground = int(np.median(st2.L["h"]))
-        meta.update(centre=[W / 2, ground, D / 2], top=max(y for _, y, _ in m2.blocks) if m2.blocks else ground + 10,
-                    front=[-0.6, 0.8])
-        meta.pop("stages")
-        (out / f"{r['id']}.json").write_text(json.dumps(meta))
-        thumbnail(out / f"{r['id']}.json", out / f"{r['id']}.png", px=max(256, 4 * max(W, D)))
-    (out / "index.json").write_text(json.dumps({"set": "elements", "city": CITY, "version": version(rows), "items": [
+        write_element(r, *built[r["map"]], out)
+    (out / "index.json").write_text(json.dumps({"set": name, "city": CITY, "version": version(rows), "items": [
         {"id": r["id"], "type": r["type"]} for r in sorted(rows, key=lambda r: list(KINDS).index(r["type"]))]}))
-    write(Path(res) / sample_name("elements"), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
+    write(Path(res) / sample_name(name), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
                                                       "measure", "value"])
     size = sum(f.stat().st_size for f in out.iterdir())
     print(f"{len(rows)} items -> {out} ({size / 1e6:.2f} MB): "
@@ -729,10 +757,30 @@ def photos(pages=PAGES, per_type=4, px=1200, thumb=240):
     return index
 
 
+def reexport(res=RES, pages=PAGES, sets=("round1", "elements")):
+    """Write the blocks of rated sets again (after a change of the viewer format, MSCAI-27): the same ids, plots,
+    genomes, crops and order from results/human_sample_barcelona_<set>.csv. index.json is not touched, so the
+    set's version, and the ratings the page keeps under it, stay valid."""
+    import make_city
+    for rnd in sets:
+        rows, out = read_csv(Path(res) / sample_name(rnd)), Path(pages) / rnd
+        if rnd == "elements":
+            for name in dict.fromkeys(r["map"] for r in rows):
+                P, m, _ = make_city.make(CITY, name, int(rows[0]["seed"]))
+                for r in rows:
+                    if r["map"] == name:
+                        write_element(r, m, P["state"], out)
+        else:
+            by_key = {(c.map, c.plan_seed, c.pid): c for c in plots(sorted({r["map"] for r in rows}), train=False)[1]}
+            for r in rows:
+                write_house(r, by_key[(r["map"], int(r["plan_seed"]), int(r["plot"]))], out)
+        print(f"{rnd}: {len(rows)} items written again in {out}")
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
-                                       "photos"])
+                                       "photos", "reexport"])
     a.add_argument("--ratings", help="ratings CSV (id,score,note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -750,6 +798,8 @@ def main(argv=None):
         return compare(res, o.ratings)
     if o.cmd == "sample-elements":
         return sample_elements(res, pages, o.maps)
+    if o.cmd == "reexport":
+        return reexport(res, pages)
     if o.cmd == "elements":
         return elements(res, o.ratings)
     if o.cmd == "photos":

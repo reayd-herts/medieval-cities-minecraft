@@ -1,8 +1,9 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
 // URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
+//      &cubes=1 (every block a full cube, as before MSCAI-27)  &cam=x,y,z,tx,ty,tz (camera and target, map cells: x, height, z)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { loadExport } from './blocks.js';
+import { blockMeshes, loadExport } from './blocks.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -53,6 +54,11 @@ for (let x = cx; x < cx + cw; x++) for (let z = cz; z < cz + cd; z++) hcore += t
 camera.position.set(-140 * S, hcore + 140 * S, 170 * S);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(cx + cw / 2 - W / 2, hcore + 10, cz + cd / 2 - D / 2);
+if (q.get('cam')) {
+  const [px, py, pz, tx, ty, tz] = q.get('cam').split(',').map(Number);
+  camera.position.set(px - W / 2, py, pz - D / 2);
+  controls.target.set(tx - W / 2, ty, tz - D / 2);
+}
 controls.enableDamping = true;
 controls.autoRotateSpeed = 0.6;
 controls.update();
@@ -68,28 +74,9 @@ const box = new THREE.BoxGeometry(1, 1, 1);
 box.translate(0.5, 0.5, 0.5);
 const m4 = new THREE.Matrix4(), col = new THREE.Color();
 
-// blocks: one InstancedMesh for opaque and one for translucent colours, both in build order,
-// so "show the first t blocks" is just mesh.count
-function blockMesh(translucent) {
-  const idx = [];
-  for (let i = 0; i < n; i++) if ((meta.palette[bc[i]][1] < 1) === translucent) idx.push(i);
-  const mat = translucent
-    ? new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.5, depthWrite: false })
-    : new THREE.MeshLambertMaterial();
-  const mesh = new THREE.InstancedMesh(box, mat, Math.max(idx.length, 1));
-  idx.forEach((g, j) => {
-    m4.makeTranslation(bx[g] - W / 2, by[g], bz[g] - D / 2);
-    mesh.setMatrixAt(j, m4);
-    mesh.setColorAt(j, col.set('#' + meta.palette[bc[g]][0]));
-  });
-  mesh.castShadow = !translucent;
-  mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
-  mesh.userData.idx = Int32Array.from(idx);
-  scene.add(mesh);
-  return mesh;
-}
-const meshes = [blockMesh(false), blockMesh(true)];
+// blocks: one InstancedMesh per shape (opaque and translucent apart), each in build order (blocks.js)
+const meshes = blockMeshes(meta, a, q.get('cubes') === '1');
+scene.add(...meshes);
 
 // terrain: one column per map cell, from below the lowest ground up to its height (dropped when the build cuts it)
 const base = hmin - 4;
@@ -191,6 +178,7 @@ renderer.setAnimationLoop((now) => {
   drawn = shown;
   renderer.render(scene, camera);
   window.drawn = drawn;
+  window.renderInfo = { ...renderer.info.render, meshes: meshes.length };
   frames++;
 });
 window.viewerReady = true;

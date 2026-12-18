@@ -4,7 +4,7 @@
 // URL: rate.html?set=round1 (default) | round2 | elements
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { loadExport } from './blocks.js';
+import { blockMeshes, loadExport } from './blocks.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -130,16 +130,7 @@ function mesh(count, mat, fill) {
 function build(meta, a) {
   const { W, D, n } = meta, C = W * D;
   const g = new THREE.Group();
-  for (const translucent of [false, true]) {
-    const idx = [];
-    for (let i = 0; i < n; i++) if ((meta.palette[a.c[i]][1] < 1) === translucent) idx.push(i);
-    const mat = translucent ? new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.5, depthWrite: false })
-      : new THREE.MeshLambertMaterial();
-    g.add(mesh(idx.length, mat, (m) => idx.forEach((k, j) => {
-      m.setMatrixAt(j, m4.makeTranslation(a.x[k] - W / 2, a.y[k], a.z[k] - D / 2));
-      m.setColorAt(j, col.set('#' + meta.palette[a.c[k]][0]));
-    })));
-  }
+  g.add(...blockMeshes(meta, a));
   let hmin = 255;
   for (let i = 0; i < C; i++) hmin = Math.min(hmin, a.cut[i]);
   g.add(mesh(C, new THREE.MeshLambertMaterial(), (m) => {
@@ -175,7 +166,7 @@ async function load(it) {
   renderer.domElement.style.display = $('pic').checked ? 'none' : 'block';
   const { meta, a } = await loadExport(`rate/${set}/${it.id}`);
   if (mine !== token) return;                 // the person moved on while this one loaded
-  if (group) { scene.remove(group); group.traverse((o) => o.material?.dispose()); }
+  if (group) { scene.remove(group); group.traverse((o) => { o.material?.dispose(); if (o.geometry !== box) o.geometry?.dispose(); }); }
   group = build(meta, a);
   scene.add(group);
   frame(meta, a);

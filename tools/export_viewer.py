@@ -12,6 +12,11 @@ blocks hidden on all six sides are dropped. The .bin holds, one after another: x
 one per block), then per column (row-major, x * D + z) the terrain height, terrain colour, height after the
 build's cuts, water level (uint8) and the block index at which the cut happens (uint32, 2**32-1 for none).
 The .bin is stored gzipped (.bin.gz); the .json's "bytes" is its uncompressed length.
+
+Format version 2 (MSCAI-27): a palette entry is [colour, opacity, shape], shape an index into "shapes", each a
+list of boxes [x0, y0, z0, x1, y1, z1] in sixteenths of a block (shapes[0] the full cube): slabs, stairs, doors,
+trapdoors, torches, lanterns, carpets, chains, flowers, and fences, walls, panes and bars as a post with arms
+to the neighbours they connect to. The .bin is unchanged; files without "version" draw every block as a cube.
 """
 
 import gzip
@@ -57,6 +62,77 @@ FALLBACK = "ff00ff"
 # blocks that fill their cell and hide what is behind them (used to drop hidden blocks)
 OPAQUE = {"stone", "dirt", "grass", "planks", "hardened_clay", "stained_hardened_clay", "sandstone", "stonebrick",
           "double_stone_slab", "brick_block", "cobblestone", "log", "wool", "glowstone", "sea_lantern"}
+
+
+FULL = [0, 0, 0, 16, 16, 16]
+STAIR_DIR = {0: (1, 0), 1: (-1, 0), 2: (0, 1), 3: (0, -1)}     # legacy stairs data & 3 -> tall side (x, z)
+DOOR_DIR = {0: (1, 0), 1: (0, 1), 2: (-1, 0), 3: (0, -1)}      # legacy door data & 3 -> facing
+TRAP_DIR = {0: (0, -1), 1: (0, 1), 2: (-1, 0), 3: (1, 0)}      # legacy trapdoor data & 3 -> facing
+TORCH_DIR = {1: (1, 0), 2: (-1, 0), 3: (0, 1), 4: (0, -1)}     # legacy wall torch: pointing away from its wall
+SIDES = [(1, 0), (-1, 0), (0, 1), (0, -1)]                      # connection mask bits 1, 2, 4, 8
+
+
+def side(d, t0, t1, lo=0, hi=16, w0=0, w1=16):
+    """The box from t0 to t1 sixteenths in from the side d (x, z) of the cell, y lo..hi, w0..w1 across."""
+    dx, dz = d
+    a, b = (16 - t1, 16 - t0) if dx + dz > 0 else (t0, t1)
+    return [a, lo, w0, b, hi, w1] if dx else [w0, lo, a, w1, hi, b]
+
+
+def group(name):
+    """Blocks drawn as a post with arms: "fence", "wall" or "pane" (panes and iron bars), else None."""
+    if name.endswith("fence"):
+        return "fence"
+    if name.endswith("_wall"):
+        return "wall"
+    if name.endswith("pane") or name == "iron_bars":
+        return "pane"
+    return None
+
+
+def shape(name, data, below=None, mask=0):
+    """The boxes (sixteenths) drawn for one block: `below` is the block under it (a door's upper half takes its
+    facing from the lower half), `mask` the sides a fence, wall or pane connects to (bits as SIDES)."""
+    g = group(name)
+    if g:
+        arms = [d for i, d in enumerate(SIDES) if mask >> i & 1]
+        if g == "fence":
+            return [[6, 0, 6, 10, 16, 10]] + [side(d, 0, 6, lo, lo + 3, 7, 9) for d in arms for lo in (6, 12)]
+        if g == "wall":
+            straight = mask in (3, 12)                  # a straight run has no post (Minecraft 1.16+)
+            return ([] if straight else [[4, 0, 4, 12, 16, 12]]) + [side(d, 0, 8 if straight else 4, 0, 14, 5, 11)
+                                                                     for d in arms]
+        arms = arms or SIDES                            # a lone pane: a cross, as in 1.12
+        return [[7, 0, 7, 9, 16, 9]] + [side(d, 0, 7, 0, 16, 7, 9) for d in arms]
+    if name.endswith("_slab") and not name.startswith("double_"):
+        return [[0, 8, 0, 16, 16, 16] if data & 8 else [0, 0, 0, 16, 8, 16]]
+    if name.endswith("_stairs"):
+        lo = 8 if data & 4 else 0                       # upside down: the slab half on top
+        return [[0, lo, 0, 16, lo + 8, 16], side(STAIR_DIR[data & 3], 0, 8, 8 - lo, 16 - lo)]
+    if name.endswith("_door"):
+        if data & 8:
+            data = below[1] if below and below[0] == name and not below[1] & 8 else 0
+        dx, dz = DOOR_DIR[data & 3]
+        return [side((-dx, -dz), 0, 3)]                 # closed: against the side opposite its facing
+    if name == "trapdoor":
+        if data & 4:
+            dx, dz = TRAP_DIR[data & 3]
+            return [side((-dx, -dz), 0, 3)]
+        return [[0, 13, 0, 16, 16, 16] if data & 8 else [0, 0, 0, 16, 3, 16]]
+    if name == "torch":
+        if data in TORCH_DIR:
+            dx, dz = TORCH_DIR[data]
+            return [side((-dx, -dz), 1, 3, 3, 13, 7, 9)]
+        return [[7, 0, 7, 9, 10, 9]]
+    if name == "lantern":
+        return [[5, 1, 5, 11, 9, 11] if data & 1 else [5, 0, 5, 11, 7, 11]]
+    if name in ("chain", "lightning_rod"):
+        return [[7, 0, 7, 9, 16, 9]]
+    if name == "carpet":
+        return [[0, 0, 0, 16, 1, 16]]
+    if name.endswith("_flower"):
+        return [[7, 0, 3, 9, 11, 13], [3, 0, 7, 13, 11, 9]]
+    return [FULL]
 
 
 def colour(name, data):
@@ -127,15 +203,27 @@ def export(m, st, path):
     # the cut indices refer to the shown list: the first shown block at or after the cut
     shown_pos = np.array([order[k] for k in shown])
     cut = np.where(cut_idx < 2**32 - 1, np.searchsorted(shown_pos, cut_idx), 2**32 - 1).astype(np.uint32)
-    palette, pidx = [], {}
+    palette, pidx, shapes, sidx = [], {}, [[FULL]], {repr([FULL]): 0}
     cols = np.empty(len(shown), dtype=np.uint8)
     for i, k in enumerate(shown):
-        c = colour(*m.blocks[k])
+        x, y, z = k
+        name, data = m.blocks[k]
+        mask = 0
+        if group(name):                     # connects to its own kind and to full blocks (and the ground)
+            for b, (dx, dz) in enumerate(SIDES):
+                nb = m.blocks.get((x + dx, y, z + dz))
+                if (nb and group(nb[0]) == group(name)) or pad[x + dx + 1, z + dz + 1, y + 1]:
+                    mask |= 1 << b
+        boxes = shape(name, data, m.blocks.get((x, y - 1, z)), mask)
+        if repr(boxes) not in sidx:
+            sidx[repr(boxes)] = len(shapes)
+            shapes.append(boxes)
+        c = (*colour(name, data), sidx[repr(boxes)])
         if c not in pidx:
             pidx[c] = len(palette)
             palette.append(c)
         cols[i] = pidx[c]
-    assert len(palette) < 256
+    assert len(palette) < 256, f"{len(palette)} colour and shape pairs: more than a uint8 holds"
     xyz = np.array(shown, dtype=np.uint8).reshape(-1, 3)
     starts = [int(np.searchsorted([stages[k][0] for k in shown], s)) for s in range(len(STAGES))]
     tcol = np.where(L["water"], 2, np.where(L["tree"], 1, np.where(L["steep"], 3, 0))).astype(np.uint8)
@@ -145,7 +233,8 @@ def export(m, st, path):
         xyz[:, 0], xyz[:, 1], xyz[:, 2], cols, h.astype(np.uint8), tcol,
         np.maximum(cut_top, 0).astype(np.uint8), L["h_w"].astype(np.uint8), cut))
     path.with_suffix(".bin.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
-    meta = {"W": W, "D": D, "n": len(shown), "bytes": len(raw), "palette": [[c, a] for c, a in palette],
+    meta = {"W": W, "D": D, "n": len(shown), "bytes": len(raw), "version": 2,
+            "palette": [list(c) for c in palette], "shapes": shapes,
             "terrain_palette": ["5f9f35", "3f6b2a", "2f5fd0", "8a8a80"],
             "stages": [{"name": s, "start": starts[i]} for i, s in enumerate(STAGES)],
             "core": [int(v) for v in st.core], "blocks_total": len(m.blocks),
@@ -178,7 +267,7 @@ def thumbnail(path, out, px=256):
     rgb = lambda hexes: np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in hexes], dtype=np.uint8)  # noqa: E731
     img = rgb(meta["terrain_palette"])[a["tc"]].reshape(W, D, 3)
     o = np.argsort(a["y"], kind="stable")               # numpy fancy assignment: the last (highest) write wins
-    img[a["x"][o], a["z"][o]] = rgb([c for c, _ in meta["palette"]])[a["c"][o]]
+    img[a["x"][o], a["z"][o]] = rgb([e[0] for e in meta["palette"]])[a["c"][o]]
     im = Image.fromarray(img.transpose(1, 0, 2)).resize((px, px), Image.NEAREST)   # x across, z down
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     im.save(out, optimize=True)

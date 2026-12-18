@@ -53,6 +53,25 @@ def test_order_recorded_and_export(tmp_path):
     starts = [s["start"] for s in meta["stages"]]
     assert starts == sorted(starts) and np.all(np.array(starts) <= meta["n"])
 
+    # format 2: every palette entry names a shape; partial blocks are not cubes; fences connect to neighbours
+    assert meta["version"] == 2 and meta["shapes"][0] == [ev.FULL]
+    assert all(0 <= p[2] < len(meta["shapes"]) for p in meta["palette"]) and len(meta["shapes"]) > 5
+
+
+def test_shapes():
+    spec = importlib.util.spec_from_file_location("export_viewer", ROOT / "tools" / "export_viewer.py")
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    assert ev.shape("stone_slab", 5) == [[0, 0, 0, 16, 8, 16]] and ev.shape("stone_slab", 13) == [[0, 8, 0, 16, 16, 16]]
+    assert ev.shape("double_stone_slab", 8) == [ev.FULL] and ev.shape("stonebrick", 0) == [ev.FULL]
+    assert ev.shape("sandstone_stairs", 0) == [[0, 0, 0, 16, 8, 16], [8, 8, 0, 16, 16, 16]]       # tall side +x
+    assert ev.shape("sandstone_stairs", 4 + 3) == [[0, 8, 0, 16, 16, 16], [0, 0, 0, 16, 8, 8]]   # upside down, -z
+    assert ev.shape("dark_oak_door", 8, ("dark_oak_door", 0)) == ev.shape("dark_oak_door", 0) == [[0, 0, 0, 3, 16, 16]]
+    assert ev.shape("trapdoor", 4) == [[0, 0, 13, 16, 16, 16]]          # open, facing -z: against the +z side
+    assert len(ev.shape("fence", 0, None, 0)) == 1 and len(ev.shape("fence", 0, None, 1 | 4)) == 5
+    assert len(ev.shape("cobblestone_wall", 0, None, 3)) == 2           # straight run: no post
+    assert ev.shape("iron_bars", 0, None, 0) == ev.shape("iron_bars", 0, None, 15)   # a lone pane is a cross
+
 
 def test_all_entry_and_thumbnail(tmp_path):
     """One --all job on the flat map: gzip export, index.json entry and thumbnail; a failing map gives an error."""
