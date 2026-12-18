@@ -1,5 +1,21 @@
 # Procedurally Generated Medieval Cities in Minecraft
 
+[![CI](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/ci.yml/badge.svg)](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/ci.yml)
+[![Viewer](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/pages/pages-build-deployment/badge.svg)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+[![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
+![Map data: ODbL](https://img.shields.io/badge/map%20data-OpenStreetMap%20ODbL-7ebc6f)
+
+**[Open the 3D viewer: watch a city being built](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)** · [Results gallery](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html)
+
+[![Barcelona style, finished city, in the build viewer](docs/img/viewer_end.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
+
+| Barcelona | Florence | Split (held-out test city) |
+|---|---|---|
+| [![Barcelona on gotic256](tools/viewer/data/thumbs/barcelona_gotic256.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/#barcelona/gotic256) | [![Florence on gotic256](tools/viewer/data/thumbs/florence_gotic256.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/#florence/gotic256) | [![Split on gotic256](tools/viewer/data/thumbs/split_gotic256.png)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/#split/gotic256) |
+
+*Three city styles generated on the same map (top-down; click to open each in the 3D viewer).*
+
 Give the program photographs of a real medieval city and any Minecraft map; it finds a suitable site and builds a new city in that style, without any hand placement: a walled Roman core, streets, houses, squares, churches, stone bridges and an aqueduct.
 
 MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artificial Intelligence Programming), selective project. Framework: GDMC Minecraft (the Generative Design in Minecraft settlement challenge). Supervisor: Dr Christoph Salge.
@@ -46,13 +62,21 @@ Writing a Minecraft world needs a second environment (Python 3.8, `pip install -
 
 Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must pass before every commit. Work is tracked in Jira (project MSCAI).
 
+## Results
+
+| Plan: Roman town first, then the medieval city | House evolution on unseen maps, three cities |
+|---|---|
+| ![Roman town and medieval city on gotic256](docs/img/roman_first_gotic256.png) | ![Training curves and unseen-plot scores](docs/img/three_cities.png) |
+| **Aqueduct for the Roman town** | **Cross-city check: each city's houses against each city's targets** |
+| ![Aqueduct plan and elevation](docs/img/aqueduct_roman_hills256.png) | ![Cross-city heatmap](docs/img/cross_city_3.png) |
+
 ## Licences
 
 Code: to be decided by the author. Photographs: Wikimedia Commons, under the licence recorded for each file in the city's `assets.csv`. Map data © OpenStreetMap contributors (ODbL).
 
 ## Watch a city being built
 
-Online (GitHub Pages, once enabled): https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city and a map at the top; `#florence/gdmc23_04` in the address opens Florence on gdmc23_04, `#florence` alone opens it on gotic256) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
+Online: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city and a map at the top; `#florence/gdmc23_04` in the address opens Florence on gdmc23_04, `#florence` alone opens it on gotic256) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
 
 A browser viewer plays a generated city back block by block (the Roman town first: earthworks, streets, wall, houses; then the medieval city filling the map, squares, bridges, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
 
@@ -66,3 +90,16 @@ python3 -m http.server 8000             # from the repository root; open http://
 Maps the build fails on are listed in `index.json` with the error, marked "(failed)" in the map picker and in the gallery. `full` (576 × 464) is not exported: block coordinates are stored as one byte.
 
 Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/`, a top-down picture of every city on every map (each opens that build in the viewer) and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.
+
+## References
+
+- Bradley, H., Dai, A., Teufel, H., Zhang, J., Oostermeijer, K., Bellagente, M., Clune, J., Stanley, K., Schott, G. and Lehman, J. (2024) 'Quality-Diversity through AI Feedback', *ICLR 2024*. https://arxiv.org/abs/2310.13032
+- Conzen, M. R. G. (1960) *Alnwick, Northumberland: a study in town-plan analysis*. London: George Philip (Institute of British Geographers Publication 27).
+- Dijkstra, E. W. (1959) 'A note on two problems in connexion with graphs', *Numerische Mathematik*, 1, pp. 269–271. https://doi.org/10.1007/BF01386390
+- Hart, P. E., Nilsson, N. J. and Raphael, B. (1968) 'A formal basis for the heuristic determination of minimum cost paths', *IEEE Transactions on Systems Science and Cybernetics*, 4(2), pp. 100–107. https://doi.org/10.1109/TSSC.1968.300136
+- Holland, J. H. (1975) *Adaptation in Natural and Artificial Systems*. Ann Arbor: University of Michigan Press.
+- OpenStreetMap contributors (2026) Map data for Barcelona, Florence and Split via the Overpass API, ODbL. https://www.openstreetmap.org
+- Salge, C., Green, M. C., Canaan, R. and Togelius, J. (2018) 'Generative Design in Minecraft (GDMC): Settlement Generation Competition', *Proceedings of the 13th International Conference on the Foundations of Digital Games*. https://doi.org/10.1145/3235765.3235814
+- Wilcoxon, F. (1945) 'Individual comparisons by ranking methods', *Biometrics Bulletin*, 1(6), pp. 80–83. https://doi.org/10.2307/3001968
+
+Sources for the Roman town (walls, grid, aqueducts) are listed in [`docs/roman_town.md`](docs/roman_town.md). Software: [Amulet](https://github.com/Amulet-Team/Amulet-Core), [Chunky](https://chunky-dev.github.io/docs/), [three.js](https://threejs.org), NumPy, Matplotlib, Pillow.
