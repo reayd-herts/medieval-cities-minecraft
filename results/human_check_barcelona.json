@@ -1,0 +1,227 @@
+{
+ "city": "barcelona",
+ "n": 40,
+ "fitted_to": "likeness (1-7)",
+ "agreement_spearman": {
+  "panel": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "proportion": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "rhythm": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "features": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "light": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "door": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "walk": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "earth": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  }
+ },
+ "agreement_spearman_quality": {
+  "panel": {
+   "rho": -0.035,
+   "ci95": [
+    -0.159,
+    0.062
+   ]
+  },
+  "proportion": {
+   "rho": -0.007,
+   "ci95": [
+    -0.116,
+    0.104
+   ]
+  },
+  "rhythm": {
+   "rho": 0.167,
+   "ci95": [
+    0.102,
+    0.345
+   ]
+  },
+  "features": {
+   "rho": 0.049,
+   "ci95": [
+    -0.038,
+    0.179
+   ]
+  },
+  "light": {
+   "rho": -0.257,
+   "ci95": [
+    -0.492,
+    -0.237
+   ]
+  },
+  "door": {
+   "rho": null,
+   "ci95": null,
+   "note": "constant"
+  },
+  "walk": {
+   "rho": -0.097,
+   "ci95": [
+    -0.193,
+    -0.073
+   ]
+  },
+  "earth": {
+   "rho": 0.021,
+   "ci95": [
+    -0.086,
+    0.12
+   ]
+  }
+ },
+ "weights": {
+  "proportion": 0.25,
+  "rhythm": 0.25,
+  "features": 0.25,
+  "light": 0.25
+ },
+ "collapsed": true,
+ "intercept": 4.0,
+ "coef": {
+  "proportion": 0.0,
+  "rhythm": 0.0,
+  "features": 0.0,
+  "light": 0.0
+ },
+ "loo_rmse": {
+  "human_weights": 0.0,
+  "equal_weights": 0.0
+ },
+ "quality_fit_information_only": {
+  "weights": {
+   "proportion": 0.0,
+   "rhythm": 1.0,
+   "features": 0.0,
+   "light": 0.0
+  },
+  "loo_rmse": {
+   "human_weights": 0.321,
+   "equal_weights": 0.32
+  },
+  "collapsed": false
+ },
+ "flags": [],
+ "notes_by_judge": {
+  "rhythm": [
+   "h02: Windowsa and balconies too simple",
+   "h03: Windowsa and balconies too simple",
+   "h04: Windowsa and balconies too simple",
+   "h05: Windowsa and balconies too simple",
+   "h06: Windowsa and balconies too simple",
+   "h07: Windowsa and balconies too simple colours too saturated",
+   "h08: Windowsa and balconies too simple",
+   "h09: Windowsa and balconies too simple",
+   "h10: Windowsa and balconies too simple",
+   "h11: Windowsa and balconies too simple",
+   "h12: Windowsa and balconies too simple",
+   "h13: Windowsa and balconies too simple colours too saturated",
+   "h14: Windowsa and balconies too simple colours too saturated",
+   "h15: Windowsa and balconies too simple colours too saturated",
+   "h16: Windowsa and balconies too simple colours too saturated",
+   "h17: Windowsa and balconies too simple colours too saturated",
+   "h18: Windowsa and balconies too simple colours too saturated",
+   "h19: Windowsa and balconies too simple colours too saturated",
+   "h20: Windowsa and balconies too simple colours too saturated",
+   "h21: Windowsa and balconies too simple colours too saturated",
+   "h22: Windowsa and balconies too simple colours too saturated",
+   "h23: Windowsa and balconies too simple colours too saturated",
+   "h24: Windowsa and balconies too simple colours too saturated",
+   "h25: Windowsa and balconies too simple colours too saturated",
+   "h26: Windowsa and balconies too simple colours too saturated",
+   "h27: Windowsa and balconies too simple colours too saturated",
+   "h28: Windowsa and balconies too simple colours too saturated",
+   "h29: Windowsa and balconies too simple colours too saturated",
+   "h30: Windowsa and balconies too simple colours too saturated",
+   "h31: Windowsa and balconies too simple colours too saturated",
+   "h32: Windowsa and balconies too simple colours too saturated",
+   "h33: Windowsa and balconies too simple colours too saturated",
+   "h34: Windowsa and balconies too simple colours too saturated",
+   "h35: Windowsa and balconies too simple colours too saturated",
+   "h36: Windowsa and balconies too simple colours too saturated",
+   "h37: Windowsa and balconies too simple colours too saturated",
+   "h38: Windowsa and balconies too simple colours too saturated",
+   "h39: Windowsa and balconies too simple colours too saturated",
+   "h40: Windowsa and balconies too simple colours too saturated"
+  ],
+  "features": [
+   "h01: Colours too saturated. Balconies too simple. Seems like the scale is off.",
+   "h02: Windowsa and balconies too simple",
+   "h03: Windowsa and balconies too simple",
+   "h04: Windowsa and balconies too simple",
+   "h05: Windowsa and balconies too simple",
+   "h06: Windowsa and balconies too simple",
+   "h07: Windowsa and balconies too simple colours too saturated",
+   "h08: Windowsa and balconies too simple",
+   "h09: Windowsa and balconies too simple",
+   "h10: Windowsa and balconies too simple",
+   "h11: Windowsa and balconies too simple",
+   "h12: Windowsa and balconies too simple",
+   "h13: Windowsa and balconies too simple colours too saturated",
+   "h14: Windowsa and balconies too simple colours too saturated",
+   "h15: Windowsa and balconies too simple colours too saturated",
+   "h16: Windowsa and balconies too simple colours too saturated",
+   "h17: Windowsa and balconies too simple colours too saturated",
+   "h18: Windowsa and balconies too simple colours too saturated",
+   "h19: Windowsa and balconies too simple colours too saturated",
+   "h20: Windowsa and balconies too simple colours too saturated",
+   "h21: Windowsa and balconies too simple colours too saturated",
+   "h22: Windowsa and balconies too simple colours too saturated",
+   "h23: Windowsa and balconies too simple colours too saturated",
+   "h24: Windowsa and balconies too simple colours too saturated",
+   "h25: Windowsa and balconies too simple colours too saturated",
+   "h26: Windowsa and balconies too simple colours too saturated",
+   "h27: Windowsa and balconies too simple colours too saturated",
+   "h28: Windowsa and balconies too simple colours too saturated",
+   "h29: Windowsa and balconies too simple colours too saturated",
+   "h30: Windowsa and balconies too simple colours too saturated",
+   "h31: Windowsa and balconies too simple colours too saturated",
+   "h32: Windowsa and balconies too simple colours too saturated",
+   "h33: Windowsa and balconies too simple colours too saturated",
+   "h34: Windowsa and balconies too simple colours too saturated",
+   "h35: Windowsa and balconies too simple colours too saturated",
+   "h36: Windowsa and balconies too simple colours too saturated",
+   "h37: Windowsa and balconies too simple colours too saturated",
+   "h38: Windowsa and balconies too simple colours too saturated",
+   "h39: Windowsa and balconies too simple colours too saturated",
+   "h40: Windowsa and balconies too simple colours too saturated"
+  ]
+ },
+ "large_residuals": [],
+ "human_weighted_panel_rho": {
+  "rho": null,
+  "ci95": null,
+  "note": "constant"
+ },
+ "ratings": "/home/reayd/Projects/davidcreay/mcm-rate/results/human_ratings_barcelona_round1.csv"
+}

@@ -5,103 +5,102 @@
 <link rel="icon" href="data:,">
 <title>Rate the city: houses and other parts</title>
 <style>
-  html, body { margin: 0; height: 100%; font: 15px/1.4 system-ui, sans-serif; color: #111; background: #f4f4f2; }
-  body { display: grid; grid-template-rows: auto 1fr; }
-  header { padding: 8px 14px; background: #fff; border-bottom: 1px solid #ccc; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #111; background: #f4f4f2; }
+  header { position: sticky; top: 0; z-index: 2; padding: 6px 14px; background: #fff; border-bottom: 1px solid #ccc; }
   header h1 { font-size: 17px; margin: 0; }
-  main { display: grid; grid-template-columns: 1fr 400px; min-height: 0; }
-  #left { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
-  #view { position: relative; background: #b9d3e8; min-height: 300px; }
-  #photos { display: flex; gap: 8px; overflow-x: auto; padding: 6px 8px; background: #fff; border-top: 1px solid #ccc; }
-  #photos figure { margin: 0; width: 190px; flex: none; font-size: 11px; line-height: 1.25; }
-  #photos button { padding: 0; border: 1px solid #aaa; display: block; width: 100%; height: 120px; }
-  #photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #light { position: fixed; inset: 0; background: rgba(0, 0, 0, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #eee; z-index: 5; padding: 10px; }
-  #light[hidden] { display: none; }
-  #light img { max-width: 96vw; max-height: 84vh; }
-  #light a { color: #9cf; }
-  #lightclose { position: absolute; top: 10px; right: 14px; }
-  fieldset.likert { border: 1px solid #ccc; border-radius: 4px; margin: 0 0 8px; padding: 4px 6px 6px; }
-  fieldset.likert.active { border: 2px solid #1a5fb4; }
-  fieldset.likert legend { font-size: 14px; padding: 0 4px; }
-  .row7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-  .row7 label { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 11px; line-height: 1.15; cursor: pointer; padding: 2px 0; border-radius: 3px; }
-  .row7 label:has(input:checked) { background: #1a5fb4; color: #fff; }
-  .row7 input { margin: 2px; }
-  #credits { font-size: 12px; padding-left: 18px; }
-  #view canvas, #view img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #view img { object-fit: contain; background: #b9d3e8; }
-  #hint { position: absolute; left: 8px; bottom: 6px; background: rgba(255, 255, 255, .85); padding: 2px 6px; border-radius: 3px; font-size: 13px; }
-  aside { padding: 12px 14px; overflow: auto; background: #fff; border-left: 1px solid #ccc; }
-  #tabs button { margin: 0 4px 4px 0; }
-  button { font: inherit; padding: 5px 10px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; }
-  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #1a5fb4; outline-offset: 1px; }
-  button.on { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
-  #state { font-weight: bold; }
-  textarea { width: 100%; box-sizing: border-box; font: inherit; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-  #msg { white-space: pre-wrap; font-size: 13px; background: #f4f4f2; padding: 6px; max-height: 260px; overflow: auto; }
+  main { padding: 0 14px 40px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  button { font: inherit; padding: 4px 9px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible {
+    outline: 3px solid #e66100; outline-offset: 1px; }
+  button[aria-pressed="true"] { background: #1a5fb4; color: #fff; border-color: #1a5fb4; }
+  button.best[aria-pressed="true"] { background: #26a269; border-color: #26a269; }
+  button.worst[aria-pressed="true"] { background: #c01c28; border-color: #c01c28; }
+  #nav a { margin-right: 6px; }
+  #msg { white-space: pre-wrap; font-size: 13px; background: #f4f4f2; padding: 6px; max-height: 200px; overflow: auto; }
   #msg:empty { display: none; }
-  kbd { border: 1px solid #aaa; border-radius: 3px; padding: 0 4px; font-size: 12px; background: #fafafa; }
-  details { font-size: 13px; margin-top: 10px; }
-  @media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } }
+  .legend { font-size: 12px; color: #333; margin: 0; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  section { margin-top: 18px; border-top: 2px solid #999; scroll-margin-top: 110px; }
+  section h2 { font-size: 18px; margin: 10px 0 4px; }
+  .photos { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; }
+  .photos figure { margin: 0; width: 170px; flex: none; font-size: 11px; line-height: 1.25; }
+  .photos button { padding: 0; border: 1px solid #aaa; display: block; width: 100%; height: 105px; }
+  .photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bulk { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; }
+  .bulk .seven { max-width: 420px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; margin-top: 8px; }
+  .card { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px; }
+  .card.sel { outline: 3px solid #1a5fb4; }
+  .card.done { background: #eef5ec; }
+  .card img.pic { width: 100%; height: 170px; object-fit: contain; background: #b9d3e8; display: block; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 4px; }
+  .seven { display: grid; grid-template-columns: 22px repeat(7, 1fr); gap: 2px; margin-top: 3px; align-items: center; font-size: 12px; }
+  .seven button { padding: 2px 0; font-size: 13px; }
+  .small { font-size: 12px; padding: 2px 6px; }
+  .marks { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  dialog { border: 1px solid #888; border-radius: 6px; padding: 10px; }
+  #item { width: min(1200px, 96vw); }
+  #item .seven { max-width: 420px; }
+  #view { position: relative; background: #b9d3e8; height: 58vh; }
+  #view canvas, #view img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #view img { object-fit: contain; }
+  #light { background: #111; color: #eee; max-width: 98vw; }
+  #light img { max-width: 94vw; max-height: 80vh; display: block; }
+  #light a { color: #9cf; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Rate the city</h1>
-  <label>Set <select id="set" aria-label="Rating set">
-    <option value="round1">Round 1: houses</option>
-    <option value="round2">Round 2: houses (after feedback)</option>
-    <option value="elements">Other parts: bridges, squares, walls ...</option>
-  </select></label>
-  <span id="progress" aria-live="polite"></span>
-  <a href="index.html">3D viewer</a> <a href="gallery.html">Gallery</a>
+  <div class="row">
+    <h1>Rate the city</h1>
+    <label>Set <select id="set" aria-label="Rating set">
+      <option value="round1">Round 1: houses</option>
+      <option value="round2">Round 2: houses (after feedback)</option>
+      <option value="elements">Other parts: bridges, squares, walls ...</option>
+    </select></label>
+    <span id="progress" aria-live="polite"></span>
+    <button id="save">Save to results/ (local server)</button>
+    <button id="download">Download ratings</button>
+    <a href="index.html">3D viewer</a> <a href="gallery.html">Gallery</a>
+  </div>
+  <nav id="nav" class="row" aria-label="Sections"></nav>
+  <p class="legend" id="legend"></p>
+  <div id="msg" role="status"></div>
 </header>
 <main>
-  <div id="left">
-    <div id="view" role="img" aria-label="The item to rate"><span id="hint">Drag: rotate. Right-drag: pan. Wheel: zoom.</span></div>
-    <div id="photos" aria-label="Reference photographs of Barcelona for this kind of item"></div>
-  </div>
-  <aside>
-    <div id="tabs" role="tablist" aria-label="Kind of item"></div>
-    <p><span id="which"></span> <span id="state"></span></p>
-    <div id="likert"></div>
-    <label for="note">Note (optional): what is wrong or right?</label>
-    <textarea id="note" rows="3"></textarea>
-    <div class="row">
-      <button id="back">Back</button> <button id="next">Next</button> <button id="nextun">Next unrated</button>
-      <label><input type="checkbox" id="pic"> Picture instead of 3D</label>
-    </div>
-    <div class="row">
-      <button id="save">Save to results/ (local server)</button>
-      <button id="download">Download ratings (CSV)</button>
-    </div>
-    <div id="msg" role="status"></div>
-    <details>
-      <summary>Keyboard and how to save</summary>
-      <p><kbd>←</kbd> <kbd>→</kbd> back and next; <kbd>1</kbd>–<kbd>7</kbd> answer the highlighted question
-      (Q1 first, then Q2); <kbd>↑</kbd> <kbd>↓</kbd> switch question; <kbd>N</kbd> writes a note (<kbd>Esc</kbd>
-      leaves it). An item counts as rated when both questions are answered. Ratings stay in this browser until you
-      clear them. The photographs below the view are the same for every item of a kind: click one to enlarge it.</p>
-      <p><b>Local:</b> run <code>python3 tools/rate_server.py</code> from the repository and open
-      <code>http://localhost:8000/tools/viewer/rate.html</code>; "Save" writes
-      <code>results/human_ratings_barcelona_&lt;set&gt;.csv</code> and runs the feedback step (round 1 takes about
-      10 minutes).</p>
-      <p><b>On GitHub Pages:</b> "Download ratings", put the file in <code>results/</code> under the name it has,
-      then run <code>python3 generator/judging/human.py feedback</code> (round 1), <code>compare</code> (round 2)
-      or <code>elements</code> (other parts).</p>
-      <p><button id="clear">Clear my ratings for this set</button></p>
-    </details>
-    <details>
-      <summary>Photograph credits</summary>
-      <p>Photographs of Barcelona from Wikimedia Commons, reduced in size; each under the licence named.</p>
-      <ul id="credits"></ul>
-    </details>
-  </aside>
+  <p>Every item of the set is on this page, blind (an id only). For each: <b>L</b> likeness 1–7 and <b>Q</b> quality
+    1–7 (hover a number for its label). Items that look alike can be answered together: tick them (Shift-click
+    ticks a range) or "select all", then press a number in the bar above the section. In each section mark the
+    <b>3–5 best</b> and the <b>3–5 worst</b>: this matters most when many items get the same answer. "3D" opens one
+    item in a view you can rotate, with the reference photographs.</p>
+  <label for="note-all"><b>Overall notes for the whole set</b> (what is wrong or right in general)</label>
+  <textarea id="note-all" rows="3"></textarea>
+  <div id="sections"></div>
+  <details>
+    <summary>How to save</summary>
+    <p><b>Local:</b> run <code>python3 tools/rate_server.py</code> from the repository and open
+    <code>http://localhost:8000/tools/viewer/rate.html</code>; "Save" writes
+    <code>results/human_ratings_barcelona_&lt;set&gt;.csv</code> and <code>results/human_notes_barcelona_&lt;set&gt;.md</code>
+    (overall notes) and runs the feedback step (round 1 takes about 10 minutes).</p>
+    <p><b>On GitHub Pages:</b> "Download ratings" gives the CSV and, if you wrote overall notes, the notes file. Put both
+    in <code>results/</code> under the names they have, then run <code>python3 generator/judging/human.py feedback</code>
+    (round 1), <code>compare</code> (round 2) or <code>elements</code> (other parts).</p>
+    <p>Answers stay in this browser until you clear them. An item counts as rated when both L and Q are answered;
+    only rated items are saved, with their best/worst mark.</p>
+    <p><button id="clear">Clear my ratings for this set</button></p>
+  </details>
 </main>
-<div id="light" hidden role="dialog" aria-label="Enlarged photograph"><button id="lightclose">Close (Esc)</button>
-  <img id="lightimg" alt=""><p id="lightcap"></p></div>
+<dialog id="item" aria-labelledby="item-title">
+  <div class="row"><b id="item-title"></b>
+    <label><input type="checkbox" id="pic"> Picture instead of 3D</label>
+    <button id="item-close">Close (Esc)</button></div>
+  <div id="view" role="img" aria-label="The item in 3D. Drag: rotate. Right-drag: pan. Wheel: zoom."></div>
+  <div id="item-ctl"></div>
+  <div class="photos" id="item-photos"></div>
+</dialog>
+<dialog id="light" aria-label="Enlarged photograph"><button id="light-close">Close (Esc)</button>
+  <img id="light-img" alt=""><p id="light-cap"></p></dialog>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script type="module" src="rate.js"></script>
 </body>

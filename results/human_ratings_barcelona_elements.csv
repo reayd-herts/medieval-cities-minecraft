@@ -1,0 +1,47 @@
+id,type,likeness,quality,note
+e01,bridge,1,1,Too simple
+e05,bridge,1,1,too simple
+e25,bridge,1,1,I don't understand what IU am looking at
+e28,bridge,1,1,too simp.le
+e32,bridge,1,1,not complete
+e33,bridge,1,1,not complete
+e40,bridge,1,1,too simple
+e43,bridge,1,1,"bridges don't look like that, they don't have cornes they are always a straight line across 2 points."
+e02,square,2,2,square should be on flat ground
+e03,square,2,2,could be bigger.
+e11,square,1,1,too small and not flat.
+e15,square,3,3,too small
+e17,square,1,1,should be flat.
+e30,square,1,1,too small
+e39,square,1,1,too small
+e45,square,1,1,not flat and not square or rectangle
+e06,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e08,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e10,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e23,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e34,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small. Also not complete
+e35,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e36,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e46,wall,1,1,Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small
+e04,street,2,2,
+e20,street,1,1,
+e22,street,1,1,resolution looks to be too small.
+e27,street,1,1,resolution looks to be too small.
+e29,street,1,1,resolution looks to be too small.
+e37,street,1,1,resolution looks to be too small.
+e41,street,1,1,resolution looks to be too small.
+e42,street,1,1,resolution looks to be too small.
+e07,aqueduct,1,1,no aquaduct here
+e13,aqueduct,2,2,seems to come from nowhere.
+e18,aqueduct,1,1,no aquaduct
+e19,aqueduct,1,1,no aquaduct
+e24,aqueduct,2,2,
+e26,aqueduct,3,3,
+e38,aqueduct,1,1,no aquaduct
+e44,aqueduct,1,1,no aquaduct
+e09,city,2,2,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+e12,city,2,2,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+e14,city,3,3,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+e16,city,3,3,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+e21,city,3,3,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+e31,city,3,3,"Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."

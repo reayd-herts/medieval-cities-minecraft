@@ -1,0 +1,460 @@
+{
+ "city": "barcelona",
+ "n": 46,
+ "kinds": {
+  "bridge": {
+   "n": 8,
+   "measure": "span (cells)",
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [
+    "e01 (1/1): Too simple",
+    "e05 (1/1): too simple",
+    "e25 (1/1): I don't understand what IU am looking at",
+    "e28 (1/1): too simp.le",
+    "e32 (1/1): not complete",
+    "e33 (1/1): not complete",
+    "e40 (1/1): too simple",
+    "e43 (1/1): bridges don't look like that, they don't have cornes they are always a straight line across 2 points."
+   ],
+   "lowest": [
+    {
+     "id": "e01",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_09",
+     "value": 25.0,
+     "note": "Too simple"
+    },
+    {
+     "id": "e05",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 17.0,
+     "note": "too simple"
+    },
+    {
+     "id": "e25",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": "I don't understand what IU am looking at"
+    }
+   ]
+  },
+  "square": {
+   "n": 8,
+   "measure": "area (cells)",
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 5,
+     "2": 2,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.179,
+     "ci95": [
+      -0.629,
+      0.871
+     ]
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 5,
+     "2": 2,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.179,
+     "ci95": [
+      -0.605,
+      0.817
+     ]
+    }
+   },
+   "notes": [
+    "e02 (2/2): square should be on flat ground",
+    "e03 (2/2): could be bigger.",
+    "e11 (1/1): too small and not flat.",
+    "e15 (3/3): too small",
+    "e17 (1/1): should be flat.",
+    "e30 (1/1): too small",
+    "e39 (1/1): too small",
+    "e45 (1/1): not flat and not square or rectangle"
+   ],
+   "lowest": [
+    {
+     "id": "e11",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 554.0,
+     "note": "too small and not flat."
+    },
+    {
+     "id": "e17",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_01",
+     "value": 531.0,
+     "note": "should be flat."
+    },
+    {
+     "id": "e30",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 296.0,
+     "note": "too small"
+    }
+   ]
+  },
+  "wall": {
+   "n": 8,
+   "measure": "height (blocks)",
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [
+    "e06 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e08 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e10 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e23 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e34 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small. Also not complete",
+    "e35 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e36 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small",
+    "e46 (1/1): Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small"
+   ],
+   "lowest": [
+    {
+     "id": "e06",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_01",
+     "value": 25.0,
+     "note": "Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small"
+    },
+    {
+     "id": "e08",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_03",
+     "value": 25.0,
+     "note": "Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small"
+    },
+    {
+     "id": "e10",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 25.0,
+     "note": "Walls whould have paths on them to walk down towers are not correctly constructed. Looks too small"
+    }
+   ]
+  },
+  "street": {
+   "n": 8,
+   "measure": "width (cells)",
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 7,
+     "2": 1,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.26,
+     "ci95": [
+      -0.145,
+      0.775
+     ]
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 7,
+     "2": 1,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.26,
+     "ci95": [
+      -0.154,
+      0.775
+     ]
+    }
+   },
+   "notes": [
+    "e22 (1/1): resolution looks to be too small.",
+    "e27 (1/1): resolution looks to be too small.",
+    "e29 (1/1): resolution looks to be too small.",
+    "e37 (1/1): resolution looks to be too small.",
+    "e41 (1/1): resolution looks to be too small.",
+    "e42 (1/1): resolution looks to be too small."
+   ],
+   "lowest": [
+    {
+     "id": "e20",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": ""
+    },
+    {
+     "id": "e22",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_01",
+     "value": 4.7,
+     "note": "resolution looks to be too small."
+    },
+    {
+     "id": "e27",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_03",
+     "value": 5.0,
+     "note": "resolution looks to be too small."
+    }
+   ]
+  },
+  "aqueduct": {
+   "n": 8,
+   "measure": "height above ground (blocks)",
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 5,
+     "2": 2,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.205,
+     "ci95": [
+      -0.542,
+      1.0
+     ]
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 5,
+     "2": 2,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.205,
+     "ci95": [
+      -0.588,
+      1.0
+     ]
+    }
+   },
+   "notes": [
+    "e07 (1/1): no aquaduct here",
+    "e13 (2/2): seems to come from nowhere.",
+    "e18 (1/1): no aquaduct",
+    "e19 (1/1): no aquaduct",
+    "e38 (1/1): no aquaduct",
+    "e44 (1/1): no aquaduct"
+   ],
+   "lowest": [
+    {
+     "id": "e07",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": "no aquaduct here"
+    },
+    {
+     "id": "e18",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_03",
+     "value": 3.0,
+     "note": "no aquaduct"
+    },
+    {
+     "id": "e19",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 3.0,
+     "note": "no aquaduct"
+    }
+   ]
+  },
+  "city": {
+   "n": 6,
+   "measure": "built share of the map",
+   "likeness": {
+    "median": 3.0,
+    "counts": {
+     "1": 0,
+     "2": 2,
+     "3": 4,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.828,
+     "ci95": [
+      0.664,
+      0.949
+     ]
+    }
+   },
+   "quality": {
+    "median": 3.0,
+    "counts": {
+     "1": 0,
+     "2": 2,
+     "3": 4,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": 0.828,
+     "ci95": [
+      0.664,
+      0.98
+     ]
+    }
+   },
+   "notes": [
+    "e09 (2/2): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed.",
+    "e12 (2/2): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed.",
+    "e14 (3/3): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed.",
+    "e16 (3/3): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed.",
+    "e21 (3/3): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed.",
+    "e31 (3/3): Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+   ],
+   "lowest": [
+    {
+     "id": "e09",
+     "likeness": 2,
+     "quality": 2,
+     "map": "gdmc24_09",
+     "value": 0.679,
+     "note": "Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+    },
+    {
+     "id": "e12",
+     "likeness": 2,
+     "quality": 2,
+     "map": "gdmc24_05",
+     "value": 0.729,
+     "note": "Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+    },
+    {
+     "id": "e14",
+     "likeness": 3,
+     "quality": 3,
+     "map": "gdmc24_c",
+     "value": 0.862,
+     "note": "Wrong resolution too small, squares should be bigger and romain buildings and a church is needed."
+    }
+   ]
+  }
+ }
+}

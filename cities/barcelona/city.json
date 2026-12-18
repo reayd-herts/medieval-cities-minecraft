@@ -155,5 +155,11 @@
    "reservoir": true,
    "arch_spacing": 6
   }
+ },
+ "judge_weights": {
+  "proportion": 0.25,
+  "rhythm": 0.25,
+  "features": 0.25,
+  "light": 0.25
  }
 }

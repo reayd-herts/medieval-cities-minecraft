@@ -128,6 +128,7 @@ def test_evolve_round2_and_compare(toy, tmp_path):
     c = human.compare(tmp_path, tmp_path / "simulated_ratings_round2.csv")
     assert c["pairs"] == 2 and c["likeness"]["round2_median"] == 6 and c["likeness"]["better"] == 2
     assert c["quality"]["better"] == 0 and c["quality"]["p"] == 1.0
+    assert c["ranking"]["better"] == 2 and c["marks"] == {"rated": 4, "best": 0, "worst": 0, "no_ranking": False}
 
 
 def test_rate_server_writes_csv(tmp_path):
@@ -143,12 +144,25 @@ def test_rate_server_writes_csv(tmp_path):
     url = f"http://127.0.0.1:{httpd.server_port}"
     ids = [it["id"] for it in json.loads((ROOT / "tools/viewer/rate/round1/index.json").read_text())["items"]]
     body = f'id,type,likeness,quality,note\n{ids[0]},house,7,5,"nice, but ""flat"""\n{ids[1]},house,3,2,\n'.encode()
+    post = lambda path, b: urllib.request.urlopen(urllib.request.Request(f"{url}{path}", b, method="POST"))  # noqa: E731
     try:
-        r = urllib.request.urlopen(urllib.request.Request(f"{url}/ratings?set=round1", body, method="POST"))
+        r = post("/ratings?set=round1", body)                     # the older CSV (no best_worst): still accepted
         assert json.loads(r.read())["n"] == 2
         rows = list(csv.DictReader((tmp_path / "human_ratings_barcelona_round1.csv").open()))
         assert rows[0]["note"] == 'nice, but "flat"' and rows[1]["likeness"] == "3" and rows[1]["quality"] == "2"
-        for b in (b"id,likeness,quality\nnope,5,5\n", f"id,likeness,quality\n{ids[0]},8,5\n".encode()):
+        assert rows[0]["best_worst"] == "0"
+        # the grid page: overall notes first, then the CSV with best_worst
+        notes = "# Overall notes, Barcelona, set round1\n\n## all\n\nresolution too small\n"
+        assert json.loads(post("/notes?set=round1", notes.encode()).read())["written"]
+        assert (tmp_path / "human_notes_barcelona_round1.md").read_text() == notes
+        post("/ratings?set=round1", f"id,type,likeness,quality,best_worst,note\n{ids[0]},house,4,4,1,\n"
+             f"{ids[1]},house,4,4,-1,x\n{ids[2]},house,4,4,0,\n".encode())
+        rows = list(csv.DictReader((tmp_path / "human_ratings_barcelona_round1.csv").open()))
+        assert [r["best_worst"] for r in rows] == ["1", "-1", "0"]
+        post("/notes?set=round1", b"")                            # notes cleared on the page: file removed
+        assert not (tmp_path / "human_notes_barcelona_round1.md").exists()
+        for b in (b"id,likeness,quality\nnope,5,5\n", f"id,likeness,quality\n{ids[0]},8,5\n".encode(),
+                  f"id,likeness,quality,best_worst\n{ids[0]},4,4,2\n".encode()):
             with pytest.raises(urllib.error.HTTPError):
                 urllib.request.urlopen(urllib.request.Request(f"{url}/ratings?set=round1", b, method="POST"))
         assert json.loads(urllib.request.urlopen(f"{url}/status").read())["state"] == "idle"
@@ -201,3 +215,58 @@ def test_feedback_cli_simulated(tmp_path):
     n = len(json.loads((tmp_path / "pages" / "round2" / "index.json").read_text())["items"])
     assert 0 < n <= 20 and n % 2 == 0                   # pairs on plots the round-1 set did not show
     assert sorted(p.name for p in (ROOT / "results").iterdir()) == before
+
+
+def bulk_rated(rows, marks=5, seed=0):
+    """The grid page used as the student did: every item bulk-set to 4/4, then the `marks` best and worst of a
+    simulated person (who follows the rhythm judge) marked +1 / -1."""
+    rng = np.random.default_rng(seed)
+    true = [mean_score({k: {"score": float(r[k])} for k in ("door", "walk", "earth", *human.QUALITY)}, TRUE)
+            + rng.normal(0, 0.1) for r in rows]
+    order = np.argsort(true)
+    bw = {int(i): -1 for i in order[:marks]} | {int(i): 1 for i in order[-marks:]}
+    return [{"id": r["id"], "type": "house", "likeness": 4, "quality": 4, "best_worst": bw.get(i, 0),
+             "note": ""} for i, r in enumerate(rows)]
+
+
+def test_fit_bulk_with_best_worst(tmp_path):
+    """Constant Likert answers: no ranking information without marks; with best/worst marks the ranking follows the
+    judge the person follows. Overall notes appear in the summary."""
+    rows, _ = simulated()
+    write_csv(tmp_path / "sample.csv", rows)
+    pack = tmp_path / "city.json"
+    shutil.copy(human.PACK, pack)
+    flat = [{**r, "best_worst": 0} for r in bulk_rated(rows)]
+    write_csv(tmp_path / "simulated_flat.csv", flat)
+    out = human.fit(tmp_path, pack, tmp_path / "simulated_flat.csv", tmp_path / "sample.csv", save=False)
+    assert out["ranking"] == {"rated": 40, "best": 0, "worst": 0, "no_ranking": True}
+    assert "No ranking information" in (tmp_path / "human_check_barcelona.md").read_text()
+    (tmp_path / "human_notes_barcelona_round1.md").write_text("# Overall notes\n\n## all\n\nsquares not square\n")
+    write_csv(tmp_path / "simulated_bw.csv", bulk_rated(rows))
+    out = human.fit(tmp_path, pack, tmp_path / "simulated_bw.csv", tmp_path / "sample.csv", save=False)
+    assert out["ranking"] == {"rated": 40, "best": 5, "worst": 5, "no_ranking": False}
+    assert out["agreement_spearman"]["rhythm"]["rho"] > 0.4
+    assert max(out["weights"], key=out["weights"].get) == "rhythm"
+    md = (tmp_path / "human_check_barcelona.md").read_text()
+    assert "No ranking information" not in md and "### all" in md and "squares not square" in md
+    assert out["overall_notes"].endswith("squares not square")
+
+
+def test_elements_best_worst(tmp_path):
+    """Elements: bulk 1/1 with best/worst marks -> per-kind counts and a ranking against the measure."""
+    rows = [{"id": f"e{i:02d}", "type": t, "map": "toy", "seed": 0, "x0": 0, "x1": 1, "z0": 0, "z1": 1,
+             "measure": human.KINDS[t], "value": v} for i, (t, v) in enumerate(
+        [("bridge", s) for s in (8, 12, 16, 20, 24)] + [("wall", h) for h in (5, 10, 15, 20)])]
+    write_csv(tmp_path / "sample.csv", rows)
+    fake = [{"id": r["id"], "type": r["type"], "likeness": 1, "quality": 1,
+             "best_worst": (1 if r["value"] == 24 else -1 if r["value"] == 8 else 0), "note": ""} for r in rows]
+    write_csv(tmp_path / "simulated_ratings_elements.csv", fake)
+    (tmp_path / "human_notes_barcelona_elements.md").write_text("# n\n\n## wall\n\nwalls need a walkway\n")
+    out = human.elements(tmp_path, tmp_path / "simulated_ratings_elements.csv", tmp_path / "sample.csv")
+    b, w = out["kinds"]["bridge"], out["kinds"]["wall"]
+    assert (b["best"], b["worst"], b["no_ranking"]) == (1, 1, False)
+    assert b["ranking"]["spearman_with_measure"]["rho"] > 0.8
+    assert b["likeness"]["spearman_with_measure"]["rho"] is None and b["lowest"][0]["id"] == "e00"
+    assert w["no_ranking"] and w["best"] == 0
+    md = (tmp_path / "human_ratings_barcelona_elements.md").read_text()
+    assert "| wall | 4 | 0 / 0 |" in md and "no ranking information" in md and "walls need a walkway" in md
