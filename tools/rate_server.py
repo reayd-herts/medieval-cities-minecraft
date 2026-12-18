@@ -2,6 +2,8 @@
 
     python3 tools/rate_server.py            # open http://localhost:8000/tools/viewer/rate.html
     python3 tools/rate_server.py --port 8001 --results /tmp/r --no-feedback      # tests: another folder, no run
+    python3 tools/rate_server.py --results /tmp/r --human-args "--pack /tmp/city.json --pages /tmp/p --seeds 0 \
+        --generations 2 --pop 4 --maps gdmc21v_a"                                 # tests: short feedback step
 
 GET serves files from the repository root (as python3 -m http.server). POST /ratings?set=round1|round2|elements
 with the page's CSV (id,type,score,note) checks every id against tools/viewer/rate/<set>/index.json and every
@@ -14,6 +16,7 @@ import argparse
 import csv
 import io
 import json
+import shlex
 import subprocess
 import sys
 from functools import partial
@@ -42,6 +45,7 @@ def check(text, ids):
 class Handler(SimpleHTTPRequestHandler):
     results = ROOT / "results"
     feedback = True
+    extra = []
 
     def reply(self, code, body, kind="application/json"):
         data = body.encode()
@@ -72,7 +76,7 @@ class Handler(SimpleHTTPRequestHandler):
             w.writerows(rows)
         summary = ""
         if self.feedback:
-            p = subprocess.run([sys.executable, str(HUMAN), STEP[rnd], "--results", str(self.results)],
+            p = subprocess.run([sys.executable, str(HUMAN), STEP[rnd], "--results", str(self.results), *self.extra],
                                capture_output=True, text=True, cwd=ROOT)
             summary = p.stdout[-6000:] + (f"\nFAILED:\n{p.stderr[-3000:]}" if p.returncode else "")
         self.reply(200, json.dumps({"written": str(out), "n": len(rows), "summary": summary}))
@@ -83,8 +87,10 @@ def main(argv=None):
     a.add_argument("--port", type=int, default=8000)
     a.add_argument("--results", default=str(ROOT / "results"), help="folder for the ratings and the step's outputs")
     a.add_argument("--no-feedback", action="store_true", help="only write the ratings")
+    a.add_argument("--human-args", default="", help="extra arguments for human.py, e.g. \"--pack /tmp/city.json "
+                   "--pages /tmp/p --generations 2\" (tests)")
     o = a.parse_args(argv)
-    Handler.results, Handler.feedback = Path(o.results), not o.no_feedback
+    Handler.results, Handler.feedback, Handler.extra = Path(o.results), not o.no_feedback, shlex.split(o.human_args)
     httpd = ThreadingHTTPServer(("127.0.0.1", o.port), partial(Handler, directory=str(ROOT)))
     print(f"http://localhost:{o.port}/tools/viewer/rate.html  (ratings -> {o.results}; Ctrl+C stops)")
     httpd.serve_forever()

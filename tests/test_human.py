@@ -64,6 +64,7 @@ def test_fit_recovers_heavy_judge(tmp_path):
     write_csv(tmp_path / "simulated_ratings_round1.csv", ratings)
     pack = tmp_path / "city.json"
     shutil.copy(human.PACK, pack)
+    real = human.PACK.read_bytes()
     out = human.fit(tmp_path, pack, tmp_path / "simulated_ratings_round1.csv", tmp_path / "sample.csv")
     w = out["weights"]
     assert max(w, key=w.get) == "rhythm" and w["rhythm"] > 0.55 and abs(sum(w.values()) - 1) < 0.01
@@ -72,8 +73,10 @@ def test_fit_recovers_heavy_judge(tmp_path):
     assert out["agreement_spearman"]["door"]["rho"] is None                    # constant judge: no ranking
     assert "h04" in " ".join(out["notes_by_judge"]["rhythm"])
     # the pack gains judge_weights and nothing else; the real pack is untouched
-    old, new = json.loads(human.PACK.read_text()), json.loads(pack.read_text())
-    assert "judge_weights" not in old and {k: v for k, v in new.items() if k != "judge_weights"} == old
+    assert human.PACK.read_bytes() == real
+    old, new = json.loads(real), json.loads(pack.read_text())
+    drop = lambda C: {k: v for k, v in C.items() if k != "judge_weights"}  # noqa: E731
+    assert drop(new) == drop(old)
     assert new["judge_weights"] == w
     assert (tmp_path / "human_check_barcelona.md").exists()
 
@@ -124,6 +127,8 @@ def test_rate_server_writes_csv(tmp_path):
     rs = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rs)
     rs.Handler.results, rs.Handler.feedback = tmp_path, False
+    real = ROOT / "results" / "human_ratings_barcelona_round1.csv"
+    before = real.read_bytes() if real.exists() else None
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(rs.Handler, directory=str(ROOT)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_port}"
@@ -140,7 +145,7 @@ def test_rate_server_writes_csv(tmp_path):
         assert urllib.request.urlopen(f"{url}/tools/viewer/rate.html").status == 200
     finally:
         httpd.shutdown()
-    assert not (ROOT / "results" / "human_ratings_barcelona_round1.csv").exists()
+    assert (real.read_bytes() if real.exists() else None) == before
 
 
 def test_elements_summary(tmp_path):

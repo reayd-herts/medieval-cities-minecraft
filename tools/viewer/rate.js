@@ -10,9 +10,6 @@ const q = new URLSearchParams(location.search);
 const set = q.get('set') || 'round1';
 $('set').value = set;
 $('set').onchange = () => { location.search = `?set=${$('set').value}`; };
-const store = `rate:barcelona:${set}`;
-const ratings = JSON.parse(localStorage.getItem(store) || '{}');   // id -> {score, note}
-const keep = () => localStorage.setItem(store, JSON.stringify(ratings));
 const say = (t) => { $('msg').textContent = t; };
 
 const index = await fetch(`rate/${set}/index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -21,11 +18,16 @@ if (!index) {
     : `The set "${set}" is not made yet (generator/judging/human.py).`);
   throw new Error('no set');
 }
+// one store per set and version: a remade set (new houses under the same ids) starts empty
+const store = `rate:barcelona:${set}:${index.version || ''}`;
+const ratings = JSON.parse(localStorage.getItem(store) || '{}');   // id -> {score, note}
+const keep = () => localStorage.setItem(store, JSON.stringify(ratings));
 const items = index.items;
 const types = [...new Set(items.map((it) => it.type))];
-const plural = (t) => ({ house: 'Houses', city: 'Whole cities', wall: 'Walls and gates', street: 'Streets',
+const plural = (t) => ({ house: 'Houses', city: 'City centres', wall: 'Walls and gates', street: 'Streets',
   church: 'Churches', square: 'Squares', bridge: 'Bridges', aqueduct: 'Aqueduct' }[t] || t);
-let type = types[0], pos = 0;
+let type = types.includes(q.get('type')) ? q.get('type') : types[0], pos = 0;
+if (q.get('pic') === '1') $('pic').checked = true;
 const list = () => items.filter((it) => it.type === type);
 
 // tabs, one per kind of item, with progress
@@ -123,9 +125,9 @@ function frame(meta, a) {
 async function load(it) {
   const mine = ++token;
   img.src = `rate/${set}/${it.id}.png`;
-  img.hidden = !$('pic').checked;
+  img.style.display = $('pic').checked ? 'block' : 'none';
   if (!renderer) return;
-  renderer.domElement.hidden = $('pic').checked;
+  renderer.domElement.style.display = $('pic').checked ? 'none' : 'block';
   const { meta, a } = await loadExport(`rate/${set}/${it.id}`);
   if (mine !== token) return;                 // the person moved on while this one loaded
   if (group) { scene.remove(group); group.traverse((o) => o.material?.dispose()); }
@@ -220,6 +222,7 @@ $('download').onclick = () => {
 };
 $('save').onclick = async () => {
   if (!rated()) { say('Nothing rated yet.'); return; }
+  if (rated() < items.length && !confirm(`Only ${rated()} of ${items.length} are rated. Save and run the feedback step now?`)) return;
   $('save').disabled = true;
   say(`Saving ${rated()} ratings and running the feedback step` + (set === 'round1' ? ' (about 10 minutes) ...' : ' ...'));
   try {
@@ -229,7 +232,7 @@ $('save').onclick = async () => {
     const j = JSON.parse(t);
     say(`Saved to ${j.written}.\n\n${j.summary || ''}`);
   } catch (e) {
-    say(`Could not save (${e.message}). On GitHub Pages use "Download ratings"; locally run python3 tools/rate_server.py.`);
+    say(`Could not save or no answer (${e.message}). If the local server is running the ratings may already be in results/ and the step may still be running: see the server's window. On GitHub Pages use "Download ratings"; locally run python3 tools/rate_server.py.`);
   } finally {
     $('save').disabled = false;
   }

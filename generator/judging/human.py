@@ -157,10 +157,16 @@ def write_set(rows, rnd, ctxs, pages):
         meta.pop("stages")
         (out / f"{r['id']}.json").write_text(json.dumps(meta))
         front_png(e, out / f"{r['id']}.png")
-    (out / "index.json").write_text(json.dumps({"set": rnd, "city": CITY,
+    (out / "index.json").write_text(json.dumps({"set": rnd, "city": CITY, "version": version(rows),
                                                 "items": [{"id": r["id"], "type": "house"} for r in rows]}))
     size = sum(f.stat().st_size for f in out.iterdir())
     print(f"{len(rows)} houses -> {out} ({size / 1e6:.2f} MB)")
+
+
+def version(rows):
+    """Short hash of what each id shows: the page keeps ratings per version, so a remade set starts empty."""
+    import hashlib
+    return hashlib.sha1(json.dumps(rows, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
 
 def shuffle_ids(rows, rng, prefix="h"):
@@ -478,7 +484,7 @@ def compare(res=RES, ratings=None, sample_path=None):
 KINDS = {"bridge": "span (cells)", "square": "area (cells)",
          "wall": "height (blocks)", "street": "width (cells)", "aqueduct": "height above ground (blocks)",
          "city": "built share of the map"}
-PER_MAP, PER_KIND, N_CITY, MARGIN, WINDOW = 3, 8, 6, 6, 32
+PER_MAP, PER_KIND, N_CITY, MARGIN, WINDOW, HOUSE_CUT = 3, 8, 6, 6, 32, 6
 
 
 def components(mask, min_size):
@@ -579,6 +585,12 @@ def sample_elements(res=RES, pages=PAGES, maps=None, seed=0):
     for r in rows:
         m, st = built[r["map"]]
         m2, st2, (x0, z0) = crop(m, st, r["x0"], r["x1"], r["z0"], r["z1"])
+        if r["type"] != "city":           # houses cut to their ground floor, so they do not hide the part rated
+            hh = st2.L["h"]
+            keep = [k for k in m2.blocks if m2.order[k][1] not in ("roman houses", "medieval houses")
+                    or k[1] <= hh[k[0], k[2]] + HOUSE_CUT]
+            m2.blocks = {k: m2.blocks[k] for k in keep}
+            m2.order = {k: m2.order[k] for k in keep}
         meta = export(m2, st2, out / f"{r['id']}.json")
         W, D = meta["W"], meta["D"]
         ground = int(np.median(st2.L["h"]))
@@ -587,7 +599,7 @@ def sample_elements(res=RES, pages=PAGES, maps=None, seed=0):
         meta.pop("stages")
         (out / f"{r['id']}.json").write_text(json.dumps(meta))
         thumbnail(out / f"{r['id']}.json", out / f"{r['id']}.png", px=max(256, 4 * max(W, D)))
-    (out / "index.json").write_text(json.dumps({"set": "elements", "city": CITY, "items": [
+    (out / "index.json").write_text(json.dumps({"set": "elements", "city": CITY, "version": version(rows), "items": [
         {"id": r["id"], "type": r["type"]} for r in sorted(rows, key=lambda r: list(KINDS).index(r["type"]))]}))
     write(Path(res) / sample_name("elements"), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
                                                       "measure", "value"])
