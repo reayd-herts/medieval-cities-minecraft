@@ -5,9 +5,12 @@
     python3 tools/rate_server.py --results /tmp/r --human-args "--pack /tmp/city.json --pages /tmp/p --seeds 0 \
         --generations 2 --pop 4 --maps gdmc21v_a"                                 # tests: short feedback step
 
-GET serves files from the repository root (as python3 -m http.server). POST /ratings?set=round1|round2|elements
-with the page's CSV (id,type,likeness,quality,note; two 7-point Likert answers) checks every id against
-tools/viewer/rate/<set>/index.json and every answer against 1-7, writes <results>/human_ratings_barcelona_<set>.csv
+GET serves files from the repository root (as python3 -m http.server). POST /notes?set=<set> with the page's
+overall notes (Markdown; empty = none) writes <results>/human_notes_barcelona_<set>.md; the page sends it before
+the ratings. POST /ratings?set=round1|round2|elements
+with the page's CSV (id,type,likeness,quality,best_worst,note; two 7-point Likert answers, best_worst +1 best,
+-1 worst, 0 or empty neither; the older CSV without best_worst is accepted) checks every id against
+tools/viewer/rate/<set>/index.json and every answer, writes <results>/human_ratings_barcelona_<set>.csv
 and starts the next step of generator/judging/human.py in the background (round1: feedback; round2: compare;
 elements: elements). GET /status gives {"state": idle|running|done|failed, "summary": its printed output}; the
 page polls it. Listens on 127.0.0.1 only.
@@ -35,13 +38,16 @@ def check(text, ids):
     """Rows of a ratings CSV (two 7-point Likert answers per item), checked; raises ValueError with the reason."""
     rows = list(csv.DictReader(io.StringIO(text)))
     if not rows or not {"id", "likeness", "quality"} <= set(rows[0]):
-        raise ValueError("expected a CSV with columns id,type,likeness,quality,note")
+        raise ValueError("expected a CSV with columns id,type,likeness,quality,best_worst,note")
     for r in rows:
         if r["id"] not in ids:
             raise ValueError(f"unknown id {r['id']!r}")
         for k in ("likeness", "quality"):
             if r[k] not in {str(i) for i in range(1, 8)}:
                 raise ValueError(f"{k} {r[k]!r} for {r['id']} is not 1-7")
+        r["best_worst"] = r.get("best_worst") or "0"
+        if r["best_worst"] not in {"-1", "0", "1"}:
+            raise ValueError(f"best_worst {r['best_worst']!r} for {r['id']} is not -1, 0 or 1")
     return rows
 
 
@@ -78,11 +84,20 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         rnd = parse_qs(u.query).get("set", ["round1"])[0]
-        if u.path != "/ratings" or rnd not in STEP:
+        if u.path not in ("/ratings", "/notes") or rnd not in STEP:
             return self.reply(404, "unknown address or set", "text/plain")
         size = int(self.headers.get("Content-Length", 0))
         if size > 1_000_000:
             return self.reply(413, "too large", "text/plain")
+        if u.path == "/notes":
+            text = self.rfile.read(size).decode("utf-8")
+            out = Path(self.results) / f"human_notes_barcelona_{rnd}.md"
+            if text.strip():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8")
+            elif out.exists():
+                out.unlink()                      # notes cleared on the page
+            return self.reply(200, json.dumps({"written": str(out) if text.strip() else ""}))
         try:
             index = json.loads((ROOT / "tools" / "viewer" / "rate" / rnd / "index.json").read_text())
             rows = check(self.rfile.read(size).decode("utf-8"), {it["id"] for it in index["items"]})
@@ -94,7 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
         out = Path(self.results) / f"human_ratings_barcelona_{rnd}.csv"
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, ["id", "type", "likeness", "quality", "note"], extrasaction="ignore")
+            w = csv.DictWriter(f, ["id", "type", "likeness", "quality", "best_worst", "note"], extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         running = False

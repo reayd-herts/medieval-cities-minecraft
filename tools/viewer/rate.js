@@ -1,12 +1,20 @@
-// Rating page: one item at a time (blind: an opaque id and its blocks only), two 7-point Likert questions
-// (likeness to the photographs, quality as part of a city) and a note; reference photographs per kind of item.
+// Rating page (MSCAI-26): every item of a set on one page as cards (blind: an opaque id and its front picture),
+// two 7-point Likert questions per item (likeness to the photographs, quality as part of a city), a best/worst
+// mark, an optional note; bulk answers for ticked items; overall notes per section and for the set. "3D" opens
+// one item in a rotatable view with the reference photographs (three.js loaded only then; the page works without).
 // Sets come from generator/judging/human.py: rate/<set>/index.json {"items": [{"id", "type"}]}, rate/<set>/<id>.*
 // URL: rate.html?set=round1 (default) | round2 | elements
-import * as THREE from 'three';
-import { OrbitControls } from './vendor/OrbitControls.js';
-import { blockMeshes, loadExport } from './blocks.js';
-
 const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'dataset') Object.assign(e.dataset, v);
+    else if (k === 'role' || k.startsWith('aria')) e.setAttribute(k === 'role' ? k : `aria-${k.slice(4).toLowerCase()}`, v);
+    else e[k] = v;
+  }
+  e.append(...kids);
+  return e;
+}
 const q = new URLSearchParams(location.search);
 const set = q.get('set') || 'round1';
 $('set').value = set;
@@ -19,248 +27,233 @@ if (!index) {
     : `The set "${set}" is not made yet (generator/judging/human.py).`);
   throw new Error('no set');
 }
-// one store per set and version: a remade set (new houses under the same ids) starts empty
-// likert7: the 0-10 scale of the first version is not mixed in
-const store = `rate:barcelona:${set}:${index.version || ''}:likert7`;
-const ratings = JSON.parse(localStorage.getItem(store) || '{}');   // id -> {likeness, quality, note}
-const keep = () => localStorage.setItem(store, JSON.stringify(ratings));
+// one store per set and version (a remade set starts empty). v2 = {ratings: {id: {likeness, quality, note, bw}},
+// notes: {all, <type>}}; answers kept by the one-at-a-time page (":likert7", ratings only) are taken over once.
+const base = `rate:barcelona:${set}:${index.version || ''}`;
+const store = `${base}:v2`;
+const data = JSON.parse(localStorage.getItem(store) || 'null')
+  || { ratings: JSON.parse(localStorage.getItem(`${base}:likert7`) || '{}'), notes: {} };
+const keep = () => localStorage.setItem(store, JSON.stringify(data));
+keep();
+const R = data.ratings;
 const items = index.items;
 const types = [...new Set(items.map((it) => it.type))];
 const plural = (t) => ({ house: 'Houses', city: 'City centres', wall: 'Walls and gates', street: 'Streets',
   church: 'Churches', square: 'Squares', bridge: 'Bridges', aqueduct: 'Aqueduct' }[t] || t);
-let type = types.includes(q.get('type')) ? q.get('type') : types[0], pos = 0;
-if (q.get('pic') === '1') $('pic').checked = true;
-const list = () => items.filter((it) => it.type === type);
-
-// tabs, one per kind of item, with progress
-const tabs = types.map((t) => {
-  const b = document.createElement('button');
-  b.setAttribute('role', 'tab');
-  b.onclick = () => { type = t; pos = 0; show(); };
-  $('tabs').append(b);
-  return [t, b];
-});
-// two Likert questions, 7 points each, every point labelled; radio buttons (arrow keys move within a row)
 const QS = {
-  likeness: ['How much does this look like the Barcelona in the photographs?',
+  likeness: ['L', 'Likeness: how much does this look like the Barcelona in the photographs?',
     ['Not at all', 'Very little', 'A little', 'Somewhat', 'Quite a lot', 'Very much', 'Exactly like it']],
-  quality: ['How well made is it as part of a city (believable, usable, attractive)?',
+  quality: ['Q', 'Quality: how well made is it as part of a city (believable, usable, attractive)?',
     ['Very poor', 'Poor', 'Below average', 'Acceptable', 'Good', 'Very good', 'Excellent']],
 };
-let active = 'likeness';
-const radios = {};
-for (const [k, [text, labels]] of Object.entries(QS)) {
-  const fs = document.createElement('fieldset');
-  fs.className = 'likert';
-  fs.dataset.q = k;
-  fs.innerHTML = `<legend>${k === 'likeness' ? 'Q1 Likeness' : 'Q2 Quality'}: ${text}</legend>`;
-  fs.onfocusin = fs.onclick = () => { active = k; mark(); };
-  const row = document.createElement('div');
-  row.className = 'row7';
-  radios[k] = labels.map((lab, i) => {
-    const l = document.createElement('label');
-    l.innerHTML = `<input type="radio" name="${k}" value="${i + 1}"><b>${i + 1}</b><span>${lab}</span>`;
-    l.firstChild.onchange = () => answer(k, i + 1);
-    row.append(l);
-    return l.firstChild;
-  });
-  fs.append(row);
-  $('likert').append(fs);
-}
-const mark = () => document.querySelectorAll('.likert').forEach((f) => f.classList.toggle('active', f.dataset.q === active));
 const done = (r) => r && r.likeness != null && r.quality != null;
+$('legend').innerHTML = Object.values(QS).map(([s, text, labels]) =>
+  `<b>${s}</b> ${text} ${labels.map((l, i) => `${i + 1} ${l}`).join(' · ')}`).join('<br>');
 
-// reference photographs (the same for every item of a kind): strip of thumbnails, click to enlarge
+// reference photographs (the same for every item of a kind): click to enlarge, credit under each
 const photos = await fetch('rate/photos/barcelona/photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const credit = (p) => `${p.caption}. Photo: ${p.author}, ${p.licence}, <a href="${p.source}" target="_blank" rel="noopener">source</a>`;
-function showPhotos() {
+function photoStrip(type) {
   const ps = photos[type] || [];
-  $('photos').replaceChildren(...ps.map((p) => {
-    const f = document.createElement('figure');
-    f.innerHTML = `<button aria-label="Enlarge: ${p.caption}"><img src="rate/photos/barcelona/thumb_${p.file}" alt="${p.caption}"></button>`
-      + `<figcaption>${credit(p)}</figcaption>`;
+  if (!ps.length) return [el('p', { textContent: 'No reference photographs for this kind.' })];
+  return ps.map((p) => {
+    const f = el('figure', { innerHTML: `<button aria-label="Enlarge: ${p.caption}"><img src="rate/photos/barcelona/thumb_${p.file}" alt="${p.caption}"></button><figcaption>${credit(p)}</figcaption>` });
     f.querySelector('button').onclick = () => {
-      $('lightimg').src = `rate/photos/barcelona/${p.file}`;
-      $('lightimg').alt = p.caption;
-      $('lightcap').innerHTML = credit(p);
-      $('light').hidden = false;
-      $('lightclose').focus();
+      $('light-img').src = `rate/photos/barcelona/${p.file}`;
+      $('light-img').alt = p.caption;
+      $('light-cap').innerHTML = credit(p);
+      $('light').showModal();
     };
     return f;
-  }));
-  if (!ps.length) $('photos').textContent = 'No reference photographs for this kind.';
-}
-$('lightclose').onclick = $('light').onclick = (e) => { if (e.target.tagName !== 'A') $('light').hidden = true; };
-$('credits').innerHTML = Object.entries(photos).flatMap(([t, ps]) => ps.map((p) => `<li>${plural(t)}: ${credit(p)}</li>`)).join('');
-
-// 3D view (falls back to the front picture when WebGL is missing)
-const view = $('view');
-let renderer = null;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  view.prepend(renderer.domElement);
-} catch (e) {
-  $('pic').checked = $('pic').disabled = true;
-}
-const img = document.createElement('img');
-img.alt = 'Front view of the item';
-view.prepend(img);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xb9d3e8);
-scene.add(new THREE.HemisphereLight(0xdde8ff, 0x6b5a40, 1.1));
-const sun = new THREE.DirectionalLight(0xfff2dd, 2.0);
-sun.position.set(-60, 200, -30);
-scene.add(sun);
-const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 3000);
-const controls = renderer ? new OrbitControls(camera, renderer.domElement) : null;
-const box = new THREE.BoxGeometry(1, 1, 1);
-box.translate(0.5, 0.5, 0.5);
-const m4 = new THREE.Matrix4(), col = new THREE.Color();
-let group = null, dirty = true, token = 0;
-
-function mesh(count, mat, fill) {
-  const m = new THREE.InstancedMesh(box, mat, Math.max(count, 1));
-  m.count = count;
-  fill(m);
-  m.frustumCulled = false;
-  return m;
-}
-
-function build(meta, a) {
-  const { W, D, n } = meta, C = W * D;
-  const g = new THREE.Group();
-  g.add(...blockMeshes(meta, a));
-  let hmin = 255;
-  for (let i = 0; i < C; i++) hmin = Math.min(hmin, a.cut[i]);
-  g.add(mesh(C, new THREE.MeshLambertMaterial(), (m) => {
-    for (let i = 0; i < C; i++) {
-      const x = Math.floor(i / D), z = i % D;
-      m.setMatrixAt(i, m4.makeScale(1, a.cut[i] - hmin + 4, 1).setPosition(x - W / 2, hmin - 3, z - D / 2));
-      m.setColorAt(i, col.set('#' + meta.terrain_palette[a.tc[i]]));
-    }
-  }));
-  return g;
-}
-
-function frame(meta, a) {
-  const { W, D } = meta;
-  const [cx, cy, cz] = meta.centre || [W / 2, 0, D / 2];
-  let y0 = cy;
-  if (!meta.centre) { y0 = 0; for (let i = 0; i < W * D; i++) y0 += a.h[i] / (W * D); }
-  const top = meta.top ?? y0 + 20;
-  const [fx, fz] = meta.front || [-0.6, 0.8];
-  const r = Math.max(W, D, (top - y0) * 1.4) * (meta.centre ? 1.4 : 0.8);
-  controls.target.set(cx - W / 2, (y0 + top) / 2, cz - D / 2);
-  camera.position.set(cx - W / 2 + fx * r, (y0 + top) / 2 + r * 0.45, cz - D / 2 + fz * r);
-  camera.far = r * 8;
-  camera.updateProjectionMatrix();
-  controls.update();
-}
-
-async function load(it) {
-  const mine = ++token;
-  img.src = `rate/${set}/${it.id}.png`;
-  img.style.display = $('pic').checked ? 'block' : 'none';
-  if (!renderer) return;
-  renderer.domElement.style.display = $('pic').checked ? 'none' : 'block';
-  const { meta, a } = await loadExport(`rate/${set}/${it.id}`);
-  if (mine !== token) return;                 // the person moved on while this one loaded
-  if (group) { scene.remove(group); group.traverse((o) => { o.material?.dispose(); if (o.geometry !== box) o.geometry?.dispose(); }); }
-  group = build(meta, a);
-  scene.add(group);
-  frame(meta, a);
-  dirty = true;
-}
-
-function resize() {
-  if (!renderer) return;
-  const { clientWidth: w, clientHeight: h } = view;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  dirty = true;
-}
-addEventListener('resize', resize);
-
-const rated = (t) => items.filter((it) => (!t || it.type === t) && done(ratings[it.id])).length;
-function show() {
-  const L = list(), it = L[pos];
-  tabs.forEach(([t, b]) => {
-    const n = items.filter((x) => x.type === t).length;
-    b.textContent = `${plural(t)} ${rated(t)}/${n}`;
-    b.classList.toggle('on', t === type);
-    b.setAttribute('aria-selected', t === type);
   });
-  const r = ratings[it.id] || {};
-  $('which').textContent = `${plural(type)}: ${pos + 1} / ${L.length}`;
-  $('progress').textContent = `${rated()} of ${items.length} rated`;
-  $('state').textContent = done(r) ? '(rated)' : r.likeness != null || r.quality != null ? '(one question left)' : '(not rated yet)';
-  for (const k of Object.keys(QS)) radios[k].forEach((x, i) => { x.checked = r[k] === i + 1; });
-  mark();
-  $('note').value = r.note || '';
-  $('back').disabled = pos === 0;
-  $('next').disabled = pos === L.length - 1;
-  load(it);
-  if (it.type !== shownType) { shownType = it.type; showPhotos(); }
 }
-let shownType = null;
-function answer(k, v) {
-  const it = list()[pos];
-  ratings[it.id] = { ...ratings[it.id], [k]: Math.max(1, Math.min(7, v)) };
-  keep();
-  if (k === 'likeness') active = 'quality';
-  show();
-}
-const move = (d) => { pos = Math.max(0, Math.min(list().length - 1, pos + d)); show(); };
-$('back').onclick = () => move(-1);
-$('next').onclick = () => move(1);
-$('nextun').onclick = () => {
-  const k = items.findIndex((it) => !done(ratings[it.id]));
-  if (k < 0) { say('Everything in this set is rated.'); return; }
-  type = items[k].type;
-  pos = list().indexOf(items[k]);
-  show();
-};
-$('note').oninput = () => {
-  const it = list()[pos];
-  ratings[it.id] = { ...ratings[it.id], note: $('note').value };
-  keep();
-};
-$('pic').onchange = () => show();
-$('clear').onclick = () => {
-  if (!confirm('Clear every rating of this set in this browser?')) return;
-  for (const k of Object.keys(ratings)) delete ratings[k];
-  keep();
-  show();
-};
-addEventListener('keydown', (e) => {
-  if (!$('light').hidden) { if (e.key === 'Escape') $('light').hidden = true; return; }
-  if (e.target === $('note')) { if (e.key === 'Escape') $('note').blur(); return; }
-  if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'SELECT') return;
-  if (e.target.type === 'radio' && e.key.startsWith('Arrow')) return;     // the browser moves within the row
-  if (e.key === 'ArrowLeft') move(-1);
-  else if (e.key === 'ArrowRight') move(1);
-  else if (/^[1-7]$/.test(e.key)) answer(active, +e.key);
-  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { active = active === 'likeness' ? 'quality' : 'likeness'; mark(); }
-  else if (e.key === 'n' || e.key === 'N') $('note').focus();
-  else return;
-  e.preventDefault();
-});
+$('light-close').onclick = () => $('light').close();
+$('light').onclick = (e) => { if (e.target.tagName === 'IMG' || e.target === $('light')) $('light').close(); };
 
-const cell = (s) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-const csv = () => 'id,type,likeness,quality,note\n' + items.filter((it) => done(ratings[it.id]))
-  .map((it) => { const r = ratings[it.id]; return [it.id, it.type, r.likeness, r.quality, cell(r.note || '')].join(','); })
-  .join('\n') + '\n';
-const fileName = `human_ratings_barcelona_${set}.csv`;
-$('download').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' }));
-  a.download = fileName;
-  a.click();
-  say(`Downloaded ${fileName} (${rated()} ratings). Put it in results/ and run the command under "Keyboard and how to save".`);
+// controls for one item: two rows of 7 buttons, best / worst, note. Several copies (card, 3D dialog) share
+// data-id and are all repainted by paint(id).
+function sevens(id, bulk) {
+  return Object.entries(QS).map(([k, [s, , labels]]) => el('div', { className: 'seven', role: 'group', ariaLabel: `${k} 1 to 7` },
+    el('span', { textContent: s, title: QS[k][1] }),
+    ...labels.map((lab, i) => el('button', { type: 'button', textContent: i + 1, title: `${i + 1}: ${lab}`,
+      ariaLabel: `${k} ${i + 1}: ${lab}`, dataset: bulk ? { bulk, k, v: i + 1 } : { id, k, v: i + 1 } }))));
+}
+const marks = (id, ...more) => el('div', { className: 'marks' },
+  el('button', { type: 'button', className: 'small best', textContent: 'best', title: 'one of the best in this section', dataset: { id, k: 'bw', v: 1 } }),
+  el('button', { type: 'button', className: 'small worst', textContent: 'worst', title: 'one of the worst in this section', dataset: { id, k: 'bw', v: -1 } }),
+  ...more);
+const noteBox = (id, hidden) => el('textarea', { rows: 2, hidden, ariaLabel: `Note for ${id}`, dataset: { note: id } });
+const controls = (it) => [...sevens(it.id), marks(it.id,
+  el('button', { type: 'button', className: 'small', textContent: 'note', ariaExpanded: 'false', dataset: { notefor: it.id } })), noteBox(it.id, true)];
+function paint(id) {
+  const r = R[id] || {};
+  document.querySelectorAll(`[data-id="${id}"]`).forEach((b) => {
+    b.setAttribute('aria-pressed', String(String(r[b.dataset.k] ?? '') === b.dataset.v));
+  });
+  document.querySelectorAll(`[data-notefor="${id}"]`).forEach((b) => { b.textContent = r.note ? 'note *' : 'note'; });
+  document.querySelectorAll(`[data-note="${id}"]`).forEach((t) => { if (t !== document.activeElement) t.value = r.note || ''; });
+  document.querySelectorAll(`.card[data-card="${id}"]`).forEach((c) => c.classList.toggle('done', done(r)));
+}
+function counts() {
+  const rated = (t) => items.filter((it) => (!t || it.type === t) && done(R[it.id])).length;
+  const loose = items.filter((it) => R[it.id]?.bw && !done(R[it.id])).length;
+  $('progress').textContent = `${rated()} of ${items.length} rated` + (loose ? ` (${loose} marked best/worst but not rated: they are not saved)` : '');
+  for (const t of types) {
+    const L = items.filter((it) => it.type === t);
+    const b = L.filter((it) => R[it.id]?.bw === 1).length, w = L.filter((it) => R[it.id]?.bw === -1).length;
+    $(`nav-${t}`).textContent = `${plural(t)} ${rated(t)}/${L.length}`;
+    $(`marks-${t}`).textContent = `Marked: ${b} best, ${w} worst (aim for 3–5 of each).`;
+  }
+}
+function setAnswer(id, k, v) {
+  const r = { ...R[id] };
+  if (k === 'bw') r.bw = r.bw === v ? 0 : v;           // pressing the pressed mark clears it
+  else r[k] = v;
+  R[id] = r;
+}
+
+// one section per kind: photos, overall note, selection and bulk bar, then the cards
+const selected = new Set();
+const lastTick = {};
+for (const t of types) {
+  const L = items.filter((it) => it.type === t);
+  $('nav').append(el('a', { href: `#sec-${t}`, id: `nav-${t}` }));
+  const target = el('select', { ariaLabel: `Apply bulk answers in ${plural(t)} to` },
+    el('option', { value: 'sel', textContent: 'ticked items' }), el('option', { value: 'unset', textContent: 'every item of this section without that answer' }));
+  const sel = (f) => () => { L.forEach((it, i) => { if (f(it, i)) selected.add(it.id); else selected.delete(it.id); }); paintSel(); };
+  const sec = el('section', { id: `sec-${t}`, ariaLabel: plural(t) },
+    el('h2', { textContent: `${plural(t)} (${L.length})` }),
+    el('div', { className: 'photos', ariaLabel: `Reference photographs: ${plural(t)}` }, ...photoStrip(t)),
+    el('label', { htmlFor: `note-${t}`, textContent: `Overall notes on ${plural(t).toLowerCase()}` }),
+    el('textarea', { id: `note-${t}`, rows: 2, dataset: { section: t } }),
+    el('div', { className: 'bulk' },
+      el('div', { className: 'row' },
+        el('button', { type: 'button', className: 'small', textContent: 'select all', onclick: sel(() => true) }),
+        el('button', { type: 'button', className: 'small', textContent: 'none', onclick: sel(() => false) }),
+        el('button', { type: 'button', className: 'small', textContent: 'invert', onclick: sel((it) => !selected.has(it.id)) }),
+        el('span', { id: `nsel-${t}` }), el('span', { id: `marks-${t}` })),
+      el('div', { className: 'row' }, el('span', { textContent: 'Set answers for' }), target,
+        el('span', { textContent: '(click a number):' })),
+      ...sevens(null, t)),
+    el('div', { className: 'grid' }, ...L.map((it, i) => {
+      const tick = el('input', { type: 'checkbox', ariaLabel: `select ${it.id}`, dataset: { sel: it.id } });
+      tick.onclick = (e) => {
+        const a = lastTick[t];
+        if (e.shiftKey && a != null) {
+          for (let j = Math.min(a, i); j <= Math.max(a, i); j++) { if (tick.checked) selected.add(L[j].id); else selected.delete(L[j].id); }
+        } else if (tick.checked) selected.add(it.id); else selected.delete(it.id);
+        lastTick[t] = i;
+        paintSel();
+      };
+      return el('div', { className: 'card', dataset: { card: it.id } },
+        el('div', { className: 'top' }, el('label', {}, tick, ` ${it.id}`),
+          el('button', { type: 'button', className: 'small', textContent: '3D', ariaLabel: `Open ${it.id} in 3D`, onclick: () => open3d(it) })),
+        el('img', { className: 'pic', src: `rate/${set}/${it.id}.png`, alt: `Front picture of ${it.id}`, loading: 'lazy' }),
+        ...controls(it));
+    })));
+  target.dataset.targetfor = t;
+  $('sections').append(sec);
+}
+function paintSel() {
+  document.querySelectorAll('[data-sel]').forEach((c) => { c.checked = selected.has(c.dataset.sel); });
+  document.querySelectorAll('.card').forEach((c) => c.classList.toggle('sel', selected.has(c.dataset.card)));
+  for (const t of types) $(`nsel-${t}`).textContent = `${items.filter((it) => it.type === t && selected.has(it.id)).length} ticked.`;
+}
+
+// every button through one handler
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.notefor) {
+    const box = b.parentElement.nextElementSibling;
+    box.hidden = !box.hidden;
+    b.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) box.focus();
+    return;
+  }
+  const v = +b.dataset.v;
+  if (b.dataset.id) {
+    setAnswer(b.dataset.id, b.dataset.k, v);
+    paint(b.dataset.id);
+  } else if (b.dataset.bulk) {
+    const t = b.dataset.bulk, k = b.dataset.k;
+    const mode = document.querySelector(`[data-targetfor="${t}"]`).value;
+    const L = items.filter((it) => it.type === t && (mode === 'sel' ? selected.has(it.id) : R[it.id]?.[k] == null));
+    if (!L.length) { say(mode === 'sel' ? 'Nothing ticked in this section.' : `Every item here already has a ${k} answer.`); return; }
+    L.forEach((it) => { setAnswer(it.id, k, v); paint(it.id); });
+    say(`${k} ${v} set for ${L.length} item(s): ${L.map((it) => it.id).join(' ')}`);
+  } else return;
+  keep();
+  counts();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.note) { R[t.dataset.note] = { ...R[t.dataset.note], note: t.value }; paint(t.dataset.note); }
+  else if (t.dataset.section) data.notes[t.dataset.section] = t.value;
+  else if (t.id === 'note-all') data.notes.all = t.value;
+  else return;
+  keep();
+});
+$('note-all').value = data.notes.all || '';
+for (const t of types) $(`note-${t}`).value = data.notes[t] || '';
+items.forEach((it) => paint(it.id));
+paintSel();
+counts();
+$('clear').onclick = () => {
+  if (!confirm('Clear every rating and note of this set in this browser?')) return;
+  localStorage.setItem(store, JSON.stringify({ ratings: {}, notes: {} }));
+  location.reload();
 };
-// local server: POST the CSV, then poll GET /status while the feedback step runs in the background
+
+// one item in 3D with the photographs; three.js and blocks.js are loaded on first use, the picture otherwise
+let view3d = null, shown = null;
+async function open3d(it) {
+  shown = it;
+  $('item-title').textContent = `${plural(it.type)}: ${it.id}`;
+  $('item-ctl').replaceChildren(...sevens(it.id), marks(it.id), el('label', { textContent: 'Note' }, noteBox(it.id, false)));
+  $('item-photos').replaceChildren(...photoStrip(it.type));
+  paint(it.id);
+  $('item').showModal();
+  if (!view3d && !$('pic').checked) {
+    view3d = await import('./rate3d.js').then((m) => m.viewer($('view'))).catch((e) => { console.warn(e); return null; });
+    if (!view3d) $('pic').checked = $('pic').disabled = true;
+  }
+  show3d();
+}
+const img = el('img', { alt: 'Front picture of the item' });
+$('view').append(img);
+function show3d() {
+  const it = shown, pic = $('pic').checked || !view3d;
+  img.src = `rate/${set}/${it.id}.png`;
+  img.style.display = pic ? 'block' : 'none';
+  if (view3d) view3d.show(pic ? null : `rate/${set}/${it.id}`);
+}
+$('pic').onchange = () => { if (shown) open3d(shown); };
+$('item-close').onclick = () => $('item').close();
+
+// saving: the ratings CSV (id,type,likeness,quality,best_worst,note; rated items only) and the overall notes as
+// Markdown (# heading, then "## all" and "## <type>" sections)
+const cell = (s) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+const csv = () => 'id,type,likeness,quality,best_worst,note\n' + items.filter((it) => done(R[it.id]))
+  .map((it) => { const r = R[it.id]; return [it.id, it.type, r.likeness, r.quality, r.bw || 0, cell(r.note || '')].join(','); })
+  .join('\n') + '\n';
+const notesMd = () => {
+  const parts = ['all', ...types].filter((k) => (data.notes[k] || '').trim());
+  return parts.length ? `# Overall notes, Barcelona, set ${set}\n\n` + parts.map((k) => `## ${k}\n\n${data.notes[k].trim()}\n`).join('\n') : '';
+};
+const rated = () => items.filter((it) => done(R[it.id])).length;
+function download(name, text, type) {
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+}
+$('download').onclick = () => {
+  download(`human_ratings_barcelona_${set}.csv`, csv(), 'text/csv');
+  const md = notesMd();
+  if (md) setTimeout(() => download(`human_notes_barcelona_${set}.md`, md, 'text/markdown'), 300);
+  say(`Downloaded human_ratings_barcelona_${set}.csv (${rated()} ratings)` + (md ? ` and human_notes_barcelona_${set}.md` : '')
+    + '. Put them in results/ and run the command under "How to save".');
+};
+// local server: POST the notes, then the CSV (which starts the feedback step); poll GET /status meanwhile
 async function poll() {
   for (;;) {
     await new Promise((ok) => setTimeout(ok, 5000));
@@ -270,16 +263,21 @@ async function poll() {
     say(`${$('msg').textContent.split(' (')[0]} (still running, checked ${new Date().toLocaleTimeString()}) ...`);
   }
 }
+async function post(path, body, type) {
+  const r = await fetch(`${path}?set=${set}`, { method: 'POST', headers: { 'Content-Type': type }, body });
+  const t = await r.text();
+  if (!r.ok) throw new Error(r.status === 404 || r.status === 405 || r.status === 501 ? 'no local server' : t);
+  return JSON.parse(t);
+}
 $('save').onclick = async () => {
-  if (!rated()) { say('Nothing rated yet (an item needs both answers).'); return; }
+  if (!rated()) { say('Nothing rated yet (an item needs both L and Q).'); return; }
   if (rated() < items.length && !confirm(`Only ${rated()} of ${items.length} are rated. Save and run the feedback step now?`)) return;
   $('save').disabled = true;
   try {
-    const r = await fetch(`/ratings?set=${set}`, { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: csv() });
-    const t = await r.text();
-    if (!r.ok) throw new Error(r.status === 404 || r.status === 405 || r.status === 501 ? 'no local server' : t);
-    const j = JSON.parse(t);
-    say(`Saved to ${j.written}.` + (j.running ? ` Running the feedback step` + (set === 'round1' ? ' (about 10 minutes)' : '') : ''));
+    const n = await post('/notes', notesMd(), 'text/markdown');
+    const j = await post('/ratings', csv(), 'text/csv');
+    say(`Saved to ${j.written}` + (n.written ? ` and ${n.written}` : '') + '.'
+      + (j.running ? ' Running the feedback step' + (set === 'round1' ? ' (about 10 minutes)' : '') : ''));
     if (j.running) await poll();
   } catch (e) {
     say(`Could not save (${e.message}). On GitHub Pages use "Download ratings"; locally run python3 tools/rate_server.py.`);
@@ -287,17 +285,4 @@ $('save').onclick = async () => {
     $('save').disabled = false;
   }
 };
-
-if (renderer) {
-  controls.addEventListener('change', () => { dirty = true; });
-  controls.enableDamping = true;
-  renderer.setAnimationLoop(() => {
-    const moved = controls.update();
-    if (!(moved || dirty)) return;
-    dirty = false;
-    renderer.render(scene, camera);
-  });
-}
-resize();
-show();
 window.rateReady = true;
