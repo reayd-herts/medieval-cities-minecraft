@@ -12,6 +12,10 @@ Order, as the real towns grew (docs/roman_town.md):
    the pack's "outer_wall" has "enabled": true (off in every pack), the aqueduct (pack "aqueduct"; with
    "town": "roman" it is planned first, from the Roman wall, and the medieval plots on its route are removed),
    street furniture. Saved with build.save.
+
+Pack "streets" (MSCAI-25): lane, grid, main, gate, ring and link widths and block_scale, passed to city.plan
+here only (page 5 and the experiment plan without them). --wall-height/--tower-height override the
+pack's build wall_h/tower_h for one run.
 """
 
 import argparse
@@ -30,11 +34,18 @@ from style import build_settings
 HERE = Path(__file__).resolve().parent
 
 
-def make(city, name, seed, furnish=True):
-    """Plan and build; returns (plan, model, summary)."""
+def plan_for(city, name, seed):
+    """city.plan with the pack's layout and street settings, as make_city builds it."""
+    return plan(name, seed, citypack.profile(city), streets=citypack.load(city).get("streets"))
+
+
+def make(city, name, seed, furnish=True, wall_h=None, tower_h=None):
+    """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings."""
     C = citypack.load(city)
+    C["build"] = {**(C.get("build") or {}), **{k: v for k, v in (("wall_h", wall_h), ("tower_h", tower_h))
+                                                if v is not None}}
     p = citypack.profile(city)
-    P = plan(name, seed, p)
+    P = plan_for(city, name, seed)
     check_plan(P, p)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
@@ -91,22 +102,57 @@ def figure(P, out):
     plt.close(fig)
 
 
+def streets_figure(city, name, seed, out):
+    """MSCAI-25: the plan without and with the pack's street settings, same map and seed."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from gotic_stats import measure
+    p = citypack.profile(city)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 7))
+    for ax, (t, P) in zip(axes, (("before: lanes 2-3, grid 3, gates 3, main 5", plan(name, seed, p)),
+                                 ("after: pack streets, lanes {lane_w}, grid {grid_w}, gates {gate_w}, main {main_w}, "
+                                  "block_scale {block_scale}".format(**citypack.load(city)["streets"]),
+                                  plan_for(city, name, seed)))):
+        M = measure(P)
+        ax.imshow(image(P["state"]).transpose(1, 0, 2), origin="lower", interpolation="nearest")
+        ax.set_title(f"{t}\nstreet share {M['street_share']} (real {p.targets['street_share']}), "
+                     f"street width median {M['street_width'][2]:.0f}", fontsize=8)
+        ax.set_xlabel("x (blocks)")
+        ax.set_ylabel("z (blocks)")
+    fig.suptitle(f"{city}, {name}, seed {seed}: street settings before and after (1 block = 1 m)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out, dpi=90)
+    plt.close(fig)
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--city", default="barcelona", choices=citypack.cities())
     a.add_argument("--map", default="gotic256")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--no-furniture", action="store_true")
+    a.add_argument("--wall-height", type=int, metavar="N",
+                   help="Roman wall height in blocks over the ground (default: the pack's build wall_h)")
+    a.add_argument("--tower-height", type=int, metavar="N",
+                   help="Roman wall tower height in blocks (default: the pack's build tower_h)")
     a.add_argument("--figure", action="store_true", help="plan figure only, to docs/img/roman_first_[<city>_]<map>.png")
+    a.add_argument("--figure-streets", action="store_true",
+                   help="plan before/after the pack's street settings -> docs/img/streets_before_after_<city>.png")
     o = a.parse_args(argv)
+    if o.figure_streets:
+        out = HERE.parent / "docs" / "img" / f"streets_before_after_{o.city}.png"
+        streets_figure(o.city, o.map, o.seed, out)
+        print(out)
+        return
     if o.figure:
-        P = plan(o.map, o.seed, citypack.profile(o.city))
+        P = plan_for(o.city, o.map, o.seed)
         tag = "" if o.city == "barcelona" else f"{o.city}_"     # Barcelona's figure names stay as they were
         out = HERE.parent / "docs" / "img" / f"roman_first_{tag}{o.map}.png"
         figure(P, out)
         print(out)
         return
-    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture)
+    P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height)
     out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}")
     np.save(out / "plots.npy", P["state"].plots)
     info = json.loads((out / "build.json").read_text())

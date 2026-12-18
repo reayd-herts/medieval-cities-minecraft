@@ -30,14 +30,29 @@ import numpy as np
 
 from gotic import (GATE_W, GRID_W, JITTER, MAIN_W, MIN_BLOCK, MIN_PLOT, NEIGHBOURS, RING_W, SELF, SLIVER,
                    SQUARE_EVERY, SQUARE_SPACING, TOWER, TOWER_EVERY, WALL_T, CUT_TRIES, LANE_W,
-                   connect, cut, gate_lanes, groups, rect, stamp, touching)
+                   cut, groups, rect, road, stamp, touching)
 from gotic_stats import label
 from layers import bfs, load
-from village import border
+from village import border, dijkstra, path_to_source
 
 HERE = Path(__file__).resolve().parent
 STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5)
 GROWTH_EDGE = 12            # with a growth radius, the town keeps this many blocks from the map edge
+# MSCAI-25: street widths and block size (pack "streets", make_city only). The defaults are gotic's constants,
+# so plan(..., streets=None) is the plan as before, byte for byte (page 5 and the frozen experiment use that).
+STREETS = {"lane_w": LANE_W, "main_w": MAIN_W, "grid_w": GRID_W, "gate_w": GATE_W, "ring_w": RING_W,
+           "link_w": 2,           # gotic.connect's road width
+           "block_scale": 1.0}    # multiplies the profile's block_t: blocks are cut while larger
+
+
+def street_settings(s=None):
+    """STREETS updated by a pack's "streets" dict; unknown keys are an error."""
+    bad = set(s or {}) - set(STREETS)
+    if bad:
+        raise KeyError(f"unknown street settings: {sorted(bad)}")
+    w = SimpleNamespace(**{**STREETS, **(s or {})})
+    w.lane_w = tuple(w.lane_w)
+    return w
 
 
 def profile(name):
@@ -68,12 +83,12 @@ def sites(L, rng, size, margin, edge=None):
     return rows[int(score.argmin())][2:]
 
 
-def place_core(L, rng, p):
+def place_core(L, rng, p, ring_w=RING_W, gate_w=GATE_W):
     """Full size first (as gotic), then shrink. Returns (site, scale) or raises. With a growth radius the
     core is first kept GROWTH_EDGE further from the map edge (room for the outer wall); if no size fits
     that way, the usual margin is tried."""
     base = tuple(p.core) if p.roman else tuple(p.forum)
-    m = WALL_T + 2 + RING_W + 1 if p.roman else GATE_W + 4
+    m = WALL_T + 2 + ring_w + 1 if p.roman else gate_w + 4
     lo = getattr(p, "core_min", 0.5)
     edges = (None,) if getattr(p, "growth_radius", None) is None else (m + GROWTH_EDGE, None)
     for edge in edges:
@@ -112,6 +127,8 @@ def roman_core(st, rng, p, forum):
     """gotic.roman_core with DROP and the (possibly scaled) forum from the profile."""
     x0, z0, cw, cd = st.core
     shape = st.street.shape
+    w = st.w
+    MAIN_W, GRID_W, GATE_W, RING_W = w.main_w, w.grid_w, w.gate_w, w.ring_w
     j = lambda: int(rng.integers(-JITTER, JITTER + 1))
     cx, cz = x0 + cw // 2 + j(), z0 + cd // 2 + j()
     st.forum = (cx, cz)
@@ -168,7 +185,8 @@ def market_core(st):
     st.forum = (x0 + cw // 2, z0 + cd // 2)
     cx, cz = st.forum
     st.square |= rect(shape, x0, z0, cw, cd)
-    n = WALL_T + RING_W + 3
+    GATE_W = st.w.gate_w
+    n = WALL_T + st.w.ring_w + 3
     h = GATE_W // 2
     st.street |= rect(shape, cx - h, z0 - n, GATE_W, n) | rect(shape, cx - h, z0 + cd, GATE_W, n)
     st.street |= rect(shape, x0 - n, cz - h, n, GATE_W) | rect(shape, x0 + cw, cz - h, n, GATE_W)
@@ -179,15 +197,71 @@ def market_core(st):
     st.walled = np.zeros(shape, dtype=bool)
 
 
+def road_w(L, path, w, default):
+    """gotic.road; wider than gotic's `default`, land cells cut off from the path by water (islands within
+    w // 2 of a bridge) are left out, so the street network stays in one piece."""
+    r = road(L, path, w)
+    if w == default:
+        return r
+    lab = label(r)[0]
+    return np.isin(lab, np.unique(lab[tuple(np.array(path).T)]))
+
+
+def gate_lanes(st, rng):
+    """gotic.gate_lanes with the street settings' gate_w and ring_w (same RNG calls)."""
+    L = st.L
+    W, D = L["h"].shape
+    blocked = st.walled.copy()
+    for (gx, gz), (dx, dz) in st.gates:
+        start = (gx + dx * (WALL_T + st.w.ring_w + 1), gz + dz * (WALL_T + st.w.ring_w + 1))
+        if not (0 <= start[0] < W and 0 <= start[1] < D):
+            continue
+        src = np.zeros((W, D), dtype=bool)
+        mid = int(np.clip((gz if dx else gx) + rng.integers(-40, 41), 0, (D if dx else W) - 1))
+        lo, hi = max(mid - 12, 0), mid + 13
+        if dx:
+            src[W - 1 if dx > 0 else 0, lo:hi] = True
+        else:
+            src[lo:hi, D - 1 if dz > 0 else 0] = True
+        src &= ~L["water"]
+        if not src.any():
+            continue
+        dist, parent, _ = dijkstra(L, src, blocked)
+        if not np.isfinite(dist[start]):
+            continue
+        path = path_to_source(parent, D, start)
+        st.street |= road_w(L, path + [(gx, gz)], st.w.gate_w, GATE_W) & ~st.wall & ~st.tower
+        st.segs += [(path[i], path[min(i + 8, len(path) - 1)]) for i in range(0, len(path) - 1, 8)]
+
+
+def connect(st):
+    """gotic.connect with the street settings' link_w."""
+    L = st.L
+    W, D = st.street.shape
+    lab, sizes, _ = label(st.street | st.square)
+    if len(sizes) <= 1:
+        return
+    main = lab == int(sizes.argmax()) + 1
+    dist, parent, _ = dijkstra(L, main, st.walled & ~st.street)
+    for i, cells in groups(lab).items():
+        if i == int(sizes.argmax()) + 1:
+            continue
+        best = min(map(tuple, cells), key=lambda c: dist[c])
+        if np.isfinite(dist[best]):
+            path = path_to_source(parent, D, best)
+            st.street |= road_w(L, path, st.w.link_w, 2) & ~st.wall & ~st.tower
+            st.segs.append((path[0], path[-1]))
+
+
 def subdivide(st, rng, p):
-    """gotic.subdivide with BLOCK_T from the profile."""
+    """gotic.subdivide with BLOCK_T from the profile (times block_scale) and the lane width from the settings."""
     shape = st.street.shape
     free = ~st.street & ~st.square & ~st.L["water"] & ~st.walled & ~st.outside
     lab, _, _ = label(free)
     queue = list(groups(lab).values())
     while queue:
         cells = queue.pop()
-        if len(cells) <= rng.uniform(*p.block_t):
+        if len(cells) <= rng.uniform(*p.block_t) * st.w.block_scale:
             continue
         x0, z0 = cells.min(0)
         x1, z1 = cells.max(0) + 1
@@ -199,7 +273,7 @@ def subdivide(st, rng, p):
                 break
         else:
             continue
-        lane = stamp(shape, pts, int(rng.integers(LANE_W[0], LANE_W[1] + 1))) & comp
+        lane = stamp(shape, pts, int(rng.integers(st.w.lane_w[0], st.w.lane_w[1] + 1))) & comp
         st.street |= lane
         st.segs.append((pts[0], pts[-1]))
         sub, _, _ = label((comp & ~lane)[x0:x1, z0:z1])
@@ -211,7 +285,7 @@ def squares(st, rng, n_blocks, p):
     shape = st.street.shape
     s = st.street
     arms = sum(np.roll(s, (dx * 4, dz * 4), (0, 1)).astype(int) for dx, dz in NEIGHBOURS)
-    e = WALL_T + 2 + RING_W + 6
+    e = WALL_T + 2 + st.w.ring_w + 6
     x0, z0, cw, cd = st.core
     near_wall = rect(shape, x0 - e, z0 - e, cw + 2 * e, cd + 2 * e)
     cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall & ~st.outside)
@@ -288,13 +362,15 @@ def heights(st, rng, p):
     return np.clip(np.rint(f), min(keys), max(keys)).astype(int)
 
 
-def plan(name, seed=0, prof=None, L=None):
+def plan(name, seed=0, prof=None, L=None, streets=None):
+    """streets: a pack's "streets" dict over STREETS (make_city); None gives the plan as before."""
     p = prof if prof is not None else profile("barcelona")
     L = L if L is not None else load(name)
     rng = np.random.default_rng(seed)
     shape = L["h"].shape
     st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
-    st.core, scale = place_core(L, rng, p)
+    st.w = street_settings(streets)
+    st.core, scale = place_core(L, rng, p, st.w.ring_w, st.w.gate_w)
     forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
     st.outside = outside(shape, (st.core[0] + st.core[2] / 2, st.core[1] + st.core[3] / 2), p, seed)
     if p.roman:
@@ -329,7 +405,8 @@ def check(P, p):
     for i, cells in groups(st.plots).items():
         assert near_street[tuple(cells.T)].any(), f"plot {i} has no street frontage"
     out = np.bincount(st.block[~rect(st.street.shape, *st.core)].ravel())[1:]
-    assert out.size == 0 or out.max() <= p.block_t[1], f"block of {out.max()} cells outside the core"
+    limit = p.block_t[1] * getattr(getattr(st, "w", None), "block_scale", 1.0)
+    assert out.size == 0 or out.max() <= limit, f"block of {out.max()} cells outside the core"
     assert not (st.plots > 0)[st.street | st.square | st.L["water"] | st.wall | st.tower].any()
     assert (st.street | st.square)[st.forum], "forum not on the street network"
     if getattr(st, "outside", None) is not None:

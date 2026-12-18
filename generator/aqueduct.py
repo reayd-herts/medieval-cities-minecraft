@@ -10,6 +10,7 @@ the town edge, then a buried conduit to a fountain in a square (numpy only).
   python3 generator/aqueduct.py --survey [RADIUS]             # Barcelona, seed 0, every map -> results/aqueduct_survey.csv
   python3 generator/aqueduct.py --survey-roman                # make_city plans, "town" city vs roman -> results/aqueduct_roman_survey.csv
   python3 generator/aqueduct.py --figure-roman CITY MAP        # make_city plan, "town": "roman" -> docs/img/aqueduct_roman_<MAP>.png
+  python3 generator/aqueduct.py --survey-distance [30,45,60,80] # "roman" source_distance sweep, 3 packs -> results/aqueduct_roman_distance.csv
 
 1. Source. Any dry cell at least `source_distance` cells from the town (plots, squares, the Roman
    wall zone) and EDGE cells from the map edge. The channel starts RAISE blocks above its ground.
@@ -499,12 +500,12 @@ def survey(radius=95):
 
 
 def plan_make(city, name, seed=0):
-    """Plan as make_city does (pack layout, no growth limit, streets at the pack's build settings)."""
+    """Plan as make_city does (pack layout and street settings, no growth limit, streets at the pack's build settings)."""
     import citypack
-    from city import plan as city_plan
     from gotic_build import street_heights
+    from make_city import plan_for
     from style import build_settings
-    P = city_plan(name, seed, citypack.profile(city))
+    P = plan_for(city, name, seed)
     return P, street_heights(P["state"], (), build_settings({"build": citypack.load(city).get("build")}))
 
 
@@ -541,10 +542,49 @@ def survey_roman():
         w.writerows(rows)
 
 
+def survey_distance_one(job):
+    city, name, dists = job
+    try:
+        P, hs = plan_make(city, name)
+    except RuntimeError as e:
+        return [{"city": city, "map": name, "source_distance": d, "status": f"no plan: {e}", "aqueduct": False}
+                for d in dists]
+    rows = []
+    for d in dists:
+        sm = plan(P, {"town": "roman", "source_distance": d}, hs)["summary"]
+        ok = sm["status"] == "ok"
+        rows.append({"city": city, "map": name, "seed": 0, "source_distance": d, "status": sm["status"], "aqueduct": ok,
+                     "length": sm.get("length", 0), "elevated": sm.get("arch_cells", 0) + sm.get("wall_cells", 0),
+                     "arch_cells": sm.get("arch_cells", 0), "max_above": sm.get("max_above", 0),
+                     "plots_removed": sm.get("plots_removed", 0)})
+        print(rows[-1], flush=True)
+    return rows
+
+
+def survey_distance(dists=(30, 45, 60, 80)):
+    """MSCAI-25: "town": "roman" at several source distances, the three packs (make_city plans, street settings
+    included), seed 0, gotic256, hills256 and the GDMC maps -> results/aqueduct_roman_distance.csv."""
+    import csv
+    from multiprocessing import Pool
+
+    from city_runs import MAPS
+    maps = ["gotic256", "hills256"] + [m for m in MAPS if m.startswith("gdmc")]
+    with Pool(8) as pool:
+        rows = [r for rs in pool.map(survey_distance_one, [(c, m, dists) for c in ("barcelona", "florence", "split")
+                                                           for m in maps], chunksize=1) for r in rs]
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with open(HERE / "results" / "aqueduct_roman_distance.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, keys)
+        w.writeheader()
+        w.writerows(rows)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--survey-roman"] and len(a) == 1:
         survey_roman()
+    elif a[:1] == ["--survey-distance"] and len(a) <= 2:      # [D1,D2,...] -> results/aqueduct_roman_distance.csv
+        survey_distance(tuple(int(v) for v in a[1].split(",")) if len(a) == 2 else (30, 45, 60, 80))
     elif a[:1] == ["--figure-roman"] and len(a) == 3:          # CITY MAP -> docs/img/aqueduct_roman_<MAP>.png
         P, hs = plan_make(a[1], a[2])
         Q = prepare(P, {"town": "roman"}, hs)

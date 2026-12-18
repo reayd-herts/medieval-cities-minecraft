@@ -75,6 +75,18 @@
   "gate_towers": true,
   "wall_walk": true
  },
+ "streets": {
+  "lane_w": [
+   4,
+   5
+  ],
+  "main_w": 7,
+  "grid_w": 5,
+  "gate_w": 5,
+  "ring_w": 4,
+  "link_w": 4,
+  "block_scale": 2.0
+ },
  "outer_wall": {
   "enabled": false
  },

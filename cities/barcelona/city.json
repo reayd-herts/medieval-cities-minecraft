@@ -68,11 +68,23 @@
  "layout_source": "copy of generator/profiles/barcelona.json",
  "photos": "barri_gotic/assets",
  "build": {
-  "wall_h": 10,
-  "tower_h": 18,
+  "wall_h": 16,
+  "tower_h": 24,
   "tower_round": false,
   "gate_towers": true,
   "wall_walk": true
+ },
+ "streets": {
+  "lane_w": [
+   4,
+   5
+  ],
+  "main_w": 7,
+  "grid_w": 5,
+  "gate_w": 5,
+  "ring_w": 4,
+  "link_w": 4,
+  "block_scale": 2.5
  },
  "outer_wall": {
   "enabled": false
