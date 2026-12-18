@@ -53,13 +53,17 @@ Code: to be decided by the author. Photographs: Wikimedia Commons, under the lic
 
 ## Watch a city being built
 
-Online (GitHub Pages, once enabled): https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city at the top; `#florence` in the address opens Florence) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
+Online (GitHub Pages, once enabled): https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city and a map at the top; `#florence/gdmc23_04` in the address opens Florence on gdmc23_04, `#florence` alone opens it on gotic256) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
 
 A browser viewer plays a generated city back block by block (the Roman town first: earthworks, streets, wall, houses; then the medieval city filling the map, squares, bridges, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
 
 ```
-python3 tools/export_viewer.py          # the make_city.py build (barcelona, gotic256, seed 0) -> tools/viewer/data/ (30 s, 3 MB)
+python3 tools/export_viewer.py --all    # every city on every map (seed 0), 6 processes -> tools/viewer/data/
+                                        # (<city>_<map>_s0.json and .bin.gz, index.json, thumbs/); about 25 min
+python3 tools/export_viewer.py          # one build only: barcelona, gotic256, seed 0 (30 s)
 python3 -m http.server 8000             # from the repository root; open http://localhost:8000/tools/viewer/
 ```
 
-Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/` and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.
+Maps the build fails on are listed in `index.json` with the error, marked "(failed)" in the map picker and in the gallery. `full` (576 × 464) is not exported: block coordinates are stored as one byte.
+
+Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/`, a top-down picture of every city on every map (each opens that build in the viewer) and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.

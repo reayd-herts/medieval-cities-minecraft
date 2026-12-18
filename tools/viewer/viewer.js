@@ -1,23 +1,41 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
-// URL options: ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
+// URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
 const q = new URLSearchParams(location.search);
-// which build: #florence (or ?data=florence_gotic256_s0); the picker sets the hash and reloads
-const CITIES = { barcelona: 'barcelona_gotic256_s0', florence: 'florence_gotic256_s0', split: 'split_gotic256_s0' };
-const name = CITIES[location.hash.slice(1)] || q.get('data') || CITIES.barcelona;
-const pick = document.getElementById('city');
-if (pick) {
-  pick.value = Object.keys(CITIES).find((k) => CITIES[k] === name) || 'barcelona';
-  pick.onchange = () => { location.hash = pick.value; location.reload(); };
-}
 const $ = (id) => document.getElementById(id);
+// which build: #city/map (#florence alone means gotic256), or ?data=florence_gotic256_s0; the pickers set the hash
+const index = await fetch('data/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+const [hc, hm] = decodeURIComponent(location.hash.slice(1)).split('/');
+let city = hc || 'barcelona', map = hm || 'gotic256';
+const name = q.get('data') || `${city}_${map}_s0`;
+if (q.get('data')) [, city, map] = name.match(/^([^_]+)_(.+)_s\d+$/) || [, city, map];
+const label = (c) => c[0].toUpperCase() + c.slice(1) + (c === 'split' ? ' (held out)' : '');
+const fill = (sel, items, value) => {
+  sel.replaceChildren(...items.map(([v, text]) => new Option(text, v, false, v === value)));
+};
+const go = () => { location.hash = `${$('city').value}/${$('map').value}`; location.reload(); };
+fill($('city'), [...new Set([city, ...index.map((e) => e.city)])].map((c) => [c, label(c)]), city);
+fill($('map'), [...new Set([map, ...index.filter((e) => e.city === city).map((e) => e.map)])]
+  .map((m) => [m, index.find((e) => e.city === city && e.map === m)?.error ? `${m} (failed)` : m]), map);
+$('city').onchange = $('map').onchange = go;
+const entry = index.find((e) => e.city === city && e.map === map);
+if (entry?.error) {
+  $('stage').textContent = entry.skipped ? `${map} is not exported` : `The build of ${label(city)} failed on ${map}`;
+  $('count').textContent = `(${entry.error})`;
+  throw new Error(entry.error);
+}
 
 const meta = await (await fetch(`data/${name}.json`)).json();
-let res = await fetch(`data/${name}.bin`), buf;          // local copy: .bin; published copy: base64 text
-if (res.ok) buf = await res.arrayBuffer();
-else buf = Uint8Array.from(atob((await (await fetch(`data/${name}.b64.txt`)).text()).trim()), (c) => c.charCodeAt(0)).buffer;
+// data/<name>.bin.gz; GitHub Pages and http.server send it as application/gzip without Content-Encoding, but a
+// server that adds Content-Encoding: gzip hands over the bytes already unpacked: check the gzip magic number
+let res = await fetch(`data/${name}.bin.gz`), buf;
+if (!res.ok) res = await fetch(`data/${name}.bin`);
+buf = await res.arrayBuffer();
+const head = new Uint8Array(buf, 0, 2);
+if (head[0] === 0x1f && head[1] === 0x8b && buf.byteLength !== meta.bytes)
+  buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const { W, D, n } = meta;
 const C = W * D;
 let o = 0;
@@ -38,10 +56,14 @@ scene.fog = new THREE.Fog(0xb9d3e8, 300, 700);
 let hmin = 255;
 for (let i = 0; i < C; i++) hmin = Math.min(hmin, th[i]);
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 2000);
-camera.position.set(-140, hmin + 150, 170);
-const controls = new OrbitControls(camera, renderer.domElement);
+// look at the Roman core ('core': x, z, width, depth) from a distance scaled to the map (views set for 256 x 256)
+const S = Math.max(W, D) / 256;
 const [cx, cz, cw, cd] = meta.core;
-controls.target.set(cx + cw / 2 - W / 2, hmin + 10, cz + cd / 2 - D / 2);
+let hcore = 0;
+for (let x = cx; x < cx + cw; x++) for (let z = cz; z < cz + cd; z++) hcore += th[x * D + z] / (cw * cd);
+camera.position.set(-140 * S, hcore + 140 * S, 170 * S);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(cx + cw / 2 - W / 2, hcore + 10, cz + cd / 2 - D / 2);
 controls.enableDamping = true;
 controls.autoRotateSpeed = 0.6;
 controls.update();
@@ -49,7 +71,7 @@ scene.add(new THREE.HemisphereLight(0xdde8ff, 0x6b5a40, 1.1));
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.0);
 sun.position.set(-120, hmin + 220, -60);
 sun.target.position.set(0, hmin, 0);
-Object.assign(sun.shadow.camera, { left: -180, right: 180, top: 180, bottom: -180, near: 10, far: 600 });
+Object.assign(sun.shadow.camera, { left: -180 * S, right: 180 * S, top: 180 * S, bottom: -180 * S, near: 10, far: 600 });
 sun.shadow.mapSize.set(4096, 4096);
 scene.add(sun, sun.target);
 
