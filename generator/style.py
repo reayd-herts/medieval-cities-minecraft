@@ -46,6 +46,9 @@ DEFAULT_BUILD = {
     "roof_edge": "cornice",       # "eaves" (slab), "plain" (none) or "varied" (one of the three per house). Likeness
     "window_skip": 0.0,           # share of upper window positions left as wall (irregular façades). Likeness
     "bpm": 1,                     # MSCAI-31: blocks per metre (citypack scales the sizes); 2: half-metre house detail
+    # MSCAI-32 (bpm > 1 only, so the 1 block = 1 m builds keep their blocks): [[name, data, weight], ...] or None
+    "wall_mix": None,             # wall blocks drawn per stone (ashlar courses, house_detail.ashlar) in place of one. Likeness
+    "paving_mix": None,           # paving of the streets and squares inside the Roman wall, per stone. Likeness
     # houses on slopes (MSCAI-22)
     "plot_levels": 1,             # 1 = level the plot to one height; 2-3 = terraces along the slope. Adaptability
     "foundation": "cut_fill",     # "cut_fill" = dirt fill under the floor; "plinth" = stone walls, no fill. Adaptability

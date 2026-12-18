@@ -4,6 +4,8 @@
     python3 tools/export_viewer.py florence hills256 3
     python3 tools/export_viewer.py --all              # every city pack x every map, seed 0, in parallel:
                                                       # data/*, data/index.json and data/thumbs/<city>_<map>.png
+    python3 tools/export_viewer.py --bpm2 barcelona m1024_06   # MSCAI-32: one build at 2 blocks per metre;
+    python3 tools/export_viewer.py --merge            # its entry (data/entries/) into index.json, labelled "2x"
 
 The city is the one generator/make_city.py builds (the pack's settings). The blocks are written in "story"
 order (STAGES): the Roman town (earthworks, streets, wall, houses), then the medieval city over the map,
@@ -54,7 +56,7 @@ COLOURS = {
     "brick_stairs": "8f4b3c", "cobblestone_wall": "6e6e6e", "cobblestone": "6e6e6e", "log": "6a5433",
     "leaves": "3f7a26", "dark_oak_stairs": "40301a", "fence": "8f7348", "nether_brick_fence": "2c1519",
     "cauldron": "3a3a3a", "chain": "3a3d45", "polished_blackstone_wall": "36313a", "lightning_rod": "c0703f",
-    "red_flower": "c0281f", "yellow_flower": "e8d53a",
+    "red_flower": "c0281f", "yellow_flower": "e8d53a", "mud_bricks": "89684f", "packed_mud": "8e6b50", "tuff": "6c6d67",
     ("stained_hardened_clay", 0): "d2b2a1", ("stained_hardened_clay", 1): "a2541f",
     ("stained_hardened_clay", 4): "ba8523", ("stained_hardened_clay", 8): "876a61",
     "stained_hardened_clay": "a0705a", "wool": "e9ecec", ("wool", 14): "a12722", "carpet": "a12722",
@@ -65,7 +67,8 @@ COLOURS = {
 FALLBACK = "ff00ff"
 # blocks that fill their cell and hide what is behind them (used to drop hidden blocks)
 OPAQUE = {"stone", "dirt", "grass", "planks", "hardened_clay", "stained_hardened_clay", "sandstone", "stonebrick",
-          "double_stone_slab", "brick_block", "cobblestone", "log", "wool", "glowstone", "sea_lantern"}
+          "double_stone_slab", "brick_block", "cobblestone", "log", "wool", "glowstone", "sea_lantern",
+          "mud_bricks", "packed_mud", "tuff"}
 
 
 FULL = [0, 0, 0, 16, 16, 16]
@@ -190,30 +193,36 @@ def story(m, st):
 def export(m, st, path):
     L = st.L
     W, D = L["h"].shape
-    h = L["h"].astype(int)
+    # MSCAI-32: heights are stored as uint8; a build reaching y 254 or more (bpm 2 landmarks on high ground) is shifted
+    # down by y_offset (meta), as little as fits, never so far that the ground goes below 1
+    top = max(int(L["h"].max()), max(k[1] for k in m.blocks)) + 2
+    off = max(0, top - 256)
+    assert off <= int(L["h"].min()) - 1, f"heights span {top - int(L['h'].min())} blocks: more than a uint8 holds"
+    h = L["h"].astype(int) - off
     # blocks below y 0 or off the map (a few cellar and earthworks blocks on low maps) cannot be stored as uint8
-    keys = sorted((k for k in m.blocks if 0 <= k[0] < W and 0 <= k[2] < D and k[1] >= 0),
+    keys = sorted((k for k in m.blocks if 0 <= k[0] < W and 0 <= k[2] < D and k[1] >= off),
                   key=story(m, st).__getitem__)
     order = {k: i for i, k in enumerate(keys)}
     # terrain after the build: a column drops to just below the lowest block the build set at or below the ground
     cut_top, cut_idx = h.copy(), np.full((W, D), 2**32 - 1, dtype=np.uint64)
     for k in keys:
         x, y, z = k
+        y -= off
         if y <= h[x, z]:
             cut_top[x, z] = min(cut_top[x, z], y - 1)
             cut_idx[x, z] = min(cut_idx[x, z], order[k])
     # occupancy for hiding blocks: opaque blocks plus the ground after the cuts
-    Y = max(int(h.max()), max(k[1] for k in keys)) + 2
+    Y = max(int(h.max()), max(k[1] for k in keys) - off) + 2
     assert Y <= 256, "heights must fit in uint8"
     solid = np.arange(Y)[None, None, :] <= cut_top[:, :, None]
     for k in keys:
         if m.blocks[k][0] in OPAQUE:
-            solid[k[0], k[2], k[1]] = True
+            solid[k[0], k[2], k[1] - off] = True
     pad = np.pad(solid, 1, constant_values=False)
     hidden = pad[2:, 1:-1, 1:-1] & pad[:-2, 1:-1, 1:-1] & pad[1:-1, 2:, 1:-1] & pad[1:-1, :-2, 1:-1] \
         & pad[1:-1, 1:-1, 2:] & pad[1:-1, 1:-1, :-2]
     stages = story(m, st)
-    shown = [k for k in keys if m.blocks[k][0] != "air" and not hidden[k[0], k[2], k[1]]]
+    shown = [k for k in keys if m.blocks[k][0] != "air" and not hidden[k[0], k[2], k[1] - off]]
     # the cut indices refer to the shown list: the first shown block at or after the cut
     shown_pos = np.array([order[k] for k in shown])
     cut = np.where(cut_idx < 2**32 - 1, np.searchsorted(shown_pos, cut_idx), 2**32 - 1).astype(np.uint32)
@@ -226,7 +235,7 @@ def export(m, st, path):
         if group(name):                     # connects to its own kind and to full blocks (and the ground)
             for b, (dx, dz) in enumerate(SIDES):
                 nb = m.blocks.get((x + dx, y, z + dz))
-                if (nb and group(nb[0]) == group(name)) or pad[x + dx + 1, z + dz + 1, y + 1]:
+                if (nb and group(nb[0]) == group(name)) or pad[x + dx + 1, z + dz + 1, y - off + 1]:
                     mask |= 1 << b
         boxes = shape(name, data, m.blocks.get((x, y - 1, z)), mask)
         if repr(boxes) not in sidx:
@@ -244,15 +253,15 @@ def export(m, st, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = b"".join(np.ascontiguousarray(a).tobytes() for a in (
-        xyz[:, 0].astype("<u2"), xyz[:, 2].astype("<u2"), xyz[:, 1].astype(np.uint8), cols, h.astype(np.uint8), tcol,
-        np.maximum(cut_top, 0).astype(np.uint8), L["h_w"].astype(np.uint8), cut))
+        xyz[:, 0].astype("<u2"), xyz[:, 2].astype("<u2"), (xyz[:, 1] - off).astype(np.uint8), cols, h.astype(np.uint8),
+        tcol, np.maximum(cut_top, 0).astype(np.uint8), np.maximum(L["h_w"].astype(int) - off, 0).astype(np.uint8), cut))
     path.with_suffix(".bin.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
     meta = {"W": W, "D": D, "n": len(shown), "bytes": len(raw), "version": 3,
             "palette": [list(c) for c in palette], "shapes": shapes,
             "terrain_palette": ["5f9f35", "3f6b2a", "2f5fd0", "8a8a80"],
             "stages": [{"name": s, "start": starts[i]} for i, s in enumerate(STAGES)],
             "core": [int(v) for v in st.core], "blocks_total": len(m.blocks),
-            "dropped": len(m.blocks) - len(keys)}
+            "dropped": len(m.blocks) - len(keys), **({"y_offset": off} if off else {})}
     path.with_suffix(".json").write_text(json.dumps(meta))
     return meta
 
@@ -301,18 +310,21 @@ def maps():
     return out, skipped
 
 
-def run(job, out=OUT, scale="real"):
-    """One export for --all: the index.json entry, with "error" when make_city fails on the map."""
+def run(job, out=OUT, scale="real", bpm=None, extra=None):
+    """One export for --all: the index.json entry, with "error" when make_city fails on the map.
+    bpm (MSCAI-32): blocks per metre (None: the pack's); extra(P, m, summary, entry): more fields for the entry."""
     city, name, seed = job
     e = {"city": city, "map": name, "seed": seed}
     try:
         import make_city
-        P, m, summary = make_city.make(city, name, seed, scale=scale)
+        P, m, summary = make_city.make(city, name, seed, scale=scale, **({"bpm": bpm} if bpm else {}))
         meta = export(m, P["state"], out / f"{city}_{name}_s{seed}.json")
         thumbnail(out / f"{city}_{name}_s{seed}.json", out / "thumbs" / f"{city}_{name}.png")
         e.update(W=meta["W"], D=meta["D"], blocks=meta["n"], blocks_total=meta["blocks_total"],
                  stages=len({s["start"] for s in meta["stages"]} - {meta["n"]}),     # stages with blocks
-                 aqueduct=summary["aqueduct"])
+                 aqueduct=summary["aqueduct"], **({"y_offset": meta["y_offset"]} if "y_offset" in meta else {}))
+        if extra:
+            extra(P, m, summary, e)
     except Exception as ex:
         e["error"] = f"{type(ex).__name__}: {ex}"
         traceback.print_exc()
@@ -336,9 +348,57 @@ def export_all(seed=0, workers=None):
     print(f"{len(index) - len(failed)} exports, {size / 1e6:.1f} MB in {OUT}; failed: {', '.join(failed) or 'none'}")
 
 
+ENTRIES = OUT / "entries"
+
+
+def one(city, name, bpm=2, seed=0):
+    """MSCAI-32: one city at bpm blocks per metre, exported next to the others; its index entry (labelled "2x", with
+    the build's time, size, landmarks and wall walk) goes to data/entries/ and merge() adds it to index.json, so
+    builds run in parallel never write index.json at once. The other exports are not touched."""
+    import resource
+    import time
+    t = time.time()
+
+    def extra(P, m, summary, e):
+        import citypack
+        import real_scale
+        from style import build_settings
+        S = build_settings({"build": citypack.load(city, scale="real", bpm=bpm)["build"]})
+        e.update(bpm=bpm, label=f"{bpm}x", core=summary["core"], plots=summary["plots"],
+                 landmarks=summary["landmarks"], walk=real_scale.wall_measures(P, m, S),
+                 bridges=len(getattr(P["state"], "bridges", [])), aqueduct_info={
+                     k: (m.log.get("aqueduct") or {}).get(k) for k in ("length", "arcade_height_median", "source",
+                                                                        "castellum", "fountain")})
+        st = P["state"]                       # places to look at (map cells), for screenshots
+        e["poi"] = {"core": list(st.core), "forum": list(st.forum), "gates": [list(g) for g, _ in st.gates],
+                    "landmarks": m.log.get("landmarks", []), "squares": getattr(st, "square_rects", []),
+                    "bridges": [[list(b["cells"][0]), list(b["cells"][-1]), b["w"]]
+                                for b in getattr(st, "bridges", [])]}
+    e = run((city, name, seed), bpm=bpm, extra=extra)
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    e.update(seconds=round(time.time() - t), max_rss_gb=round(rss, 1))
+    ENTRIES.mkdir(parents=True, exist_ok=True)
+    (ENTRIES / f"{city}_{name}_s{seed}.json").write_text(json.dumps(e, indent=0, default=int))
+    return e
+
+
+def merge():
+    """MSCAI-32: data/entries/*.json into index.json (an entry replaces the one for the same city, map and seed)."""
+    index = json.loads((OUT / "index.json").read_text())
+    for f in sorted(ENTRIES.glob("*.json")):
+        e = json.loads(f.read_text())
+        index = [x for x in index if (x["city"], x["map"], x["seed"]) != (e["city"], e["map"], e["seed"])] + [e]
+    (OUT / "index.json").write_text(json.dumps(index, indent=0))
+    return index
+
+
 def main(city="barcelona", name="gotic256", seed=0):
     if city == "--all":
         return export_all()
+    if city == "--bpm2":                      # --bpm2 CITY MAP: one build at 2 blocks per metre (MSCAI-32)
+        return print(json.dumps(one(name, seed), default=int))
+    if city == "--merge":
+        return print(len(merge()), "entries in", OUT / "index.json")
     P, m = build_city(city, name, int(seed))
     meta = export(m, P["state"], OUT / f"{city}_{name}_s{seed}.json")
     print(f"{meta['n']} visible blocks of {meta['blocks_total']}; stages "

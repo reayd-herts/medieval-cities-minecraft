@@ -85,6 +85,9 @@ def per_metre(C, bpm):
             if d.get(k) is not None:
                 d[k] = times(d[k], bpm * bpm)
     C["build"]["bpm"] = bpm
+    C["streets"] = {**(C.get("streets") or {}), "bpm": bpm}       # MSCAI-32: city.plan's cell constants
+    if C.get("aqueduct") is not None:
+        C["aqueduct"]["bpm"] = bpm                                  # MSCAI-32: aqueduct.py's cell constants
     return C
 
 

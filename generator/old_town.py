@@ -66,6 +66,10 @@ def church_dims(kw, bpm=1):
     for k in CHURCH_DIMS:
         v = kw.get(k, getattr(LM, k))
         out[k] = tuple(a * bpm for a in v) if isinstance(v, tuple) else v * bpm
+    # MSCAI-32: the site search's limits are metres too: terrain range (the map's heights are doubled), lane width,
+    # the square a church may face (an area), and the relaxed tiers' lanes and terrain ranges
+    out.update(CHURCH_SLOPE=LM.CHURCH_SLOPE * bpm, LANE=LM.LANE * bpm, CHURCH_SQUARE=LM.CHURCH_SQUARE * bpm * bpm,
+               CHURCH_TIERS=[(sq, ln * bpm, cr, sl * bpm) for sq, ln, cr, sl in kw.get("CHURCH_TIERS", LM.CHURCH_TIERS)])
     return out
 
 
@@ -102,7 +106,7 @@ def church_site(st, kw, inside, limit=CANDIDATES, bpm=1):
             "mask": st.church.copy(), "site": st.sites["church"]}
 
 
-def rect_site(st, w, d, taken, inside, front_on):
+def rect_site(st, w, d, taken, inside, front_on, bpm=1):
     """An axis-aligned w x d rectangle (either way round) on block cells on one side of the wall, clear of `taken`,
     with at least 70% of one long side on `front_on`; nearest the forum. Returns (x0, z0, sx, sz, front dir)."""
     ok = (st.block > 0) & ~st.L["water"] & ~st.wall & ~st.tower & ~taken & (st.walled == inside)
@@ -112,7 +116,7 @@ def rect_site(st, w, d, taken, inside, front_on):
     for _, x0, z0, sx, sz in sorted(pos):          # nearest the forum first: the first that fits is the site
         if True:
             h = st.L["h"][x0:x0 + sx, z0:z0 + sz]
-            if h.max() - h.min() > 4:
+            if h.max() - h.min() > 4 * bpm:
                 continue
             for dirn, line in (((0, -1), (slice(x0, x0 + sx), z0 - 1)), ((0, 1), (slice(x0, x0 + sx), z0 + sz)),
                                ((-1, 0), (x0 - 1, slice(z0, z0 + sz))), ((1, 0), (x0 + sx, slice(z0, z0 + sz)))):
@@ -140,7 +144,7 @@ def place(P, seed=0, bpm=1):
     st.sites, st.plaza, st.v2_fix = {}, np.zeros_like(st.street), False
     out = []
     for kw in (CATHEDRAL, SMALLER, {}):            # the cathedral, else a smaller one, else a church of the Pi's size
-        c = church_site(st, {**kw, "CHURCH_TIERS": INSIDE_TIERS}, True, bpm=bpm)
+        c = church_site(st, {**kw, "CHURCH_TIERS": INSIDE_TIERS}, True, limit=CANDIDATES * bpm, bpm=bpm)
         if c:
             out.append(c)
             break
@@ -151,7 +155,7 @@ def place(P, seed=0, bpm=1):
     forum = forum == forum[st.forum]
     t = None
     for (w, d), front in ((s, f) for f in (forum, st.square, st.street | st.square) for s in [(a * bpm, b * bpm) for a, b in TEMPLE_SIZES]):
-        t = t or rect_site(st, w, d, taken, True, front)      # beside the forum first, then any square or street
+        t = t or rect_site(st, w, d, taken, True, front, bpm)      # beside the forum first, then any square or street
     if t:
         x0, z0, sx, sz, dirn = t
         mask = np.zeros_like(taken)
@@ -159,7 +163,7 @@ def place(P, seed=0, bpm=1):
         clear(st, mask)
         taken |= mask
         out.append({"kind": "temple", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask, "bpm": bpm})
-    p = rect_site(st, PALACE[0] * bpm, PALACE[1] * bpm, taken, True, st.street | st.square)
+    p = rect_site(st, PALACE[0] * bpm, PALACE[1] * bpm, taken, True, st.street | st.square, bpm)
     if p:
         x0, z0, sx, sz, dirn = p
         mask = np.zeros_like(taken)
@@ -169,7 +173,7 @@ def place(P, seed=0, bpm=1):
         out.append({"kind": "palace", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask, "bpm": bpm})
     for _ in range(PARISH):
         st.block = np.where(taken, 0, st.block)
-        c = church_site(st, {"CHURCH_TIERS": []}, False, limit=4 * CANDIDATES, bpm=bpm)
+        c = church_site(st, {"CHURCH_TIERS": []}, False, limit=4 * CANDIDATES * bpm, bpm=bpm)
         if c is None:
             break
         taken |= c["mask"]
@@ -179,8 +183,10 @@ def place(P, seed=0, bpm=1):
     return P
 
 
-def build(m, st, hs, seed, log):
-    """Build every landmark of st.landmarks; their boxes go to log["landmarks"] (for the rating sets)."""
+def build(m, st, hs, seed, log, mix=None):
+    """Build every landmark of st.landmarks; their boxes go to log["landmarks"] (for the rating sets).
+    mix (MSCAI-32, bpm > 1): the old town's wall mix; the stone-brick walls of the cathedral, churches and palace
+    are relaid with it stone by stone (the same warm ashlar as the houses; carved and chiselled blocks kept)."""
     rng = np.random.default_rng(29_000 + seed)
     log["landmarks"] = []
     for i, L in enumerate(st.landmarks):
@@ -193,6 +199,14 @@ def build(m, st, hs, seed, log):
         else:
             palace(m, st, hs, L, rng)
         xs, zs = np.nonzero(L["mask"])
+        if mix and L["kind"] != "temple":
+            from house_detail import ashlar
+            for x, z in zip(xs.tolist(), zs.tolist()):
+                g = int(st.L["h"][x, z])
+                for y in range(g - 10, g + 140):
+                    b = m.blocks.get((x, y, z))
+                    if b is not None and b[0] == "stonebrick" and b[1] in (0, 1, 2):
+                        m.blocks[(x, y, z)] = ashlar(x, y, z, mix, 5)
         log["landmarks"].append({"kind": L["kind"], "box": [int(xs.min()), int(xs.max()) + 1, int(zs.min()),
                                                             int(zs.max()) + 1]})
         m.cleared |= L["mask"]

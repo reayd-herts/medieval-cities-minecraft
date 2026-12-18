@@ -67,6 +67,9 @@ DEFAULTS = {
     "profile": "astar",       # "grand": the channel re-levelled on the same route as a straight fall from the source
                               # to the castellum, never below the ground + 1 (grand_profile) (Likeness, Narrative)
     "reservoir": False,       # a stone reservoir (spring house) at the source (Narrative)
+    # MSCAI-32: blocks per metre (citypack.per_metre sets it). The cell constants below (CASTELLUM, GATE_NEAR, RAISE,
+    # EDGE, STREET_CLEAR, RES, the castellum, fountain and pier sizes) are in metres and are multiplied by it
+    "bpm": 1,
 }
 PLOT = 3.0                    # "roman": step cost on or beside a medieval plot (the plot is cleared)
 GATE_NEAR = 12                # "roman": castellum within this many cells of a Roman gate if any route reaches one
@@ -108,25 +111,28 @@ def ground(st, hs=None, surf=None):
     return g.astype(int)
 
 
-def goals(st, busy):
+def goals(st, busy, q=1):
     """Fountain cells: square cells with a 5 x 5 square (not street) round them, clear of walls and at least
     2 cells from any plot, so walkers keep a 2-wide way past the basin to every door on the square."""
     W, D = st.square.shape
-    sq = st.square & ~st.street & ~busy & ~grow8(st.plots > 0, 2)   # the forum is crossed by the main streets
+    r = 2 * q
+    sq = st.square & ~st.street & ~busy & ~grow8(st.plots > 0, r)   # the forum is crossed by the main streets
     ok = np.zeros_like(sq)
-    p = np.pad(sq, 2)
-    ok[:] = np.logical_and.reduce([p[2 + dx:2 + dx + W, 2 + dz:2 + dz + D] for dx in range(-2, 3) for dz in range(-2, 3)])
+    p = np.pad(sq, r)
+    ok[:] = np.logical_and.reduce([p[r + dx:r + dx + W, r + dz:r + dz + D] for dx in range(-r, r + 1)
+                                   for dz in range(-r, r + 1)])
     return ok
 
 
-def castellums(st, free, town):
+def castellums(st, free, town, q=1):
     """Castellum cells: the centre of a 3 x 3 patch of open ground (off streets, plots, squares, water and walls)
     within CASTELLUM cells of the town (plots, squares, the Roman wall zone), at its edge."""
     W, D = free.shape
-    p = np.pad(free, 1)
-    ok = np.logical_and.reduce([p[1 + dx:1 + dx + W, 1 + dz:1 + dz + D] for dx in (-1, 0, 1) for dz in (-1, 0, 1)])
+    p = np.pad(free, q)
+    ok = np.logical_and.reduce([p[q + dx:q + dx + W, q + dz:q + dz + D] for dx in range(-q, q + 1)
+                                for dz in range(-q, q + 1)])
     near, _, _ = bfs(town)
-    return ok & (near <= CASTELLUM)
+    return ok & (near <= CASTELLUM * q)
 
 
 def conduit(dist, x, z):
@@ -220,6 +226,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     PLOT a cell, the castellum lies outside the wall near a gate if it can, and `clear` lists the
     medieval plots on or beside the route and the castellum (prepare removes them before the build)."""
     s = {**DEFAULTS, **(settings or {})}
+    q = s["bpm"]
     st = P["state"]
     L = st.L
     W, D = st.square.shape
@@ -235,7 +242,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     block = grow8(own, 1) | hard | (walled if roman else no)
     extra = PLOT * (grow8(plots & ~own, 1) & ~block) if roman else None
     street = grow4(st.street) & ~own                       # "roman": cleared frontage cells keep the street-side rule
-    fountain = goals(st, soft | hard)
+    fountain = goals(st, soft | hard, q)
     summary = {"status": "", "settings": s}
     out = {"route": None, "summary": summary, "ground": g, "goal": fountain, "conduit": None, "clear": []}
     if not s["enabled"]:
@@ -248,7 +255,7 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     pipe, px, pz = bfs(fountain, ~own & ~hard & ~L["water"])   # buried conduit: under streets and open ground
     # ("roman": also under medieval plots, as the medieval city was built over the Roman conduits)
     need = np.maximum(g, g[px, pz]) + 1                    # water above the castellum's ground and the fountain's
-    goal = castellums(st, ~block & ~grow4(st.street) & ~st.square & ~L["water"] & ~soft, town) & np.isfinite(pipe)
+    goal = castellums(st, ~block & ~grow4(st.street) & ~st.square & ~L["water"] & ~soft, town, q) & np.isfinite(pipe)
     out["goal"] = goal
     if not goal.any():
         summary["status"] = "no site for a castellum"
@@ -257,20 +264,20 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
     x, z = np.meshgrid(np.arange(W), np.arange(D), indexing="ij")
     edge = np.minimum.reduce([x, z, W - 1 - x, D - 1 - z])
     lo = int(g[goal].min()) + 1
-    cand = (far >= s["source_distance"]) & (edge >= EDGE) & ~L["water"] & ~block & ~street & ~soft \
-        & (g + RAISE >= lo)
+    cand = (far >= s["source_distance"]) & (edge >= EDGE * q) & ~L["water"] & ~block & ~street & ~soft \
+        & (g + RAISE * q >= lo)
     if not cand.any():
         summary["status"] = "no high ground far enough from the town"
         return out
     hmax = int(g[cand].max())
-    starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE) for c in map(tuple, np.argwhere(cand))]
+    starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE * q) for c in map(tuple, np.argwhere(cand))]
     goals_, near_gate = [goal], no
     if roman:                                              # near a Roman gate first, then anywhere by the wall
         gate = no.copy()
         for (gx, gz), _ in st.gates:
             if 0 <= gx < W and 0 <= gz < D:
                 gate[gx, gz] = True
-        near_gate = goal & (bfs(gate)[0] <= GATE_NEAR)
+        near_gate = goal & (bfs(gate)[0] <= GATE_NEAR * q)
         goals_ = [near_gate, goal] if near_gate.any() else [goal]
         near_gate = near_gate if near_gate.any() else no
     t, n = time.time(), 0
@@ -296,10 +303,10 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
         for x_, z_, _ in path:
             foot[x_, z_] = True
         cx, cz = path[-1][:2]
-        foot[max(cx - 1, 0):cx + 2, max(cz - 1, 0):cz + 2] = True
+        foot[max(cx - q, 0):cx + q + 1, max(cz - q, 0):cz + q + 1] = True
         if s["reservoir"]:
             sx, sz = path[0][:2]
-            foot[max(sx - RES, 0):sx + RES + 1, max(sz - RES, 0):sz + RES + 1] = True
+            foot[max(sx - RES * q, 0):sx + RES * q + 1, max(sz - RES * q, 0):sz + RES * q + 1] = True
         out["foot"] = grow8(foot, 1)
         ids = np.unique(st.plots[out["foot"] & plots])
         out["clear"] = [int(i) for i in ids]
@@ -365,6 +372,7 @@ def grand_profile(path, g, near_street, need, s):
     where it crosses or passes a street at least OVER_STREET above it, so the arch clears the street (the channel
     upstream is lifted to keep it from rising)."""
     n = len(path)
+    over = STREET_CLEAR * s.get("bpm", 1) + 3
     gg = np.array([g[x, z] for x, z, _ in path], dtype=float)
     y0 = path[0][2]
     y1 = max(gg[-1] + 1, need[path[-1][:2]])
@@ -375,8 +383,8 @@ def grand_profile(path, g, near_street, need, s):
     ns = np.array([near_street[x, z] for x, z, _ in path])
     y = np.maximum(y, np.maximum.accumulate(floor[::-1])[::-1])
     for i in np.flatnonzero(ns):                       # clear arches over streets: lift everything upstream
-        if 0 < y[i] - gg[i] < OVER_STREET:
-            y[:i + 1] = np.maximum(y[:i + 1], gg[i] + OVER_STREET)
+        if 0 < y[i] - gg[i] < over:
+            y[:i + 1] = np.maximum(y[:i + 1], gg[i] + over)
     y = np.round(y).astype(int)
     return [(x, z, int(v)) for (x, z, _), v in zip(path, y)]
 
@@ -398,6 +406,7 @@ def prepare(P, settings=None, hs=None, busy=None):
 def build(m, P, pl, settings=None, rng=None):
     """Write the aqueduct and its fountain into the block model m. Returns the cells written."""
     s = {**DEFAULTS, **(settings or {})}
+    q = s["bpm"]
     rng = rng if rng is not None else np.random.default_rng(0)
     st = P["state"]
     L = st.L
@@ -416,29 +425,31 @@ def build(m, P, pl, settings=None, rng=None):
 
     fx, fz = pl["conduit"][-1]                             # fountain fed by the buried conduit: pool, rim and a spout
     gf = int(g[fx, fz])
-    for dx in range(-2, 3):
-        for dz in range(-2, 3):
-            put(fx + dx, gf + 1, fz + dz, "stonebrick" if max(abs(dx), abs(dz)) == 2 or (dx, dz) == (0, 0) else "water")
-    put(fx, gf + 2, fz, "stonebrick", 0)
-    put(fx, gf + 3, fz, "water")
+    r = 2 * q
+    for dx in range(-r, r + 1):
+        for dz in range(-r, r + 1):
+            put(fx + dx, gf + 1, fz + dz, "stonebrick" if max(abs(dx), abs(dz)) == r or (dx, dz) == (0, 0) else "water")
+    for k in range(2, 2 + q):
+        put(fx, gf + k, fz, "stonebrick", 0)
+    put(fx, gf + 2 + q, fz, "water")
 
     cx, cz, cy = path[-1]                                  # castellum: a 3 x 3 stone tank house round the last cell
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
+    for dx in range(-q, q + 1):
+        for dz in range(-q, q + 1):
             x, z = cx + dx, cz + dz
             if (dx, dz) != (0, 0) and (x, z) not in on:
-                for yy in range(base(x, z), cy + 2):
+                for yy in range(base(x, z), cy + 1 + q):
                     put(x, yy, z, "stonebrick", stone())
-            put(x, cy + 2, z, "stone_slab")
+            put(x, cy + 1 + q, z, "stone_slab")
 
     if s["reservoir"]:                                     # MSCAI-28: the source, a walled reservoir on its high ground
         sx, sz, sy = path[0]
-        for dx in range(-RES, RES + 1):
-            for dz in range(-RES, RES + 1):
+        for dx in range(-RES * q, RES * q + 1):
+            for dz in range(-RES * q, RES * q + 1):
                 x, z = sx + dx, sz + dz
                 if not (0 <= x < W and 0 <= z < D) or (x, z) in on:
                     continue
-                rim = max(abs(dx), abs(dz)) == RES
+                rim = max(abs(dx), abs(dz)) == RES * q
                 for yy in range(base(x, z), sy + (2 if rim else 0)):
                     put(x, yy, z, "stonebrick", stone())
                 if rim:
@@ -449,9 +460,9 @@ def build(m, P, pl, settings=None, rng=None):
     piers, since = set(), s["arch_spacing"]
     for i, (x, z, y) in enumerate(path):
         a = y - int(g[x, z])
-        if a >= 3 and not near[x, z] and (since >= s["arch_spacing"] or i in (0, len(path) - 1)):
-            piers.add(i)
-            since = 0
+        if a >= 3 * q and not near[x, z] and (since >= s["arch_spacing"] or i in (0, len(path) - 1) or 0 < since < q):
+            piers.add(i)                                   # a pier 1 m thick: q cells along the route
+            since = 0 if since >= s["arch_spacing"] or i in (0, len(path) - 1) else since
         since += 1
     piers.add(len(path) - 1)                               # the fountain's pillar
     for i, (x, z, y) in enumerate(path):
@@ -461,18 +472,18 @@ def build(m, P, pl, settings=None, rng=None):
         for dx, dz in STEPS:                               # side walls, not over a street lower than the arch
             nx, nz = x + dx, z + dz
             if 0 <= nx < W and 0 <= nz < D and (nx, nz) not in on and st.plots[nx, nz] == 0 \
-                    and (not near[nx, nz] or y - g[nx, nz] <= -1 or y - 1 - g[nx, nz] > STREET_CLEAR):
+                    and (not near[nx, nz] or y - g[nx, nz] <= -1 or y - 1 - g[nx, nz] > STREET_CLEAR * q):
                 put(nx, y - 1, nz, "stonebrick", stone())
                 put(nx, y, nz, "stonebrick", stone())
         if a <= 0:
             put(x, y + 1, z, "stonebrick", 0)              # covered channel
-        elif a < 3 or i in piers:
+        elif a < 3 * q or i in piers:
             for yy in range(base(x, z), y - 1):
                 put(x, yy, z, "stonebrick", stone())
         else:
             put(x, y - 2, z, "stonebrick", 0)              # arch crown
             for j in (i - 1, i + 1):
-                if j in piers and not near[x, z] and a >= 4:
+                if j in piers and not near[x, z] and a >= 3 * q + 1:
                     d = (path[j][0] - x, path[j][1] - z)
                     if d in STAIRS:
                         put(x, y - 3, z, "stone_brick_stairs", STAIRS[d] + 4)

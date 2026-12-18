@@ -167,3 +167,31 @@ export function blockMeshes(meta, a, cubes = false) {
     return mesh;
   });
 }
+
+// MSCAI-32: a window of an export (x0, z0, w, d in map cells), for builds too large to draw whole in a slow browser:
+// the blocks and columns inside it, shifted to start at 0; stage starts and the terrain cut indices re-counted.
+export function crop(meta, a, x0, z0, w, d) {
+  const { n, D } = meta;
+  w = Math.min(w, meta.W - x0);
+  d = Math.min(d, D - z0);
+  const keep = [];
+  const before = new Uint32Array(n + 1);          // kept blocks before index i
+  for (let i = 0; i < n; i++) {
+    const inside = a.x[i] >= x0 && a.x[i] < x0 + w && a.z[i] >= z0 && a.z[i] < z0 + d;
+    before[i + 1] = before[i] + (inside ? 1 : 0);
+    if (inside) keep.push(i);
+  }
+  const pick = (arr, T) => T.from(keep, (i) => arr[i]);
+  const b = { x: Uint16Array.from(keep, (i) => a.x[i] - x0), z: Uint16Array.from(keep, (i) => a.z[i] - z0),
+    y: pick(a.y, a.y.constructor), c: pick(a.c, Uint8Array) };
+  for (const k of ['h', 'tc', 'cut', 'hw', 'cutAt']) {
+    const out = new a[k].constructor(w * d);
+    for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) out[x * d + z] = a[k][(x + x0) * D + z + z0];
+    b[k] = out;
+  }
+  b.cutAt = b.cutAt.map((v) => (v === 0xffffffff ? v : before[Math.min(v, n)]));
+  const m = { ...meta, W: w, D: d, n: keep.length, window: [x0, z0, w, d],
+    stages: meta.stages.map((s) => ({ ...s, start: before[Math.min(s.start, n)] })),
+    core: [meta.core[0] - x0, meta.core[1] - z0, meta.core[2], meta.core[3]] };
+  return { meta: m, a: b };
+}

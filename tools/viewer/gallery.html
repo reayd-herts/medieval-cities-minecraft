@@ -109,7 +109,7 @@ fetch('data/index.json').then((r) => r.json()).then((index) => {
         a.textContent = `${e.map}: ${e.skipped ? 'not exported (map too large)' : 'build failed'}`;
       } else {
         a.href = `index.html#${city}/${e.map}`;
-        a.innerHTML = `<img loading="lazy" src="data/thumbs/${city}_${e.map}.png" alt="${city} on ${e.map}">${e.map}`;
+        a.innerHTML = `<img loading="lazy" src="data/thumbs/${city}_${e.map}.png" alt="${city} on ${e.map}">${e.map}${e.label ? ` (${e.label})` : ''}`;
       }
       grid.append(a);
     }

@@ -51,7 +51,11 @@ STREETS = {"lane_w": LANE_W, "main_w": MAIN_W, "grid_w": GRID_W, "gate_w": GATE_
            "tower_every": TOWER_EVERY,   # tower spacing along the wall (start to start)
            "insula": None,        # None: grid lines at the core's quarters (gotic); a number: one line every insula
            "square_rect": False,  # True: each square one rectangle, area drawn from the profile's square_quantiles
-           "straight_bridges": False}   # True: every water crossing a straight bridge along one axis (road_real)
+           "straight_bridges": False,   # True: every water crossing a straight bridge along one axis (road_real)
+           # MSCAI-32: blocks per metre (citypack.per_metre sets it); gotic's cell constants used by the plan (JITTER,
+           # SQUARE_SPACING, the gate-lane offsets, BRIDGE_MIN_W, the square margins) times bpm, its areas (MIN_PLOT,
+           # SLIVER, MIN_BLOCK) times bpm squared; 1 is the plan as before
+           "bpm": 1}
 
 
 def street_settings(s=None):
@@ -146,7 +150,7 @@ def roman_core(st, rng, p, forum):
     w = st.w
     MAIN_W, GRID_W, GATE_W, RING_W = w.main_w, w.grid_w, w.gate_w, w.ring_w
     WALL_T, TW = w.wall_t, w.tower_w
-    j = lambda: int(rng.integers(-JITTER, JITTER + 1))
+    j = lambda: int(rng.integers(-JITTER * w.bpm, JITTER * w.bpm + 1))
     cx, cz = x0 + cw // 2 + j(), z0 + cd // 2 + j()
     st.forum = (cx, cz)
     if w.insula is None:
@@ -262,7 +266,7 @@ def land_path(L, a, b, pad=24):
     return None
 
 
-def straighten(L, path):
+def straighten(L, path, pad=24):
     """MSCAI-28: each water crossing of a routed path replaced by a straight run along one axis from the last land
     cell before the water to the first land cell beyond it on that axis, then a land path to where the route went
     on. Returns (path, spans), spans the straight runs (bank cell to bank cell). A crossing that cannot be
@@ -299,7 +303,7 @@ def straighten(L, path):
                         run, ok = r, True
                     break
                 k += 1
-        back = land_path(L, run[-1], b) if ok else None
+        back = land_path(L, run[-1], b, pad) if ok else None
         if back is None:
             out += path[i:j]
             i = j
@@ -315,14 +319,14 @@ def road_real(st, path, w):
     each bridge recorded in st.bridges (cells, axis, the two bank cells)."""
     L = st.L
     shape = L["h"].shape
-    path, spans = straighten(L, path)
+    path, spans = straighten(L, path, 24 * st.w.bpm)
     out = stamp(shape, path, w) & ~L["water"]
     bridged = {c for run in spans for c in run}
     wet = [c for c in path if L["water"][c] and c not in bridged]
     if wet:                                            # a crossing that could not be straightened, as road_w
         out |= stamp(shape, wet, 3) & L["water"]
     for run in spans:
-        bw = max(w, BRIDGE_MIN_W)
+        bw = max(w, BRIDGE_MIN_W * st.w.bpm)
         mask = stamp(shape, run, bw)
         out |= mask
         st.bridges.append({"cells": run, "axis": (run[1][0] - run[0][0], run[1][1] - run[0][1]), "w": bw})
@@ -340,8 +344,9 @@ def gate_lanes(st, rng):
         if not (0 <= start[0] < W and 0 <= start[1] < D):
             continue
         src = np.zeros((W, D), dtype=bool)
-        mid = int(np.clip((gz if dx else gx) + rng.integers(-40, 41), 0, (D if dx else W) - 1))
-        lo, hi = max(mid - 12, 0), mid + 13
+        q = st.w.bpm
+        mid = int(np.clip((gz if dx else gx) + rng.integers(-40 * q, 40 * q + 1), 0, (D if dx else W) - 1))
+        lo, hi = max(mid - 12 * q, 0), mid + 12 * q + 1
         if dx:
             src[W - 1 if dx > 0 else 0, lo:hi] = True
         else:
@@ -410,8 +415,9 @@ def squares(st, rng, n_blocks, p):
     """gotic.squares with SQUARE_AREA from the profile."""
     shape = st.street.shape
     s = st.street
-    arms = sum(np.roll(s, (dx * 4, dz * 4), (0, 1)).astype(int) for dx, dz in NEIGHBOURS)
-    e = st.w.wall_t + st.w.tower_out + st.w.ring_w + 6
+    q = st.w.bpm
+    arms = sum(np.roll(s, (dx * 4 * q, dz * 4 * q), (0, 1)).astype(int) for dx, dz in NEIGHBOURS)
+    e = st.w.wall_t + st.w.tower_out + st.w.ring_w + 6 * q
     x0, z0, cw, cd = st.core
     near_wall = rect(shape, x0 - e, z0 - e, cw + 2 * e, cd + 2 * e)
     cand = np.argwhere(s & (arms >= 3) & ~st.L["water"] & ~border(shape) & ~near_wall & ~st.outside)
@@ -421,7 +427,7 @@ def squares(st, rng, n_blocks, p):
     for c in rng.permutation(cand):
         if len(chosen) > n_blocks // SQUARE_EVERY:
             break
-        if min(abs(c[0] - a) + abs(c[1] - b) for a, b in chosen) < SQUARE_SPACING:
+        if min(abs(c[0] - a) + abs(c[1] - b) for a, b in chosen) < SQUARE_SPACING * q:
             continue
         chosen.append(tuple(c))
         area = rng.uniform(*p.square_area)
@@ -459,8 +465,8 @@ def rect_squares(st, rng, n_blocks, p, cand):
     while len(chosen) <= n_blocks // SQUARE_EVERY and i < len(cand):
         area = square_area(rng, p.square_quantiles)
         a = rng.uniform(1.0, 1.6)
-        sx = max(6, int(round(math.sqrt(area * a))))
-        sz = max(6, int(round(area / sx)))
+        sx = max(6 * st.w.bpm, int(round(math.sqrt(area * a))))
+        sz = max(6 * st.w.bpm, int(round(area / sx)))
         if rng.random() < 0.5:
             sx, sz = sz, sx
         for k in range(i, min(i + SEEK, len(cand))):
@@ -468,7 +474,8 @@ def rect_squares(st, rng, n_blocks, p, cand):
             u0, v0 = int(c[0]) - sx // 2, int(c[1]) - sz // 2
             if u0 < 0 or v0 < 0 or u0 + sx > shape[0] or v0 + sz > shape[1] or bad[u0:u0 + sx, v0:v0 + sz].any():
                 continue
-            if any(abs(c[0] - u) < hu + sx // 2 + SQUARE_SPACING and abs(c[1] - v) < hv + sz // 2 + SQUARE_SPACING
+            sp = SQUARE_SPACING * st.w.bpm
+            if any(abs(c[0] - u) < hu + sx // 2 + sp and abs(c[1] - v) < hv + sz // 2 + sp
                    for u, v, hu, hv in chosen):
                 continue
             chosen.append((int(c[0]), int(c[1]), sx // 2, sz // 2))
@@ -487,10 +494,11 @@ def plots(st, rng, p):
     shape = st.street.shape
     inner = rect(shape, *st.core)
     free = ~st.street & ~st.square & ~st.L["water"] & (~st.walled | inner) & ~st.wall & ~st.tower & ~st.outside
+    a2 = st.w.bpm ** 2
     blab, bsizes, _ = label(free)
     reach = np.unique(blab[touching(st.street | st.square) & free])
-    sliver = np.isin(blab, np.intersect1d(1 + np.flatnonzero(bsizes < SLIVER), reach))
-    small = np.isin(blab, np.intersect1d(1 + np.flatnonzero((bsizes >= SLIVER) & (bsizes < MIN_BLOCK)), reach))
+    sliver = np.isin(blab, np.intersect1d(1 + np.flatnonzero(bsizes < SLIVER * a2), reach))
+    small = np.isin(blab, np.intersect1d(1 + np.flatnonzero((bsizes >= SLIVER * a2) & (bsizes < MIN_BLOCK * a2)), reach))
     st.street |= sliver
     if st.w.square_rect:        # MSCAI-28: small leftovers are paved with the street, so every square is a planned one
         st.street |= small
@@ -518,7 +526,7 @@ def plots(st, rng, p):
     d, nx, nz = bfs(seed_id > 0, allowed=band)
     lab = np.where(np.isfinite(d), seed_id[np.clip(nx, 0, None), np.clip(nz, 0, None)], 0)
     sizes = np.bincount(lab.ravel())
-    lab[(sizes < MIN_PLOT)[lab]] = 0
+    lab[(sizes < MIN_PLOT * a2)[lab]] = 0
     st.plots = lab
     st.courtyard = free & (lab == 0)
 

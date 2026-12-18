@@ -404,8 +404,12 @@ class DetailJudge:
             out = e.m.blocks.get((x + d[0], y, z + d[1]), ("air", 0))[0]
             n += (partial(here) and here != "iron_bars") or partial(out)   # bars in a window are not detail
         share = n / len(cells)
-        t = e.targets.get("detail_share", 0.35)
-        return result(10 * near(share, t, 0.12), f"{share:.0%} of façade cells with a partial block (frames, sills, "
+        # MSCAI-32: the target is set at 1 block = 1 m. Detail is lines one block thick (sills, lintels, string
+        # courses), so at bpm blocks per metre a line has bpm times the cells of one along a façade bpm squared times
+        # the cells: the share, and its tolerance, divide by bpm (35% at 1 block = 1 m is 17.5% at 2)
+        k = per_m(e)
+        t = e.targets.get("detail_share", 0.35) / k
+        return result(10 * near(share, t, 0.12 / k), f"{share:.0%} of façade cells with a partial block (frames, sills, "
                       f"cornices, string courses, railings; target {t:.0%})")
 
 

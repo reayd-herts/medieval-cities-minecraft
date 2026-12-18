@@ -1,9 +1,10 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
 // URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
+//      &win=x0,z0,w,d (MSCAI-32: only this window of the map, in map cells; &cam stays in map cells)
 //      &cubes=1 (every block a full cube, as before MSCAI-27)  &tex=0 (flat colours, not the textures)  &cam=x,y,z,tx,ty,tz (camera and target, map cells: x, height, z)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { blockMeshes, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
+import { blockMeshes, crop, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -20,7 +21,10 @@ const fill = (sel, items, value) => {
 const go = () => { location.hash = `${$('city').value}/${$('map').value}`; location.reload(); };
 fill($('city'), [...new Set([city, ...index.map((e) => e.city)])].map((c) => [c, label(c)]), city);
 fill($('map'), [...new Set([map, ...index.filter((e) => e.city === city).map((e) => e.map)])]
-  .map((m) => [m, index.find((e) => e.city === city && e.map === m)?.error ? `${m} (failed)` : m]), map);
+  .map((m) => {
+    const e = index.find((x) => x.city === city && x.map === m);
+    return [m, e?.error ? `${m} (failed)` : e?.label ? `${m} (${e.label})` : m];   // MSCAI-32: "2x" builds
+  }), map);
 $('city').onchange = $('map').onchange = go;
 const entry = index.find((e) => e.city === city && e.map === map);
 if (entry?.error) {
@@ -29,7 +33,9 @@ if (entry?.error) {
   throw new Error(entry.error);
 }
 
-const [{ meta, a }, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas()]);
+const [whole, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas()]);
+const win = q.get('win') ? q.get('win').split(',').map(Number) : null;
+const { meta, a } = win ? crop(whole.meta, whole.a, ...win) : whole;
 const { W, D, n } = meta;
 const C = W * D;
 const { x: bx, y: by, z: bz, c: bc, h: th, tc, cut: tcut, hw, cutAt: tcutAt } = a;
@@ -56,8 +62,9 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(cx + cw / 2 - W / 2, hcore + 10, cz + cd / 2 - D / 2);
 if (q.get('cam')) {
   const [px, py, pz, tx, ty, tz] = q.get('cam').split(',').map(Number);
-  camera.position.set(px - W / 2, py, pz - D / 2);
-  controls.target.set(tx - W / 2, ty, tz - D / 2);
+  const [ox, oz] = win || [0, 0];
+  camera.position.set(px - ox - W / 2, py, pz - oz - D / 2);
+  controls.target.set(tx - ox - W / 2, ty, tz - oz - D / 2);
 }
 controls.enableDamping = true;
 controls.autoRotateSpeed = 0.6;

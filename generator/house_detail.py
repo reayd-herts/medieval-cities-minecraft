@@ -58,7 +58,18 @@ def facade(H):
     side = lambda v: STAIRS[DIR[v]] + 4                      # noqa: E731  upside-down stair, tall side toward v
     slab_top = ("stone_slab", H.tslab | 8)
     n_bal = 0
+    win_h = 4 + int(H.xr.random() < 0.5) if old else 5     # MSCAI-32: old-town windows 2 x 4 or 5 blocks (1 x 2-2.5 m)
     for (d, kind), cs in H.bykey.items():
+        if kind == "back":                                  # MSCAI-32: back and courtyard walls get plain windows
+            for run in runs(cs, d):
+                for c in bays(len(run), S["bay"]):
+                    for f, y in enumerate(H.at(*run[c])[1][1:]):
+                        cols = [j for j in (c, c + 1) if j < len(run)]
+                        for j in cols:
+                            x, z = run[j]
+                            for yy in range(y + 2, y + 2 + win_h - (0 if old else 1)):
+                                put(x, yy, z, d, ("air", 0), ("glass_pane", 0))
+            continue
         if kind != "street":
             continue
         n = DIR[d]
@@ -72,9 +83,13 @@ def facade(H):
             dw = 4 if old else 3
             door_span = [] if door_j is None else \
                 [j for j in range(door_j - (dw - 1) // 2, door_j + dw // 2 + 1) if 0 <= j < L]
+            mix = S.get("wall_mix")
             for j, (x, z) in enumerate(run):
                 b = H.at(x, z)[0]
-                if old:                                    # rusticated courses, 2 blocks high
+                if old and mix:                            # MSCAI-32: a stone plinth 1 m high, then large ashlar
+                    for y in range(b + 1, b + GF + 1):
+                        m.set(x, y, z, *(H.trim if y <= b + k else ashlar(x, y, z, mix, 3, k=4)))
+                elif old:                                  # rusticated courses, 2 blocks high
                     for y in range(b + 1, b + GF + 1):
                         m.set(x, y, z, *(("stonebrick", 0) if ((y - b - 1) // 2) % 2 else ("stone", 6)))
                 if j % S["lamp_every"] == S["lamp_every"] // 2 and j not in centres:      # as judges.torch_spots
@@ -123,8 +138,8 @@ def facade(H):
                         n_bal += 1
                     if bal or not old:                     # French window (2.5 m) or a tall window
                         window(H, run, d, cols, y + 1, 5, old, put, out, juliet=not bal, door=bal)
-                    else:                                  # old town: small window, 1 x 2 m, arched
-                        window(H, run, d, cols, y + 2, 4, old, put, out)
+                    else:                                  # old town: small window, 1 x 2-2.5 m, arched
+                        window(H, run, d, cols, y + 2, win_h, old, put, out)
             # string courses and cornice
             for j, (x, z) in enumerate(run):
                 fls, yt = H.at(x, z)[1], H.at(x, z)[2]
@@ -279,3 +294,43 @@ def cornice(H, x, z, d, yt, out, slab_top, up):
         out(x, yt, z, d, ("stone_slab", 4), 2)
     else:
         out(x, yt, z, d, slab_top)
+
+
+def mixhash(*v):
+    """A stable 32-bit hash of integers (no random stream is used, so the build's draws are unchanged)."""
+    h = 2166136261
+    for a in v:
+        h = ((h ^ (int(a) & 0xffffffff)) * 16777619) & 0xffffffff
+        h ^= h >> 13
+    return (h * 2654435761) & 0xffffffff
+
+
+def pick(mix, h):
+    """The block of mix [[name, data, weight], ...] at the hash h."""
+    total = sum(w for *_, w in mix)
+    r = h / 2**32 * total
+    for name, data, w in mix:
+        r -= w
+        if r < 0:
+            return name, int(data)
+    return mix[-1][0], int(mix[-1][1])
+
+
+def ashlar(x, y, z, mix, seed=0, k=2):
+    """MSCAI-32: the stone at (x, y, z) of an ashlar wall: courses one block (0.5 m) high, stones 2 or 3 blocks
+    long along the wall (x + z runs along either axis), the joints offset course by course; each stone one block of
+    the weighted mix. k: the stone length in blocks before the course's offset."""
+    u = x + z + mixhash(y, seed) % 3
+    length = k + mixhash(y, seed, 1) % 2
+    return pick(mix, mixhash(u // length, y, seed, 7))
+
+
+def retexture(m, cols, wall, trim, mix, seed=0):
+    """Every `wall` block in the columns cols [(x, z, y0, y1, floor lines)], and the `trim` of the floor lines,
+    drawn from the mix stone by stone (old-town façades at bpm > 1)."""
+    wall, trim = tuple(wall), tuple(trim)
+    for x, z, y0, y1, fls in cols:
+        for y in range(y0, y1):
+            b = m.blocks.get((x, y, z))
+            if b is not None and (tuple(b) == wall or (y in fls and tuple(b) == trim)):
+                m.set(x, y, z, *ashlar(x, y, z, mix, seed))

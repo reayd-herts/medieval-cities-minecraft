@@ -26,6 +26,21 @@ GATE_CLEAR = 6        # clear height of a gate passage
 STONE = ("stonebrick", 0)
 
 
+def bpm(st):
+    """MSCAI-32: blocks per metre of the plan (city.plan's street settings), 1 when it has none. The wall and bridge
+    details below (gate clearance, parapet and merlon sizes, tower-room walls, doors, slits, bridge spans, piers and
+    arch clearance) are metres and are multiplied by it."""
+    return getattr(getattr(st, "w", None), "bpm", 1)
+
+
+def erode(mask, k):
+    """mask less its outer k cells (4-neighbours)."""
+    for _ in range(k):
+        p = np.pad(mask, 1)
+        mask = mask & p[2:, 1:-1] & p[:-2, 1:-1] & p[1:-1, 2:] & p[1:-1, :-2]
+    return mask
+
+
 def nbr_max(a, mask):
     p = np.pad(np.where(mask, a, -np.inf), 1, constant_values=-np.inf)
     return np.maximum.reduce([p[2:, 1:-1], p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2]])
@@ -65,6 +80,7 @@ def wall_cells(st, settings):
 def roman_wall(m, st, hs, rng, S):
     wall, towers, gates, inner = wall_cells(st, S)
     L = st.L
+    q = bpm(st)
     W, D = wall.shape
     solid = wall | towers | gates
     T = walk_level(st, hs, solid, S["wall_h"])
@@ -79,16 +95,19 @@ def roman_wall(m, st, hs, rng, S):
     # wall and gate spans
     for x, z in zip(*np.nonzero(wall | gates)):
         t = int(T[x, z])
-        lo = int(hs[x, z]) + GATE_CLEAR if gates[x, z] else int(L["h"][x, z]) + 1
-        m.column_air(x, z, lo, t + 4)
+        lo = int(hs[x, z]) + GATE_CLEAR * q if gates[x, z] else int(L["h"][x, z]) + 1
+        m.column_air(x, z, lo, t + 4 * q)
         for y in range(lo, t + 1):
             m.set(x, y, z, "stonebrick", int(rng.choice([0, 0, 0, 1, 2])))
-        if outer_face[x, z]:
-            m.set(x, t + 1, z, *STONE)
-            if (x + z) % 2:
-                m.set(x, t + 2, z, *STONE)
+        if outer_face[x, z]:                        # a parapet 1 m high, merlons 1 m wide and high
+            for k in range(1, q + 1):
+                m.set(x, t + k, z, *STONE)
+            if ((x + z) // q) % 2:
+                for k in range(q + 1, 2 * q + 1):
+                    m.set(x, t + k, z, *STONE)
         elif inner_face[x, z]:
-            m.set(x, t + 1, z, "cobblestone_wall", 0)
+            for k in range(1, q + 1):
+                m.set(x, t + k, z, "cobblestone_wall", 0)
     # towers: solid to the walk level, a room above it, a crenellated top
     rise = S["tower_h"] - S["wall_h"]
     walkway = (wall | gates) & ~outer_face & ~inner_face
@@ -96,10 +115,9 @@ def roman_wall(m, st, hs, rng, S):
     for i, cells in groups(label(towers)[0]).items():
         comp = np.zeros((W, D), dtype=bool)
         comp[tuple(cells.T)] = True
-        p = np.pad(comp, 1)
-        edge = comp & ~(p[2:, 1:-1] & p[:-2, 1:-1] & p[1:-1, 2:] & p[1:-1, :-2])
+        edge = comp & ~erode(comp, q)               # the room's walls: 1 m thick
         top = int(T[comp].max()) + rise
-        hollow = i in stair_towers and comp.sum() >= 16
+        hollow = i in stair_towers and comp.sum() >= 16 * q * q
         for x, z in cells:
             g, t = int(L["h"][x, z]), int(T[x, z])
             m.column_air(x, z, g + 1, top + 3)
@@ -111,13 +129,18 @@ def roman_wall(m, st, hs, rng, S):
             if edge[x, z]:
                 for y in range(t + 1, top + 1):
                     m.set(x, y, z, "stonebrick", 0)
-                if (x + z) % 2:
-                    m.set(x, top + 1, z, *STONE)
-                if outside[np.clip(x + 1, 0, W - 1), z] or outside[max(x - 1, 0), z] or \
-                        outside[x, np.clip(z + 1, 0, D - 1)] or outside[x, max(z - 1, 0)]:
-                    if (x + z) % 3 == 0:
-                        m.set(x, t + 4, z, "air", 0)     # arrow slit
-                        m.set(x, t + 5, z, "air", 0)
+                if ((x + z) // q) % 2:
+                    for k in range(1, q + 1):
+                        m.set(x, top + k, z, *STONE)
+                for dx, dz in NEIGHBOURS:              # arrow slit, through the whole wall
+                    if outside[np.clip(x + dx, 0, W - 1), np.clip(z + dz, 0, D - 1)] and (x + z) % (3 * q) == 0:
+                        lo = t + 4 if q == 1 else t + 3 * q
+                        for k in range(q):
+                            u, v = x - dx * k, z - dz * k
+                            if 0 <= u < W and 0 <= v < D and edge[u, v]:
+                                for y in range(lo, lo + 2 * q):
+                                    m.set(u, y, v, "air", 0)
+                        break
             else:
                 m.set(x, top, z, "stone_slab", 5 + 8)   # the flat top (upper slab), a room below it
         # doors: where an edge cell touches the walkway
@@ -128,13 +151,13 @@ def roman_wall(m, st, hs, rng, S):
                     u, v = x, z            # the door, and on in line through the tower (a 2-thick wall's walk runs
                     while 0 <= u < W and 0 <= v < D and comp[u, v]:   # along the tower's edge row)
                         if edge[u, v]:
-                            m.set(u, int(T[u, v]) + 1, v, "air", 0)
-                            m.set(u, int(T[u, v]) + 2, v, "air", 0)
+                            for k in range(1, 2 * q + 1):          # a door 2 m high
+                                m.set(u, int(T[u, v]) + k, v, "air", 0)
                         u, v = u - dx, v - dz
                     log["doors"] += 1
                     break
         if hollow:
-            log["stairs"] += tower_stair(m, st, hs, comp, edge, T, gates)
+            log["stairs"] += tower_stair(m, st, hs, comp, edge, T, gates, q)
         log["towers"] += 1
     # the lintel band of the gate passage is part of `gates`; the passage itself stays clear (column_air above)
     m.walk_level = T
@@ -148,7 +171,7 @@ def gate_tower_ids(st, towers, gates):
     return set(np.unique(lab[near & towers]).tolist()) - {0}
 
 
-def tower_stair(m, st, hs, comp, edge, T, gates):
+def tower_stair(m, st, hs, comp, edge, T, gates, q=1):
     """A stair round the inside of a gate tower, from a door on the gate passage up to the room at walk level.
     Returns 1 if built."""
     W, D = comp.shape
@@ -164,16 +187,18 @@ def tower_stair(m, st, hs, comp, edge, T, gates):
     for x, z in zip(*np.nonzero(edge)):
         for dx, dz in NEIGHBOURS:
             a, b = x + dx, z + dz
-            if 0 <= a < W and 0 <= b < D and gates[a, b] and room[x - dx, z - dz]:
-                door = (x, z, (x - dx, z - dz), int(hs[a, b]))
+            if 0 <= a < W and 0 <= b < D and gates[a, b] and 0 <= x - dx * q < W and 0 <= z - dz * q < D \
+                    and room[x - dx * q, z - dz * q]:
+                door = (x, z, (x - dx * q, z - dz * q), int(hs[a, b]), (dx, dz))
                 break
         if door:
             break
     if door is None:
         return 0
-    x, z, first, y0 = door
-    m.set(x, y0 + 1, z, "air", 0)
-    m.set(x, y0 + 2, z, "air", 0)
+    x, z, first, y0, (dx, dz) = door
+    for k in range(q):                     # the door through the wall, 2 m high
+        for y in range(y0 + 1, y0 + 1 + 2 * q):
+            m.set(x - dx * k, y, z - dz * k, "air", 0)
     k = ring.index(first) if first in ring else 0
     top = int(T[comp].max())
     y = y0
@@ -218,9 +243,9 @@ def square_steps(m, st, hs):
     return n
 
 
-SPAN = 9              # pier to pier along a bridge
-PIER = 2              # pier thickness along the bridge
-ARCH_CLEAR = 4        # least height of an arch's crown over the water
+SPAN = 9              # pier to pier along a bridge (m)
+PIER = 2              # pier thickness along the bridge (m)
+ARCH_CLEAR = 4        # least height of an arch's crown over the water (m)
 
 
 def bridge_mask(st, b):
@@ -233,7 +258,7 @@ def deck(st, b):
     mask = bridge_mask(st, b) & (st.street | st.square)
     L = st.L
     ends = [b["cells"][0], b["cells"][-1]]
-    y = max([int(L["h"][e]) for e in ends] + [int(L["h_w"][mask & L["water"]].max()) + ARCH_CLEAR + 1
+    y = max([int(L["h"][e]) for e in ends] + [int(L["h_w"][mask & L["water"]].max()) + ARCH_CLEAR * bpm(st) + 1
                                               if (mask & L["water"]).any() else 0])
     return np.nonzero(mask), y
 
@@ -244,6 +269,7 @@ def bridges(m, st, hs):
     on each side (pave's low wall over the water beside the deck, carried on to the banks here)."""
     L = st.L
     W, D = hs.shape
+    q = bpm(st)
     arches = piers = 0
     for b in getattr(st, "bridges", ()):
         cells = b["cells"]
@@ -256,11 +282,11 @@ def bridges(m, st, hs):
             continue
         i0, i1 = wet[0], wet[-1]
         n = i1 - i0 + 1
-        k = max(1, round(n / SPAN))                     # arches across the water
+        k = max(1, round(n / (SPAN * q)))               # arches across the water
         edges = [i0 + round(j * n / k) for j in range(k + 1)]
         pier_at = set()
         for e in edges[1:-1]:
-            pier_at |= {e - 1, e} if PIER == 2 else {e}
+            pier_at |= set(range(e - PIER * q // 2, e + PIER * q - PIER * q // 2))
         water_top = int(L["h_w"][tuple(np.array([cells[i] for i in wet]).T)].max())
         for i, c in enumerate(cells):
             # the arch below this cell: distance to the nearest arch springing
@@ -288,9 +314,9 @@ def bridges(m, st, hs):
                 if 0 <= x < W and 0 <= z < D and not (st.street | st.square)[x, z] and not st.plots[x, z]:
                     g = int(L["h"][x, z])
                     lo = g + 1 if not L["water"][x, z] else (y if i not in pier_at else g + 1)
-                    for yy in range(min(lo, y), y + 1):
+                    for yy in range(min(lo, y), y + q):
                         m.set(x, yy, z, "stonebrick", 0)
-                    m.set(x, y + 1, z, "cobblestone_wall", 0)
+                    m.set(x, y + q, z, "cobblestone_wall", 0)      # parapet about 1 m over the deck
         arches += k
         piers += k - 1
     return {"n": len(getattr(st, "bridges", ())), "arches": arches, "piers": piers}

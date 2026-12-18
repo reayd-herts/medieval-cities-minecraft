@@ -57,6 +57,8 @@ PALETTE = {
     # v2 (landmarks.py, gotic_furniture v2 prefabs; Java 1.20 world via write_world_v2.py)
     "lantern", "chain", "polished_blackstone_wall", "lightning_rod", "red_flower", "yellow_flower", "stained_glass",
     "stained_glass_pane",
+    # MSCAI-32: the old town's mixed ashlar at 2 blocks per metre (Java 1.19+ blocks; write_world_v2.MODERN)
+    "mud_bricks", "packed_mud", "tuff",
 }
 
 
@@ -351,6 +353,9 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
         if roof_kind == "flat":       # a parapet 1 m high
             for (x, z), fl in faces.items():
                 m.set(x, at(x, z)[2] + 2, z, *wall)
+        if S.get("wall_mix"):         # MSCAI-32: mixed ashlar in place of the one wall block
+            house_detail.retexture(m, [(x, z, at(x, z)[0] - 8, at(x, z)[2] + 4, set(at(x, z)[1][1:])) for x, z in faces],
+                                   wall, trim, S["wall_mix"])
         return base
     (x, z), d = door
     opening(x, z, d, range(base + 1, base + 4), [("dark_oak_door", DOOR[DIR[d]]), ("dark_oak_door", 8), ("glass_pane", 0)])
@@ -675,7 +680,8 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     if getattr(st, "landmarks", None) and block is None:     # MSCAI-29 (old_town.place): before the wall and furniture
         import old_town
         m.stage = "arcade and church"
-        old_town.build(m, st, hs, seed, log)
+        old_town.build(m, st, hs, seed, log, mix=(styles or {}).get("old_town", {}).get("wall_mix")
+                       if S["bpm"] > 1 else None)
     m.stage = "roman wall"
     m.log = log
     if block is None and S["wall_style"] == "real":
@@ -705,7 +711,21 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
         from gotic_furniture import furnish as add_furniture
         m.stage = "furniture"
         m.furniture = add_furniture(m, st, hs, area, seed)
+    if S.get("paving_mix") and S["bpm"] > 1 and getattr(st, "walled", None) is not None:
+        repave(m, st, hs, S["paving_mix"], S["bpm"])
     return m
+
+
+def repave(m, st, hs, mix, q):
+    """MSCAI-32: the smooth-stone paving inside the Roman wall relaid with the mix, in flagstones 1 m across (q x q
+    blocks, every other row offset by half a stone). Last, so street stairs, paving lights and squares' stone-brick
+    grids (not smooth stone) are kept."""
+    from house_detail import mixhash, pick
+    for x, z in zip(*np.nonzero(st.walled & (st.street | st.square) & np.isfinite(hs))):
+        y = int(hs[x, z])
+        if m.blocks.get((x, y, z)) == ("double_stone_slab", 8):
+            row = z // q
+            m.blocks[(int(x), y, int(z))] = pick(mix, mixhash((x + (row % 2) * (q // 2)) // q, row, 11))   # order kept
 
 
 def check_palette(m):

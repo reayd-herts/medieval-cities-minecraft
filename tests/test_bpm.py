@@ -40,3 +40,37 @@ def test_bpm2_house_detail_and_judges_in_metres(style):
     assert "ground floor 5 " in ProportionJudge().score(e)["reason"]
     spacing = float(RhythmJudge().score(e)["reason"].split("every ")[1].split(" ")[0])
     assert spacing == pytest.approx(S["bay"] / 2, abs=1.0)              # metres, not blocks
+
+
+@pytest.mark.parametrize("style", ["old_town", "later_town"])
+def test_bpm2_detail_target_per_metre(style):
+    """MSCAI-32: the detail target divides by bpm (lines one block thick on a façade bpm squared times the cells)."""
+    from judging.elements import build_house, default_genome_v2, plot_context, toy_state
+    from judging.judges import DetailJudge
+
+    st = toy_state(size=64, front=24, depth=24, street=12)
+    C = citypack.load("barcelona", scale="real", bpm=2)
+    S = style_builds(C)[style]
+    t = C["styles"][style]["house_targets"].get("detail_share", 0.35)
+    ctx = plot_context(st, 1, prof=citypack.profile("barcelona", scale="real", bpm=2), build=S,
+                       targets={"detail_share": t})
+    r = DetailJudge().score(build_house(ctx, default_genome_v2(ctx)))
+    assert f"target {t / 2:.0%}" in r["reason"]
+    print(style, r["reason"], r["score"])
+
+
+def test_bpm2_prefabs_and_ashlar():
+    """MSCAI-32: furniture prefabs at q blocks per metre (q 1: unchanged); the ashlar mix is stable and weighted."""
+    from gotic_furniture import fountain, plane, scaled
+    from house_detail import ashlar
+
+    assert scaled(plane, 1) is plane
+    b1, f1 = plane(0, 0, 0)
+    b2, f2 = scaled(plane, 2)(0, 0, 0)
+    assert len(f2) == 4 * len(f1) and max(y for _, y, *_ in b2) >= 2 * max(y for _, y, *_ in b1)
+    _, foot = scaled(fountain, 2)(0, 0, 0)
+    assert len(foot) == 4 * len(fountain(0, 0, 0)[1])
+    mix = [["a", 0, 90], ["b", 0, 10]]
+    picks = [ashlar(x, y, 7, mix) for x in range(60) for y in range(60)]
+    assert picks == [ashlar(x, y, 7, mix) for x in range(60) for y in range(60)]
+    assert 0.8 < sum(p[0] == "a" for p in picks) / len(picks) < 0.97

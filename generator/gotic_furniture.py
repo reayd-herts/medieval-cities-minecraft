@@ -114,8 +114,9 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 # ---------------------------------------------------------------- prefabs: (blocks, footprint)
 
-def lantern(x, z, y, d):
-    return [(x, y + 2, z, "glowstone", 0), (x, y + 3, z, "nether_brick_fence", 0)], []
+def lantern(x, z, y, d, up=0):
+    """up (MSCAI-32): raised this many blocks (2 at 2 blocks per metre, so it hangs at about 2.5 m, not 1 m)."""
+    return [(x, y + 2 + up, z, "glowstone", 0), (x, y + 3 + up, z, "nether_brick_fence", 0)], []
 
 
 def fanal(x, z, y, arms=()):
@@ -210,7 +211,7 @@ def lantern2(x, z, y, d, chain=True):
 
 def put_lantern(F, x, z, d):
     if not F.v2:
-        return put(F, "lantern", lantern, x, z, d)
+        return put(F, "lantern", lantern, x, z, d, *((2 * (F.q - 1),) if F.q > 1 else ()))
     return put(F, "lantern", lantern2, x, z, d) or put(F, "lantern", lantern2, x, z, d, False)
 
 
@@ -301,6 +302,29 @@ def fountain7(x, z, y):
           (x, y + 3, z, "stone_slab", 5)]
     b += [(x + a, y + 2, z + c, "stone_slab", 5) for a, c in N4]
     return b, foot
+
+
+COLUMN = {"log", "leaves", "cobblestone_wall", "stonebrick"}
+
+
+def scaled(prefab, q):
+    """MSCAI-32: a 1 block = 1 m prefab at q blocks per metre: each block becomes q x q across; trunks, leaves and
+    stone (COLUMN) also q high, the rest (slabs, water, flowers) one block at the scaled height. q 1: the prefab."""
+    if q == 1:
+        return prefab
+
+    def make(x, z, y, *args):
+        blocks, foot = prefab(0, 0, 0, *args)
+        out = {}
+        for a, k, c, n, d in blocks:
+            for i in range(q):
+                for j in range(q):
+                    for h in (range(k * q, (k + 1) * q) if n in COLUMN else (k * q,)):
+                        out[(x + a * q + i, y + h, z + c * q + j)] = (n, d)
+        cells = {(x + a * q + i, z + c * q + j) for a, c in foot for i in range(q) for j in range(q)}
+        return [(*p, *v) for p, v in out.items()], sorted(cells)
+    make.__name__ = prefab.__name__
+    return make
 
 
 # ---------------------------------------------------------------- placement machinery
@@ -450,7 +474,7 @@ def mounts(F):
             continue
         for d in N4:
             a, c = x + d[0], z + d[1]
-            if 0 <= a < W and 0 <= c < D and wallish[a, c] and not free(F, a, int(F.hs[x, z]) + 4, c):
+            if 0 <= a < W and 0 <= c < D and wallish[a, c] and not free(F, a, int(F.hs[x, z]) + 4 + 2 * (F.q - 1), c):
                 out.append((int(x), int(z), d))
                 break
     return out
@@ -472,21 +496,22 @@ def context(m, st, hs, area, seed):
     walk = walkable(m, net, hs)        # a few bare-build cells on steep lanes have a balcony at feet level
     F = SimpleNamespace(m=m, st=st, hs=hs, area=area, net=net, walk=walk, walk0=walk.copy(), placed=[], lamps=[],
                         written=set(), undo=[], removed=[], rng=np.random.default_rng(10_000 + seed),
-                        v2=getattr(st, "v2", False))
+                        v2=getattr(st, "v2", False), q=getattr(getattr(st, "w", None), "bpm", 1))
     F.fronts = {(x + d[0], z + d[1]) for _, x, z, d, _, _ in m.log["doors"]}
     F.door_sides = {}
     for pid, x, z, d, _, _ in m.log["doors"]:
         for s in (1, -1):
             F.door_sides[(x + d[0] + d[1] * s, z + d[1] + d[0] * s)] = (pid, (-d[0], -d[1]))
     F.edge, F.nx, F.nz = bfs(~(st.street | st.square))            # distance to the nearest non-open cell
-    arms = sum(np.roll(st.street, (-dx * 3, -dz * 3), (0, 1)).astype(int) for dx, dz in N4)
+    q = F.q                                  # MSCAI-32: distances in metres (lamp spacing and light stay in blocks)
+    arms = sum(np.roll(st.street, (-dx * 3 * q, -dz * 3 * q), (0, 1)).astype(int) for dx, dz in N4)
     F.junction = st.street & (arms >= 3)
     near = F.junction.copy()
-    for _ in range(2):
+    for _ in range(2 * q):
         near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
     F.near_junction = near
-    wide = F.edge >= 3
-    for _ in range(3):
+    wide = F.edge >= 3 * q
+    for _ in range(3 * q):
         wide = wide | np.roll(wide, 1, 0) | np.roll(wide, -1, 0) | np.roll(wide, 1, 1) | np.roll(wide, -1, 1)
     F.wide = wide & net                                            # within 3 of a cell 3 from any wall: >= 5 wide
     return F
@@ -515,20 +540,22 @@ def squares(F):
     order = np.argsort(sizes)[::-1]
     forum = lab[st.forum]
     palms = [k + 1 for k in order if k + 1 != forum][:2 if F.v2 else 1]       # v2: palms in the two largest
+    q = F.q
+    fountain_ = scaled(fountain, q)
     for k in order:
-        i, n = k + 1, int(sizes[k])
+        i, n = k + 1, int(sizes[k]) // (q * q)        # n: the square's area in m2
         cells = np.argwhere(lab == i)
         e = F.edge[tuple(cells.T)]
         cen = cells.mean(0)
         best = cells[np.lexsort((((cells - cen) ** 2).sum(1), -e))]
-        tree = (palm2 if F.v2 else palm) if i in palms else plane
+        tree = scaled((palm2 if F.v2 else palm) if i in palms else plane, q)
         # 2. centre feature
         for x, z in best[:10]:
             x, z = int(x), int(z)
             if i == forum or n >= 400:
-                if put(F, "fountain", fountain, x, z):
+                if put(F, "fountain", fountain_, x, z):
                     break
-            elif F.edge[x, z] >= 4 and put(F, tree.__name__, tree, x, z):
+            elif F.edge[x, z] >= 4 * q and put(F, tree.__name__, tree, x, z):
                 break
         inner = [tuple(map(int, c)) for c in best]
         # 3. fanals: one near the centre, one near each corner of larger squares
@@ -542,18 +569,18 @@ def squares(F):
             (x0, z0), (x1, z1) = cells.min(0), cells.max(0)
             for cx, cz in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)):
                 by = sorted(inner, key=lambda c: (c[0] - cx) ** 2 + (c[1] - cz) ** 2)[:25]
-                any(F.edge[x, z] >= 2 and spaced(F, x, z, 6, {"fanal"}) and put_fanal(F, x, z) for x, z in by)
+                any(F.edge[x, z] >= 2 * q and spaced(F, x, z, 6 * q, {"fanal"}) and put_fanal(F, x, z) for x, z in by)
         # 4. trees
         if n >= 250 and i != forum:
             got = 0
             for x, z in inner[::-1]:
-                if got < n // 150 and F.edge[x, z] >= 4 and spaced(F, x, z, 7, {"plane", "palm", "palm2"}) \
-                        and spaced(F, x, z, 3, {"fanal", "fountain"}) and put(F, tree.__name__, tree, x, z):
+                if got < n // 150 and F.edge[x, z] >= 4 * q and spaced(F, x, z, 7 * q, {"plane", "palm", "palm2"}) \
+                        and spaced(F, x, z, 3 * q, {"fanal", "fountain"}) and put(F, tree.__name__, tree, x, z):
                     got += 1
         # 5. benches, 3 from the edge, back to the façade
         got = 0
         for x, z in inner[::-1]:
-            if got < n // 80 and F.edge[x, z] == 3 and spaced(F, x, z, 6, {"bench", "terrace"}) \
+            if got < n // 80 and F.edge[x, z] == 3 * q and spaced(F, x, z, 6 * q, {"bench", "terrace"}) \
                     and put(F, "bench", bench, x, z, to_wall(F, x, z)):
                 got += 1
         # 6. café terraces in front of shop plots
@@ -561,8 +588,8 @@ def squares(F):
             got = 0
             for x, z in inner[::-1]:
                 pid = st.plots[F.nx[x, z], F.nz[x, z]]
-                if got < n // 60 and F.edge[x, z] in (3, 4) and pid and F.m.log["style"].get(int(pid), {}).get("shop") \
-                        and spaced(F, x, z, 4, {"terrace", "bench"}):
+                if got < n // 60 and F.edge[x, z] in (3 * q, 4 * q) and pid and F.m.log["style"].get(int(pid), {}).get("shop") \
+                        and spaced(F, x, z, 4 * q, {"terrace", "bench"}):
                     w = to_wall(F, x, z)
                     if put(F, "terrace", terrace, x, z, (w[1], w[0])):
                         got += 1
@@ -570,34 +597,35 @@ def squares(F):
         got = 0
         for x, z in inner[::-1]:
             if got < n // 60 and F.edge[x, z] == 1 and (x, z) not in F.door_sides \
-                    and spaced(F, x, z, 8, {"planter"}) and put(F, "planter", planter, x, z):
+                    and spaced(F, x, z, 8 * q, {"planter"}) and put(F, "planter", planter, x, z):
                 got += 1
         # 8. bollards where a street enters
         got = 0
         for x, z in inner:
-            if got < n // 40 and (x + z) % 3 == 0 and any(st.street[x + a, z + c] for a, c in N4 if 0 <= x + a < lab.shape[0]
+            if got < n // 40 and (x + z) % (3 * q) == 0 and any(st.street[x + a, z + c] for a, c in N4 if 0 <= x + a < lab.shape[0]
                                         and 0 <= z + c < lab.shape[1]) and put(F, "bollard", bollard, x, z):
                 got += 1
 
 
 def streets(F):
     st = F.st
+    q = F.q
     edge1 = [tuple(map(int, c)) for c in np.argwhere(F.net & (F.edge == 1))]
     # 5./7. benches and planters on wide streets, against a façade
     for x, z in edge1:
         if st.street[x, z] and F.wide[x, z] and (x, z) not in F.door_sides:
-            if spaced(F, x, z, 20, {"bench"}) and put(F, "bench", bench, x, z, to_wall(F, x, z)):
+            if spaced(F, x, z, 20 * q, {"bench"}) and put(F, "bench", bench, x, z, to_wall(F, x, z)):
                 continue
-            if spaced(F, x, z, 15, {"planter"}):
+            if spaced(F, x, z, 15 * q, {"planter"}):
                 put(F, "planter", planter, x, z)
     # 9. litter bins near junctions and along square edges
     for x, z in edge1:
         if (F.near_junction[x, z] or st.square[x, z]) and (x, z) not in F.door_sides \
-                and spaced(F, x, z, 15, {"bin"}):
+                and spaced(F, x, z, 15 * q, {"bin"}):
             put(F, "bin", bin_, x, z)
     # 10. recycling containers on wide streets / squares near junctions
     for x, z in edge1:
-        if F.wide[x, z] and F.near_junction[x, z] and spaced(F, x, z, CONTAINER_SPACING, {"container"}):
+        if F.wide[x, z] and F.near_junction[x, z] and spaced(F, x, z, CONTAINER_SPACING * q, {"container"}):
             w = to_wall(F, x, z)
             for along in ((w[1], w[0]), (-w[1], -w[0])):
                 if put(F, "container", container, x, z, along):

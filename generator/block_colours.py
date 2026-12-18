@@ -45,6 +45,7 @@ TEXTURE = {
     "carpet": "red_wool", "glowstone": "glowstone", "sea_lantern": "sea_lantern", "cauldron": "cauldron_side",
     "chain": "chain", "polished_blackstone_wall": "polished_blackstone", "lightning_rod": "lightning_rod",
     "red_flower": "poppy", "yellow_flower": "dandelion", "lantern": "lantern",
+    "mud_bricks": "mud_bricks", "packed_mud": "packed_mud", "tuff": "tuff",      # MSCAI-32: old-town ashlar mix
     **{f"stained_glass:{d}": f"{c}_stained_glass" for d, c in enumerate(DYES)},
     **{f"stained_glass_pane:{d}": f"{c}_stained_glass" for d, c in enumerate(DYES)},
 }

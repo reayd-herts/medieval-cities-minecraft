@@ -43,6 +43,7 @@ MODERN = {
     "chain": lambda d: ("chain", {"axis": AXIS[d], "waterlogged": "false"}),
     "lightning_rod": lambda d: ("lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"}),
     "polished_blackstone": lambda d: ("polished_blackstone", {}),
+    **{n: (lambda n: lambda d: (n, {}))(n) for n in ("mud_bricks", "packed_mud", "tuff")},   # MSCAI-32
 }
 # In 1.13+ the connections of panes, fences and walls are stored in the block state (PyMCTranslate
 # sets every side to connected), and Chunky draws what is stored; so they are written as 1.20
@@ -56,7 +57,8 @@ WALL = {"cobblestone_wall": lambda d: ("cobblestone_wall", "mossy_cobblestone_wa
         "polished_blackstone_wall": lambda d: "polished_blackstone_wall"}
 FULL = {"stone", "dirt", "grass", "planks", "hardened_clay", "stained_hardened_clay", "sandstone", "stonebrick",
         "double_stone_slab", "brick_block", "glowstone", "sea_lantern", "log", "wool", "leaves", "stained_glass",
-        "polished_blackstone", "cobblestone", "quartz_block", "red_sandstone", "chiseled_stone"}
+        "polished_blackstone", "cobblestone", "quartz_block", "red_sandstone", "chiseled_stone", "mud_bricks", "packed_mud",
+        "tuff"}
 SIDES = (("north", (0, 0, -1)), ("south", (0, 0, 1)), ("west", (-1, 0, 0)), ("east", (1, 0, 0)))
 
 
