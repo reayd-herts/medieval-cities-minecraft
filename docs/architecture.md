@@ -4,6 +4,17 @@ This document describes the code in `generator/` as it is now: what each module 
 
 References are `file.py:line` to the `def` in `generator/`. Imports were read from the code with Python's `ast` module, including imports inside functions.
 
+## At a glance
+
+![Architecture: inputs, the six build stages with their algorithms, the genetic-algorithm loop with the judging panel, and the tests](img/architecture.png)
+
+- **Build a city (one pass).** Read the map, choose a site (sample and score), lay out the Roman town, grow the medieval city (streets by least-cost search, Dijkstra and A*; blocks cut into plots), route the aqueduct (weighted A*), then build houses, squares, churches, bridges and street furniture.
+- **Learn the house style.** A genetic algorithm evolves house settings. Each house is built on training plots and scored by a judging panel against targets read from the city's photographs; the best settings go into stage 6.
+- **Test.** The evolved settings are compared with the starting settings on unseen maps, on the held-out city (Split), and across cities.
+- **Not built yet** (dashed box): the vision judge, the city-level loop and the person's check.
+
+Editable source: [`architecture.drawio`](architecture.drawio) (open in draw.io). Both files come from `python3 tools/architecture_diagram.py`. The sections below give the detail.
+
 ## 1. Overview
 
 The generator is a set of Python scripts, each with a command line and, for the core ones, a `--selftest`. There is no package or central entry point. The scripts pass data to each other in four forms:

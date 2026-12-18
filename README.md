@@ -25,12 +25,18 @@ MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artif
 
 ## How it works (short)
 
-1. Choose a site by scoring candidate places on the map (informed search).
+![Architecture](docs/img/architecture.png)
+
+The design in one page: [`docs/architecture.md`](docs/architecture.md#at-a-glance) (editable draw.io source: [`docs/architecture.drawio`](docs/architecture.drawio)).
+
+1. Read the map and choose a site for the Roman town by sampling candidate places and scoring each one.
 2. Lay out the Roman town: walled grid, forum, gates and towers.
-3. Route streets, stone bridges and the aqueduct by least-cost search (Dijkstra, A*).
-4. Fill the blocks with plots, houses, squares and churches from the city's style settings.
-5. Learn the style settings from photographs with a genetic algorithm in which a language model proposes the changes.
-6. Score each city with a panel of judges: the four GDMC criteria plus likeness to the photographs.
+3. Grow the medieval city over the rest of the map: streets and bridges by least-cost search (Dijkstra, A*), blocks cut into plots.
+4. Route the aqueduct to the Roman town by weighted A* over position and channel height.
+5. Build houses, squares, churches and street furniture from the city's style settings.
+6. Learn the house settings with a genetic algorithm (crossover and mutation), scored by a panel of judges against targets read from the city's photographs; test them on unseen maps and on a held-out city (Split).
+
+Planned but not built: a language model as the variation operator (written, not yet run), a vision judge of likeness to the photographs, judging whole cities, and a person's check of the judges.
 
 ## Repository
 
