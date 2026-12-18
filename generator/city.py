@@ -198,13 +198,12 @@ def market_core(st):
 
 
 def road_w(L, path, w, default):
-    """gotic.road; wider than gotic's `default`, land cells cut off from the path by water (islands within
-    w // 2 of a bridge) are left out, so the street network stays in one piece."""
-    r = road(L, path, w)
+    """gotic.road, which bridges water with the path alone (one cell, joined only corner to corner where the
+    path turns). Wider than gotic's `default`, the bridge is 3 wide so walkers and a car can cross it and a
+    market stall at the bridge head cannot cut the crossing."""
     if w == default:
-        return r
-    lab = label(r)[0]
-    return np.isin(lab, np.unique(lab[tuple(np.array(path).T)]))
+        return road(L, path, w)
+    return road(L, path, w) | (stamp(L["h"].shape, path, 3) & L["water"])
 
 
 def gate_lanes(st, rng):

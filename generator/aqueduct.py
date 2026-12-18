@@ -10,7 +10,7 @@ the town edge, then a buried conduit to a fountain in a square (numpy only).
   python3 generator/aqueduct.py --survey [RADIUS]             # Barcelona, seed 0, every map -> results/aqueduct_survey.csv
   python3 generator/aqueduct.py --survey-roman                # make_city plans, "town" city vs roman -> results/aqueduct_roman_survey.csv
   python3 generator/aqueduct.py --figure-roman CITY MAP        # make_city plan, "town": "roman" -> docs/img/aqueduct_roman_<MAP>.png
-  python3 generator/aqueduct.py --survey-distance [30,45,60,80] # "roman" source_distance sweep, 3 packs -> results/aqueduct_roman_distance.csv
+  python3 generator/aqueduct.py --survey-distance [30,45,60,80] # "roman" source_distance sweep, Barcelona and Florence -> results/aqueduct_roman_distance.csv
 
 1. Source. Any dry cell at least `source_distance` cells from the town (plots, squares, the Roman
    wall zone) and EDGE cells from the map edge. The channel starts RAISE blocks above its ground.
@@ -561,8 +561,8 @@ def survey_distance_one(job):
     return rows
 
 
-def survey_distance(dists=(30, 45, 60, 80)):
-    """MSCAI-25: "town": "roman" at several source distances, the three packs (make_city plans, street settings
+def survey_distance(dists=(30, 45, 60, 80), cities=("barcelona", "florence")):
+    """MSCAI-25: "town": "roman" at several source distances, the development packs (Split is not used to choose) (make_city plans, street settings
     included), seed 0, gotic256, hills256 and the GDMC maps -> results/aqueduct_roman_distance.csv."""
     import csv
     from multiprocessing import Pool
@@ -570,8 +570,7 @@ def survey_distance(dists=(30, 45, 60, 80)):
     from city_runs import MAPS
     maps = ["gotic256", "hills256"] + [m for m in MAPS if m.startswith("gdmc")]
     with Pool(8) as pool:
-        rows = [r for rs in pool.map(survey_distance_one, [(c, m, dists) for c in ("barcelona", "florence", "split")
-                                                           for m in maps], chunksize=1) for r in rs]
+        rows = [r for rs in pool.map(survey_distance_one, [(c, m, dists) for c in cities for m in maps], chunksize=1) for r in rs]
     keys = list(dict.fromkeys(k for r in rows for k in r))
     with open(HERE / "results" / "aqueduct_roman_distance.csv", "w", newline="") as f:
         w = csv.DictWriter(f, keys)
@@ -583,7 +582,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--survey-roman"] and len(a) == 1:
         survey_roman()
-    elif a[:1] == ["--survey-distance"] and len(a) <= 2:      # [D1,D2,...] -> results/aqueduct_roman_distance.csv
+    elif a[:1] == ["--survey-distance"] and len(a) <= 2:      # [D1,D2,...], Barcelona and Florence -> results/aqueduct_roman_distance.csv
         survey_distance(tuple(int(v) for v in a[1].split(",")) if len(a) == 2 else (30, 45, 60, 80))
     elif a[:1] == ["--figure-roman"] and len(a) == 3:          # CITY MAP -> docs/img/aqueduct_roman_<MAP>.png
         P, hs = plan_make(a[1], a[2])
