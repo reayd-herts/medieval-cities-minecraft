@@ -91,11 +91,12 @@ def main(argv=None):
     a.add_argument("--map", default="gotic256")
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--no-furniture", action="store_true")
-    a.add_argument("--figure", action="store_true", help="plan figure only, to docs/img/roman_first_<map>.png")
+    a.add_argument("--figure", action="store_true", help="plan figure only, to docs/img/roman_first_[<city>_]<map>.png")
     o = a.parse_args(argv)
     if o.figure:
         P = plan(o.map, o.seed, citypack.profile(o.city))
-        out = HERE.parent / "docs" / "img" / f"roman_first_{o.map}.png"
+        tag = "" if o.city == "barcelona" else f"{o.city}_"     # Barcelona's figure names stay as they were
+        out = HERE.parent / "docs" / "img" / f"roman_first_{tag}{o.map}.png"
         figure(P, out)
         print(out)
         return

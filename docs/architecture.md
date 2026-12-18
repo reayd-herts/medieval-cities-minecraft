@@ -430,7 +430,9 @@ cities/<city>/
 
 `generator/citypack.py`: `load(city, for_tuning=False)` returns the pack, with `photos(asset_id)` giving each photo's path and credits from `assets.csv`; `profile(city)` returns the profile `city.plan` takes. Both raise `PermissionError` for Split when `for_tuning=True`, and `profile` raises `ValueError` while a layout is still to measure.
 
-*Still planned:* measure Florence's layout with `city_stats.py` (Split's only for the final test), move the photos and `map/osm.json` into the packs, fill `build` once MSCAI-21 moves the building constants into settings, and `outer_wall` from MSCAI-24.
+**Split measured for the final test (MSCAI-16, 18 Dec).** After the method was frozen (tag `method-freeze`), Split's layout was measured by the same rule (Peristyle centre, 400 m window; 325 buildings, 55 with levels, 15 squares): median block 402 m² (Barcelona 1,732, Florence 806), median floors 4 (6, 5), street share 0.26 (0.14, 0.23), direction entropy 3.77 (3.49, 3.69). Its `layout`, `house_targets` (nine photographs) and Roman wall settings are in `cities/split/city.json`. The guard is kept: `load("split", for_tuning=True)` still raises, and `page5.py` reads Split only with `--final`. Protocol and results: `results/README_split.md`.
+
+*Still planned:* move the photos and `map/osm.json` into the packs, fill `build` once MSCAI-21 moves the building constants into settings, and `outer_wall` from MSCAI-24.
 
 ## 11. Settings and the judge each affects
 

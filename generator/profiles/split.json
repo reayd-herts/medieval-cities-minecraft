@@ -1,0 +1,63 @@
+{
+ "name": "split",
+ "title": "Split, Diocletian's Palace and old town",
+ "roman": true,
+ "core": [
+  96,
+  80
+ ],
+ "core_min": 0.5,
+ "forum": [
+  24,
+  18
+ ],
+ "drop": 0.5,
+ "block_t": [
+  580,
+  1391
+ ],
+ "depth": [
+  15,
+  22
+ ],
+ "frontage": [
+  5,
+  8
+ ],
+ "square_area": [
+  156,
+  730
+ ],
+ "floors": {
+  "1": 0.073,
+  "2": 0.091,
+  "3": 0.273,
+  "4": 0.4,
+  "5": 0.127,
+  "6": 0.036
+ },
+ "materials": [
+  "sandstone",
+  "sandstone",
+  "clay_grey",
+  "clay_white",
+  "clay_yellow"
+ ],
+ "pitched": 0.8,
+ "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+ "targets": {
+  "block_area_median": 401.5,
+  "footprint_short_median": 10.9,
+  "footprint_long_median": 18.4,
+  "floors_median": 4.0,
+  "square_area_median": 540.7,
+  "street_share": 0.256,
+  "direction_entropy": 3.77
+ },
+ "targets_n": {
+  "buildings": 325,
+  "floors": 55,
+  "blocks": 92,
+  "squares": 15
+ }
+}

@@ -41,6 +41,11 @@ TOWNS = {
     "palma": {"name": "Palma, old town (Cort, Calatrava)", "centre": (39.5700, 2.6510), "window": 600, "roman": False},
     # development city 2 (Florentia's grid; forum = Piazza della Repubblica)
     "florence": {"name": "Florence, centro storico", "centre": (43.7714, 11.2542), "window": 600, "roman": True},
+    # held-out test city (MSCAI-16; final test only). Centre: the Peristyle of Diocletian's Palace.
+    # 400 m by the rule above: the old town (palace and medieval west quarter) is narrower than 600 m
+    # and the harbour (Riva) lies within 300 m to the south.
+    "split": {"name": "Split, Diocletian's Palace and old town", "centre": (43.5083, 16.4402), "window": 400,
+              "roman": True},
 }
 THIN = {"girona": "only 31 building outlines and 6 level tags in the window: too thin to derive a profile"}
 SEVEN = {
@@ -153,6 +158,9 @@ STYLE = {   # material list (repeats weight the uniform draw), share of pitched 
     "naples": (("clay_grey", "clay_yellow", "clay_white", "clay_orange", "sandstone"), 0.1),
     # Florence: pietra forte and ochre or cream plaster, terracotta pitched roofs (from the mood-board photos)
     "florence": (("sandstone", "clay_yellow", "clay_yellow", "clay_orange", "clay_white"), 0.9),
+    # Split: pale grey-cream limestone ashlar, some cream or yellow rendered fronts, terracotta pitched roofs
+    # with a few flat roof terraces (photos 08_streets, 09_facades, 22_lighting; final test only)
+    "split": (("sandstone", "sandstone", "clay_grey", "clay_white", "clay_yellow"), 0.8),
 }
 
 

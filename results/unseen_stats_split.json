@@ -1,0 +1,194 @@
+{
+ "plots": {
+  "n": 69,
+  "p": 7.735213516115611e-13,
+  "rank_biserial": 0.993,
+  "mean_diff": 2.49,
+  "median_diff": 2.44,
+  "cohen_dz": 1.539,
+  "better": 67,
+  "worse": 2
+ },
+ "maps": {
+  "n": 23,
+  "p": 2.384185791015625e-07,
+  "rank_biserial": 1.0,
+  "mean_diff": 2.49,
+  "median_diff": 2.8,
+  "cohen_dz": 2.749,
+  "better": 23,
+  "worse": 0
+ },
+ "plots_no_light": {
+  "n": 69,
+  "p": 1.2475799712734168e-12,
+  "rank_biserial": 0.983,
+  "mean_diff": 2.395,
+  "median_diff": 2.501,
+  "cohen_dz": 1.502,
+  "better": 66,
+  "worse": 3
+ },
+ "per_seed": {
+  "0": {
+   "n": 69,
+   "p": 1.5487843348815307e-10,
+   "rank_biserial": 0.887,
+   "mean_diff": 2.143,
+   "median_diff": 2.197,
+   "cohen_dz": 1.13,
+   "better": 58,
+   "worse": 11
+  },
+  "1": {
+   "n": 69,
+   "p": 5.449217180142782e-13,
+   "rank_biserial": 0.999,
+   "mean_diff": 2.886,
+   "median_diff": 2.784,
+   "cohen_dz": 1.733,
+   "better": 68,
+   "worse": 1
+  },
+  "2": {
+   "n": 69,
+   "p": 4.690151468861576e-12,
+   "rank_biserial": 0.958,
+   "mean_diff": 2.442,
+   "median_diff": 2.491,
+   "cohen_dz": 1.41,
+   "better": 64,
+   "worse": 5
+  }
+ },
+ "judges": {
+  "proportion": {
+   "n": 69,
+   "p": 3.268174787641518e-10,
+   "rank_biserial": -1.0,
+   "mean_diff": -0.025,
+   "median_diff": -0.007,
+   "cohen_dz": -0.691,
+   "better": 0,
+   "worse": 52
+  },
+  "rhythm": {
+   "n": 69,
+   "p": 4.871436774071641e-13,
+   "rank_biserial": 1.0,
+   "mean_diff": 3.575,
+   "median_diff": 3.973,
+   "cohen_dz": 2.362,
+   "better": 69,
+   "worse": 0
+  },
+  "features": {
+   "n": 69,
+   "p": 3.321394217705515e-08,
+   "rank_biserial": 0.966,
+   "mean_diff": 0.729,
+   "median_diff": 0.217,
+   "cohen_dz": 0.798,
+   "better": 38,
+   "worse": 5
+  },
+  "light": {
+   "n": 69,
+   "p": 3.238127026191522e-07,
+   "rank_biserial": 0.708,
+   "mean_diff": 1.901,
+   "median_diff": 2.58,
+   "cohen_dz": 0.76,
+   "better": 48,
+   "worse": 21
+  },
+  "door": {
+   "n": 69,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0
+  },
+  "walk": {
+   "n": 69,
+   "p": 0.43251256882457256,
+   "rank_biserial": 0.238,
+   "mean_diff": 0.016,
+   "median_diff": 0.0,
+   "cohen_dz": 0.084,
+   "better": 9,
+   "worse": 5
+  },
+  "earth": {
+   "n": 69,
+   "p": 2.8461156319045537e-08,
+   "rank_biserial": 0.824,
+   "mean_diff": 1.908,
+   "median_diff": 1.54,
+   "cohen_dz": 0.829,
+   "better": 47,
+   "worse": 13
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.35,
+   "bay": 4,
+   "floors": 4,
+   "foundation": "plinth",
+   "ground_floor": 4,
+   "lamp_every": 8,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 3,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 1
+  },
+  "1": {
+   "balcony": 0.15,
+   "bay": 4,
+   "floors": 2,
+   "foundation": "plinth",
+   "ground_floor": 4,
+   "lamp_every": 7,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 4,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 0
+  },
+  "2": {
+   "balcony": 0.01,
+   "bay": 6,
+   "floors": 1,
+   "foundation": "plinth",
+   "ground_floor": 5,
+   "lamp_every": 6,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 1,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 1
+  }
+ },
+ "city": "split",
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "split": "judgeable"
+}
