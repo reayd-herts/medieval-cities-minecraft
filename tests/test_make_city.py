@@ -13,7 +13,9 @@ def test_make_city_flat_end_to_end():
     st = P["state"]
     assert s["outer_wall"] == "off" and "outer_wall" not in m.log            # medieval wall off by default
     assert s["city_area"] > s["roman_area"] > 0                               # the city grows past the Roman wall
-    assert (st.plots[~st.walled] > 0).sum() > (st.plots[st.walled] > 0).sum()
+    # MSCAI-25: the 128 x 128 flat map is over half Roman zone, and the wider streets leave fewer outside plots
+    # than inside; the city still fills the land outside the wall
+    assert (st.plots[~st.walled] > 0).sum() > 0.5 * (~st.walled).sum()
     assert s["aqueduct"]                                                      # a status, never an exception
     C = citypack.load("barcelona")
     assert s["roman_wall"]["wall_h"] == C["build"]["wall_h"] and s["roman_wall"]["tower_h"] == C["build"]["tower_h"]

@@ -50,6 +50,8 @@ MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artif
 pip install -r requirements.txt                      # Python 3.11
 mkdir -p generator/images                            # the --figure options expect it
 python generator/make_city.py --city barcelona --map gotic256 --seed 0   # build the city (Roman town first, then the whole map)
+python generator/make_city.py --city barcelona --wall-height 16 --tower-height 24   # Roman wall and tower height (default: the pack's)
+python generator/make_city.py --city barcelona --figure-streets   # plan before/after the pack's street widths -> docs/img/
 python generator/gotic.py --selftest                 # plan the Gothic Quarter on the test map
 python generator/city.py --figure hills256 naples 0  # a plan for another town and map -> generator/images/
 python generator/city_build.py hills256 marseille 0  # block model -> generator/builds/

@@ -450,7 +450,9 @@ The layout settings are in the profile. The building and terrain settings are in
 | Bay spacing | 3 | build: `bay` | Aesthetics, Likeness |
 | Balcony / shop / shutter / long-balcony shares | 0.8 any, 0.3–0.9, 0.7, 0.6, 0.4 | build: `balcony_chance`, `balcony_share`, `shop`, `shutters`, `long_balcony` | Likeness, Aesthetics |
 | Roof steps | 2 | build: `roof_steps` | Aesthetics |
-| Roman wall, tower height | 10, 14 (packs: 10, 18 Barcelona; 10, 15 Florence) | build: `wall_h`, `tower_h` | Narrative, Likeness |
+| Roman wall, tower height | 10, 14 (packs: 16, 24 Barcelona; 14, 20 Florence; 20, 24 Split); `make_city.py --wall-height N --tower-height N` overrides the pack for one run | build: `wall_h`, `tower_h` (MSCAI-25) | Narrative, Likeness |
+| Street widths: lanes, Roman grid, gate lanes, cardo/decumanus, ring lane, connecting lanes | 2–3, 3, 3, 5, 3, 2 (packs: 4–5, 5, 5, 7, 4, 4) | pack `streets`: `lane_w`, `grid_w`, `gate_w`, `main_w`, `ring_w`, `link_w`; `city.plan(..., streets=)`, make_city only (MSCAI-25) | Functionality, Likeness |
+| Block scale (multiplies the block area threshold) | 1 (packs: 2.5 Barcelona, 2 Florence, 2 Split) | pack `streets.block_scale` (MSCAI-25) | Likeness |
 | Roman D-shaped towers, gate towers, wall walk | off, off, off (packs: square/round, on, on) | build: `tower_round`, `gate_towers`, `wall_walk` (MSCAI-11, section 15) | Likeness, Narrative |
 | Lamp spacing | 8 | build: `lamp_every` | Functionality (light at night) |
 | Street smoothing radius, maximum step, clearance | 2 (5 × 5), 1, 4 | build: `street_smooth`, `street_step`, `street_clear` | Adaptability, Functionality |
@@ -459,6 +461,10 @@ The layout settings are in the profile. The building and terrain settings are in
 | Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | off in every pack (`outer_wall.enabled` false); when on 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
 | Aqueduct: enabled, gradient (cells per block of fall), highest arch, pier spacing, least distance of the source from the town | yes, 4, 20, 4, 30 | `aqueduct.DEFAULTS` (MSCAI-20) | Narrative, Likeness, Adaptability |
 | Aqueduct town: whole built area, or the Roman wall zone (medieval plots on the route cleared) | `city` (packs: `roman`) | `aqueduct.DEFAULTS["town"]`, pack `aqueduct.town` (MSCAI-20) | Narrative, Adaptability |
+
+**Streets wide enough for a car (MSCAI-25).** The real lanes are 2–3 m wide (OSM width tags, Barcelona median 2), which at 1 block = 1 m is too narrow to walk comfortably in Minecraft. The pack's `streets` section widens every lane to at least 4 blocks (a car of about 2 m with room each side) and scales the block area threshold so the street share stays near the real one: with lanes about twice the real width, blocks are about twice the real area. Measured on gotic256, hills256, gdmc23_01, gdmc22m_01 and gdmc24_03, seeds 0–1, blocks outside the Roman wall (at least 30 cells, edge blocks included): Barcelona median block 2,005 → 3,786 m² (real 1,732), street share outside the wall 0.150 → 0.136 (real 0.143); Florence 1,042 → 1,840 m² (real 806), share 0.178 → 0.199 (real 0.226). Street cells narrower than 4 fall from about 65% to 2–3% (map edges and paved slivers). Split takes Florence's values, set without measuring Split. `city.plan(..., streets=None)`, which page 5 and the frozen experiment use, is unchanged byte for byte (`city.py --selftest`; the page-5 plot lists for the three cities hashed before and after). Figure: `docs/img/streets_before_after_barcelona.png` (`make_city.py --figure-streets`).
+
+**Wall height (MSCAI-25).** The pack heights are a visual choice relative to the houses (5–8 storeys of about 4 m), not a measurement: the Roman walls were about 8.5–10 m high (docs/roman_town.md), but the Roman core is at about a quarter of real scale, so a 10-block wall looked low beside six-storey houses.
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
 
