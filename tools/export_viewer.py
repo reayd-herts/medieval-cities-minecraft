@@ -197,8 +197,9 @@ def export(m, st, path):
     # down by y_offset (meta), as little as fits, never so far that the ground goes below 1
     top = max(int(L["h"].max()), max(k[1] for k in m.blocks)) + 2
     off = max(0, top - 256)
-    assert off <= int(L["h"].min()) - 1, f"heights span {top - int(L['h'].min())} blocks: more than a uint8 holds"
-    h = L["h"].astype(int) - off
+    # ponytail: a span over 255 (florence m1024_08: deep valley floors and a tall landmark) clips the lowest ground
+    # at y_offset + 1 in the viewer only; a second byte for y would keep it, add if a clipped floor matters
+    h = np.maximum(L["h"].astype(int) - off, 1)
     # blocks below y 0 or off the map (a few cellar and earthworks blocks on low maps) cannot be stored as uint8
     keys = sorted((k for k in m.blocks if 0 <= k[0] < W and 0 <= k[2] < D and k[1] >= off),
                   key=story(m, st).__getitem__)
@@ -261,7 +262,8 @@ def export(m, st, path):
             "terrain_palette": ["5f9f35", "3f6b2a", "2f5fd0", "8a8a80"],
             "stages": [{"name": s, "start": starts[i]} for i, s in enumerate(STAGES)],
             "core": [int(v) for v in st.core], "blocks_total": len(m.blocks),
-            "dropped": len(m.blocks) - len(keys), **({"y_offset": off} if off else {})}
+            "dropped": len(m.blocks) - len(keys), **({"y_offset": off} if off else {}),
+            **({"ground_clipped": int((L["h"].astype(int) - off < 1).sum())} if off >= int(L["h"].min()) else {})}
     path.with_suffix(".json").write_text(json.dumps(meta))
     return meta
 
