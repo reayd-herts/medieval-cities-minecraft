@@ -53,6 +53,8 @@ Code: to be decided by the author. Photographs: Wikimedia Commons, under the lic
 
 ## Watch a city being built
 
+Online (GitHub Pages, once enabled): https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city at the top; `#florence` in the address opens Florence) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
+
 A browser viewer plays a generated city back block by block (the Roman town first: earthworks, streets, wall, houses; then the medieval city filling the map, squares, bridges, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
 
 ```
