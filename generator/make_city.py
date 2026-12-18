@@ -131,6 +131,37 @@ def streets_figure(city, name, seed, out):
     plt.close(fig)
 
 
+def scale_figure(city, name, seed, out):
+    """MSCAI-28: the plan at the compact scale (before) and at real scale (after), same map and seed."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    import real_scale
+    fig, axes = plt.subplots(1, 2, figsize=(14, 7.4))
+    for ax, sc in zip(axes, ("compact", "real")):
+        P = plan_for(city, name, seed, sc)
+        st = P["state"]
+        ax.imshow(image(st).transpose(1, 0, 2), origin="lower", interpolation="nearest")
+        for x, z, a, b in getattr(st, "square_rects", []):
+            ax.add_patch(Rectangle((x - 0.5, z - 0.5), a, b, fill=False, ec="darkorange", lw=0.8))
+        for b in getattr(st, "bridges", []):
+            (x0, z0), (x1, z1) = b["cells"][0], b["cells"][-1]
+            ax.plot([x0, x1], [z0, z1], color="red", lw=2)
+        x0, z0, cw, cd = st.core
+        sq = real_scale.square_measures(P, np.zeros(st.street.shape))
+        ax.set_title(f"{'before: compact' if sc == 'compact' else 'after: real scale'}; Roman town {cw} x {cd} "
+                     f"({P['core_used']}), walled {st.walled.sum() / 1e4:.1f} ha\n"
+                     f"squares {sq['n']}, median {sq.get('area_median', 0):.0f} m2, rectangularity median "
+                     f"{sq.get('rect_median', 0):.2f}; straight bridges (red) {len(getattr(st, 'bridges', []))}", fontsize=9)
+        ax.set_xlabel("x (blocks = m)")
+        ax.set_ylabel("z (blocks = m)")
+    fig.suptitle(f"{city}, {name}, seed {seed}: one scale, 1 block = 1 m (MSCAI-28)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(out, dpi=90)
+    plt.close(fig)
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--city", default="barcelona", choices=citypack.cities())
@@ -144,9 +175,16 @@ def main(argv=None):
     a.add_argument("--tower-height", type=int, metavar="N",
                    help="Roman wall tower height in blocks (default: the pack's build tower_h)")
     a.add_argument("--figure", action="store_true", help="plan figure only, to docs/img/roman_first_[<city>_]<map>.png")
+    a.add_argument("--figure-scale", action="store_true",
+                   help="plan at compact and real scale -> docs/img/scale_before_after_<city>_<map>.png")
     a.add_argument("--figure-streets", action="store_true",
                    help="plan before/after the pack's street settings -> docs/img/streets_before_after_<city>.png")
     o = a.parse_args(argv)
+    if o.figure_scale:
+        out = HERE.parent / "docs" / "img" / f"scale_before_after_{o.city}_{o.map}.png"
+        scale_figure(o.city, o.map, o.seed, out)
+        print(out)
+        return
     if o.figure_streets:
         out = HERE.parent / "docs" / "img" / f"streets_before_after_{o.city}.png"
         streets_figure(o.city, o.map, o.seed, out)

@@ -262,7 +262,8 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                 m.set(x, y, z, *blk)
     fh = [hs[c[0] + d[0], c[1] + d[1]] for c, d in front]
     base = int(np.median(fh))
-    if getattr(st, "v2", False) and min(abs(h - base) for h in fh) > 1:
+    flat_fronts = getattr(st, "v2", False) or S.get("flat_squares") or S.get("bridge_style") == "arch"
+    if flat_fronts and min(abs(h - base) for h in fh) > 1:
         base = int(min(fh, key=lambda h: abs(h - base)))     # v2: flattened plaza/park fronts can leave the median between levels
     F = info["floors"]
     floors = [base] + [base + GF + STOREY * k for k in range(F - 1)]

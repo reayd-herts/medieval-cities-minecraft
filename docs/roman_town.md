@@ -34,6 +34,25 @@ The generator builds at 1 block = 1 m for streets and buildings, but its Roman c
 
 Wall height did not change (10 is within the measured range); the towers are now 18 high, nearly twice the wall, as at Barcino. The wall may look low beside the houses because the houses are 4 to 8 floors high (the medieval and later city), and because the Roman town is drawn at about a quarter of its real size while the wall keeps its real height.
 
+## Real scale (MSCAI-28)
+
+The table above is the compact scale (`make_city.py --scale compact`). Since MSCAI-28 `make_city` builds everything at 1 block = 1 m from each pack's `real_scale` section, so the wall's length and the town's area are as measured, not only its heights:
+
+| Measure | Real | Real-scale setting (Barcelona; Florence, Split) |
+|---|---|---|
+| Walled area and perimeter | Barcino 10–12.5 ha, 1,220–1,350 m round | core 360 × 300 inside the wall: with wall and towers about 11.6 ha, 1.37 km round (Florence 450 × 450; Split 216 × 180, the palace) |
+| Wall thickness | 3.5–4 m (late wall) | `wall_t` 4 (Florence, Split 2) |
+| Wall height | 8.5–10 m | `wall_h` 10 (Split 20, as before) |
+| Towers | about 6 m wide, 7 m deep, projecting, 9–14 m apart, up to 18 m | `tower_w` 6, depth 7 (`tower_out` 3 beyond the wall), every 17 m, `tower_h` 18 (Florence 15); Split every 49 m (16 towers) |
+| Tower count | 76–78 | 76 on a 512 map with room for the full town (`m512_01` before the 2% water rule) |
+| Top of the wall | wall walk behind a parapet | continuous walk, outer parapet with merlons, inner low parapet, the walk through each tower's room; stairs in the gate towers (`wall_style` "real") |
+| Forum | Florentia 44 × 92 (about 2% of the walled area) | Florence 44 × 92; Barcelona 56 × 40 and Split 34 × 23 by the same 2% (estimates) |
+| Insulae | Florentia about 65 × 70 | Florence 70; Barcelona 40 (estimate: no source for Barcino); Split none (the palace's four quarters) |
+| Squares | Barcelona median 519 m² (quantiles 154, 237, 519, 2,374, 6,594) | each square one rectangle, area drawn from the city's measured quantiles |
+| Blocks | Barcelona median 1,732 m² | block threshold without the 2.5 × used to fit 256 maps (`block_scale` 1) |
+
+On a 256 map the real-scale town does not fit and is shrunk to what fits (down to 30%; reported in the summary's `core`). No 360 × 300 site in the GDMC worlds is 98% buildable, so the real-scale packs accept 85% (`site_buildable`) with at most 2% water inside the wall (`site_water`).
+
 ## Sources
 
 1. MUHBA, *Barcino* (English): https://barcelona.cat/museuhistoria/sites/default/files/070513_Barcino_ENG.pdf

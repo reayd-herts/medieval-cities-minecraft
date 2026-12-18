@@ -121,3 +121,68 @@ def test_real_bridges_and_aqueduct(real_gotic256):
     assert m.log["bridges"]["arches"] >= len(st.bridges)
     aq = m.log["aqueduct"]
     assert aq["status"] == "ok" and aq["arcade_cells"] > 0 and aq["arcade_height_median"] >= 5, aq
+
+
+# make_city plan and block-model hashes recorded before MSCAI-28 (compact = the pack as it was), seed 0, no furniture
+COMPACT = {
+    "barcelona/flat": ("a50b0f28673e70d8b5272b701c6d42a42a15107288b9cd9c46225a0e6cd819c1",
+        "c4e25c4e1a95caf00a790311b75e1100f505c4ada3d4ccf98af35d6aab335924"),
+    "barcelona/gotic256": ("758166a480f7699dd221e3421e01d49fe86c66c675aa1c96c06473319f9cf248",
+        "5374e9e36a0b88b58745e7ec178e2bc7b5187def13db5fd630c22fbd80a54c2e"),
+    "barcelona/hills256": ("8fd3edf91ea8c119ad1fb918c2d3bac1bbddc6ebbdc7206ddd18617fe8134443",
+        "b60a476fed27aa53767bdc120617a478b45224d25e50aca10a9fdc4e8471c03b"),
+    "florence/flat": ("1f173e6be92bf635d4c7ce4e12f327566f50c0153a3cf384ead397a448ef6228",
+        "5d9969b0dce5af05c4433b8344b510b5fc106c782fc601f95714c9b9cdc58af0"),
+    "florence/gotic256": ("1191c4a5290311d5878ad84de1f5ae89782a7f3fd9c379af68415f4a019a19c3",
+        "8f2a968e0eba6baa2a4d772bc9fd7ae4b7e1fedd0a97f5021a1127fb7353afcc"),
+    "florence/hills256": ("d7e9379d609b6a96c46fa26f9ad904f381889926b7cd0d1ebf197dbb23a2e214",
+        "5413e1f7ee609a51dc2a4a43a1e6ed8ea9bfc2628925d88b72138d7165a9b9a4"),
+    "split/flat": ("ed6ee4f9f82196d49d7236f8ebcd69cfce9f71a50a45c6bf8c6f42b7ff87b2f2",
+        "4aa103ca0603221dfaf1346fed1b6faa995c408856c4f99c1d25db26a4d2d5a1"),
+    "split/gotic256": ("bac1d4b6842a47c662fe9822d8d15700d076e430805cc784a2c2ba57a1ad2a05",
+        "ffed91490716c8f704e99c245d0af24dc7694e52198f9987d5499ddf4c6379a9"),
+    "split/hills256": ("90bfd5734dfda4fb6e7caa4f762e50c0c3c66a51d32841c260ffe256ceda3ef8",
+        "8c4f942810e1b78167d2a9983ac312bb18e2ac9251b66bab0c0bf351c20a5e7d"),
+}
+REAL = {"barcelona/gotic256": ("9e8269b2915ffb7f7cc93d392cfd8f4430c3981f40ba87ba4824ce512cb1a2fe",
+                               "793df4a27a6542c2eaa241d5ac1ad1a19d889aaab2cc22ce6af9faf2305b962b")}
+
+
+def hashes(P, m):
+    import hashlib
+    st, h = P["state"], hashlib.sha256()
+    for k in ("street", "square", "wall", "tower", "walled", "plots"):
+        h.update(np.ascontiguousarray(getattr(st, k)).tobytes())
+    h.update(repr(st.placed).encode())
+    return h.hexdigest(), hashlib.sha256(repr(sorted(m.blocks.items())).encode()).hexdigest()
+
+
+@pytest.mark.parametrize("key", ["barcelona/flat", "florence/flat", "split/flat"])
+def test_compact_unchanged_fast(key):
+    import make_city
+    city, name = key.split("/")
+    assert hashes(*make_city.make(city, name, 0, furnish=False, scale="compact")[:2]) == COMPACT[key]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("key", [k for k in COMPACT if not k.endswith("/flat")])
+def test_compact_unchanged(key):
+    import make_city
+    city, name = key.split("/")
+    assert hashes(*make_city.make(city, name, 0, furnish=False, scale="compact")[:2]) == COMPACT[key]
+
+
+def test_real_regression_hash(real_gotic256):
+    P, m, s, S = real_gotic256
+    assert hashes(P, m) == REAL["barcelona/gotic256"]
+
+
+@pytest.mark.slow
+def test_real_wall_walk_thin_wall_florence():
+    """A 2-thick wall (Florence) has no inner parapet; the walk runs through the round towers."""
+    import make_city
+    import real_scale
+    from style import build_settings
+    P, m, s = make_city.make("florence", "hills256", 0, furnish=False)
+    M = real_scale.wall_measures(P, m, build_settings({"build": citypack.load("florence", scale="real")["build"]}))
+    assert M["walk_largest_share"] >= 0.95 and M["walk_sides"] == 4, M

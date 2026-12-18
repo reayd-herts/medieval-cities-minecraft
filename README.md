@@ -57,6 +57,9 @@ Planned but not built: a language model as the variation operator (written, not 
 ```
 pip install -r requirements.txt                      # Python 3.11
 mkdir -p generator/images                            # the --figure options expect it
+python generator/make_city.py --city barcelona --map m512_06 --seed 0    # build the city at real scale, 1 block = 1 m (default)
+python generator/make_city.py --city barcelona --map gotic256 --scale compact   # the earlier, compressed city (rated builds)
+python generator/make_city.py --city barcelona --map m512_06 --figure-scale     # plan before/after real scale -> docs/img/
 python generator/make_city.py --city barcelona --map gotic256 --seed 0   # build the city (Roman town first, then the whole map)
 python generator/make_city.py --city barcelona --wall-height 16 --tower-height 24   # Roman wall and tower height (default: the pack's)
 python generator/make_city.py --city barcelona --figure-streets   # plan before/after the pack's street widths -> docs/img/

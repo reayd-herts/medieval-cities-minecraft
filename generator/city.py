@@ -36,7 +36,7 @@ from layers import bfs, load
 from village import border, dijkstra, path_to_source
 
 HERE = Path(__file__).resolve().parent
-STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3)   # down to the profile's core_min (0.5 compact, 0.3 real scale)
+STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2)   # down to the profile's core_min (compact 0.5, real 0.3 or 0.2)
 GROWTH_EDGE = 12            # with a growth radius, the town keeps this many blocks from the map edge
 # MSCAI-25: street widths and block size (pack "streets", make_city only). The defaults are gotic's constants,
 # so plan(..., streets=None) is the plan as before, byte for byte (page 5 and the frozen experiment use that).

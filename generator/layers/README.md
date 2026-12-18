@@ -136,7 +136,7 @@ How the window was chosen:
 
 ## 512 × 512 maps for the real-scale city (MSCAI-28)
 
-At 1 block = 1 m the Roman town of Barcino (360 × 300 inside the wall) does not fit a 256 map. These windows were cut from the same GDMC worlds as the 256 maps (`generator/worlds/`, see the sections above for the worlds and their licences) with `export_layers.py`. Each was chosen from a `gdmc_survey.py` survey with `gdmc_windows.py SURVEY --core 360,300` before any plan was run: the window must hold a 360 × 300 rectangle (with an 11-block margin) of which at least 85% is buildable by the layers rule, and overlap any other window by at most 10%. No 360 × 300 site in these worlds is 98% buildable (the best about 95%), so the real-scale packs set `site_buildable` 0.85 and allow at most 2% water inside the Roman town (`site_water`). Seven further windows (from gdmc2022_volcanolarge, gdmc2022_mesahybrid, gdmc2023_entry4 and gdmc2024_original) failed to export: Amulet could not read some chunks, or the same world was opened by two exports at once.
+At 1 block = 1 m the Roman town of Barcino (360 × 300 inside the wall) does not fit a 256 map. These windows were cut from the same GDMC worlds as the 256 maps (`generator/worlds/`, see the sections above for the worlds and their licences) with `export_layers.py`. Each was chosen from a `gdmc_survey.py` survey with `gdmc_windows.py SURVEY --core 360,300` before any plan was run: the window must hold a 360 × 300 rectangle (with an 11-block margin) of which at least 85% is buildable by the layers rule, and overlap any other window by at most 10%. No 360 × 300 site in these worlds is 98% buildable (the best about 95%), so the real-scale packs set `site_buildable` 0.85 and allow at most 2% water inside the Roman town (`site_water`). Five further windows (from gdmc2022_volcanolarge, gdmc2022_mesahybrid, gdmc2023_entry4 and gdmc2024_original) failed to export: Amulet reported missing chunks (each such window was being read while another export had the same world open, which is the likely cause), and m512_12 failed once for that reason and was then exported alone. The numbers m512_02 to _05 and _09 are the failed ones.
 
 | Layers | World | Box (x0, z0 to x1, z1) | Water | Height std (land) | Buildable |
 |---|---|---|---|---|---|
@@ -146,6 +146,7 @@ At 1 block = 1 m the Roman town of Barcino (360 × 300 inside the wall) does not
 | m512_08 | gdmc2023_entry4 | 96, −320 to 608, 192 | 11% | 21.9 | 80% |
 | m512_10 | gdmc2022_volcanolarge | −592, −304 to −80, 208 | 13% | 10.3 | 83% |
 | m512_11 | gdmc2022_mesahybrid | −4816, 2032 to −4304, 2544 | 4% | 10.7 | 89% |
+| m512_12 | gdmc2022_volcanolarge | −176, −592 to 336, −80 | 4% | 12.9 | 87% |
 
 `full` (576 × 464, M1Original) is the one larger course map; it is not 512 deep. Each 512 layers folder is about 0.3 MB.
 

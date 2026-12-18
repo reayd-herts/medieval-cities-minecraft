@@ -18,6 +18,7 @@ passage) up to the walk.
 import numpy as np
 
 from gotic import NEIGHBOURS, groups, rect, touching
+from gotic_build import gate_towers, wall_geometry
 from gotic_stats import label
 
 STAIRS = {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}   # gotic_build.STAIRS by direction (tall side)
@@ -45,7 +46,6 @@ def walk_level(st, hs, mask, wall_h):
 
 def wall_cells(st, settings):
     """(wall, towers, gate spans, inner): masks for the build. Towers: the plan's, the gate towers, round if set."""
-    from gotic_build import gate_towers, wall_geometry
     x0, z0, cw, cd = st.core
     shape = st.wall.shape
     WALL_T = wall_geometry(st)[0]
@@ -73,6 +73,8 @@ def roman_wall(m, st, hs, rng, S):
     outer_face = solid & (p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2])
     p = np.pad(inner & ~solid, 1)
     inner_face = (wall | gates) & (p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2]) & ~outer_face
+    if wall_geometry(st)[0] < 3:          # a wall 2 thick: the inner cell is the walk, with no inner parapet
+        inner_face[:] = False
     log = m.log.setdefault("wall", {"towers": 0, "doors": 0, "stairs": 0, "gates": int(len(st.gates))})
     # wall and gate spans
     for x, z in zip(*np.nonzero(wall | gates)):
@@ -123,9 +125,12 @@ def roman_wall(m, st, hs, rng, S):
             for dx, dz in NEIGHBOURS:
                 a, b = x + dx, z + dz
                 if 0 <= a < W and 0 <= b < D and walkway[a, b]:
-                    t = int(T[x, z])
-                    m.set(x, t + 1, z, "air", 0)
-                    m.set(x, t + 2, z, "air", 0)
+                    u, v = x, z            # the door, and on in line through the tower (a 2-thick wall's walk runs
+                    while 0 <= u < W and 0 <= v < D and comp[u, v]:   # along the tower's edge row)
+                        if edge[u, v]:
+                            m.set(u, int(T[u, v]) + 1, v, "air", 0)
+                            m.set(u, int(T[u, v]) + 2, v, "air", 0)
+                        u, v = u - dx, v - dz
                     log["doors"] += 1
                     break
         if hollow:
@@ -280,7 +285,7 @@ def bridges(m, st, hs):
                     m.set(x, yy, z, "stonebrick", 0)
             for o in (-half[0] - 1, half[1] + 1):        # parapets on both sides, the whole length
                 x, z = c[0] + across[0] * o, c[1] + across[1] * o
-                if 0 <= x < W and 0 <= z < D and not (st.street | st.square)[x, z]:
+                if 0 <= x < W and 0 <= z < D and not (st.street | st.square)[x, z] and not st.plots[x, z]:
                     g = int(L["h"][x, z])
                     lo = g + 1 if not L["water"][x, z] else (y if i not in pier_at else g + 1)
                     for yy in range(min(lo, y), y + 1):
