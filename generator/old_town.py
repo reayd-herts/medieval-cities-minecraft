@@ -30,6 +30,9 @@ SMALLER = dict(HALF=11, BAY=7, BAYS=6, APSE=10, TOWER_C=(26, 15), TOWER_R=4, H_W
 TEMPLE = (15, 33, 3, 9)          # podium width, length, height; column height
 PALACE = (30, 30, 7, 3, 5)       # width, depth, wing depth, storeys, storey height
 PARISH = 2
+# after landmarks.py's four stated tiers, inside the wall only one relaxed tier (the footprint may cover lanes, no lane
+# round it, terrain range 8); outside none: every failed tier scans all candidates, so fewer tiers keep the build fast
+INSIDE_TIERS = [(False, 0, 1, 8)]
 BAND = 120             # parish churches stand within this distance of the Roman wall (the medieval suburbs)
 
 
@@ -120,7 +123,7 @@ def place(P, seed=0):
     st.sites, st.plaza, st.v2_fix = {}, np.zeros_like(st.street), False
     out = []
     for kw in (CATHEDRAL, SMALLER, {}):            # the cathedral, else a smaller one, else a church of the Pi's size
-        c = church_site(st, kw, True)
+        c = church_site(st, {**kw, "CHURCH_TIERS": INSIDE_TIERS}, True)
         if c:
             out.append(c)
             break
@@ -149,7 +152,7 @@ def place(P, seed=0):
         out.append({"kind": "palace", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask})
     for _ in range(PARISH):
         st.block = np.where(taken, 0, st.block)
-        c = church_site(st, {}, False)
+        c = church_site(st, {"CHURCH_TIERS": []}, False)
         if c is None:
             break
         taken |= c["mask"]

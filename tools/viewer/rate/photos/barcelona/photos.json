@@ -201,5 +201,141 @@
    "licence": "CC BY-SA 3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Barcelona_romana.png"
   }
+ ],
+ "old_house": [
+  {
+   "file": "Palau_Reial_Major_2574.jpg",
+   "caption": "Palau Reial Major and the Mirador del Rei Martí tower, Plaça del Rei",
+   "author": "C messier",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palau_Reial_Major_2574.jpg"
+  },
+  {
+   "file": "Ayuntamiento_de_Barcelona.jpg",
+   "caption": "Casa de la Ciutat (Ajuntament), the neoclassical front on Plaça de Sant Jaume",
+   "author": "Francesca.hyanna19",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ayuntamiento_de_Barcelona.jpg"
+  },
+  {
+   "file": "001_Palau_de_la_Generalitat_de_Catalunya_Barcelona_a_la_Diad.jpg",
+   "caption": "Palau de la Generalitat, the Renaissance front on Plaça de Sant Jaume, hung with festival banners",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:001_Palau_de_la_Generalitat_de_Catalunya_(Barcelona),_guarnit_per_a_la_Diada_Nacional.jpg"
+  },
+  {
+   "file": "Carrer_del_la_Pietat_El_Barri_G_tic_Barcelona_Catalunya_Spai.jpg",
+   "caption": "Carrer de la Pietat beside the cathedral, with the Casa dels Canonges",
+   "author": "trolvag",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carrer_del_la_Pietat,_El_Barri_G%C3%B2tic,_Barcelona,_Catalunya,_Spain_-_panoramio.jpg"
+  }
+ ],
+ "later_house": [
+  {
+   "file": "059_Pla_a_de_Sant_Jaume_Barcelona_al_fons_el_carrer_de_la_Ll.jpg",
+   "caption": "Rendered nineteenth-century façades with iron balconies on Plaça de Sant Jaume",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:059_Pla%C3%A7a_de_Sant_Jaume_(Barcelona),_al_fons_el_carrer_de_la_Llibreteria.jpg"
+  },
+  {
+   "file": "018_Estelada_a_la_pla_a_Reial_Barcelona_.jpg",
+   "caption": "Façade on Plaça Reial: pilasters, balconies and balcony plants",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:018_Estelada_a_la_pla%C3%A7a_Reial_(Barcelona).jpg"
+  },
+  {
+   "file": "Ruas_de_Barcelona_-_panoramio.jpg",
+   "caption": "Nineteenth-century apartment façades with iron balconies, Carrer de Ferran",
+   "author": "Rodrigo Pereira da S…",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ruas_de_Barcelona_-_panoramio.jpg"
+  },
+  {
+   "file": "Barcelona-Ciutat_Vella_huizenblok_aan_het_Pla_a_de_91_2026-0.jpg",
+   "caption": "Apartment block on Plaça de Sant Jaume: five storeys of balconies over shops",
+   "author": "Michielverbeek",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Barcelona-Ciutat_Vella,_huizenblok_aan_het_Pla%C3%A7a_de_Sant_Jaume_IMG_3291_2026-08-28_10.26.jpg"
+  }
+ ],
+ "church": [
+  {
+   "file": "Gothic_Quarter_Barcelona_Spain_-_panoramio_6_.jpg",
+   "caption": "Side of the cathedral on Carrer del Bisbe, with the Romanesque chapel of Santa Llúcia",
+   "author": "Maxim Karpinskiy",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gothic_Quarter,_Barcelona,_Spain_-_panoramio_(6).jpg"
+  },
+  {
+   "file": "159_Catedral_de_Barcelona_fa_ana_del_carrer_dels_Comtes_g_rg.jpg",
+   "caption": "Cathedral side on Carrer dels Comtes: the elephant gargoyle and the bell tower",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:159_Catedral_de_Barcelona,_fa%C3%A7ana_del_carrer_dels_Comtes,_g%C3%A0rgola_de_l%27Elefant_i_campanar.jpg"
+  },
+  {
+   "file": "Catedral_de_Barcelona_vista_desde_Pla_a_Nova.jpg",
+   "caption": "The cathedral's main front and spire from Plaça Nova",
+   "author": "Simon Burchell",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Catedral_de_Barcelona,_vista_desde_Pla%C3%A7a_Nova.jpg"
+  },
+  {
+   "file": "095_Catedral_de_Barcelona_absis_i_campanar_amb_el__octinent_.jpg",
+   "caption": "Cathedral apse and bell tower, with the Palau del Lloctinent on the right",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:095_Catedral_de_Barcelona,_absis_i_campanar,_amb_el_palau_del_Lloctinent_a_la_dreta.jpg"
+  }
+ ],
+ "roman": [
+  {
+   "file": "Columnes_del_temple_d_August_I_.jpg",
+   "caption": "Columns of the Roman Temple of Augustus, Carrer del Paradís",
+   "author": "Enfo",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Columnes_del_temple_d%27August_(I).jpg"
+  },
+  {
+   "file": "MUHBA_-_ruins_at_Pla_a_del_Rei_01.jpg",
+   "caption": "Excavated Roman Barcino below Plaça del Rei (Barcelona History Museum)",
+   "author": "Joe Mabel",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:MUHBA_-_ruins_at_Pla%C3%A7a_del_Rei_01.jpg"
+  },
+  {
+   "file": "188_Necr_polis_romana_pl._Vila_de_Madrid_Barcelona_.jpg",
+   "caption": "Roman tombs beside the road out of Barcino, Plaça de la Vila de Madrid",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:188_Necr%C3%B2polis_romana,_pl._Vila_de_Madrid_(Barcelona).jpg"
+  }
+ ],
+ "palace": [
+  {
+   "file": "Palau_Reial_Major_2574.jpg",
+   "caption": "Palau Reial Major and the Mirador del Rei Martí tower, Plaça del Rei",
+   "author": "C messier",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palau_Reial_Major_2574.jpg"
+  },
+  {
+   "file": "Ayuntamiento_de_Barcelona.jpg",
+   "caption": "Casa de la Ciutat (Ajuntament), the neoclassical front on Plaça de Sant Jaume",
+   "author": "Francesca.hyanna19",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ayuntamiento_de_Barcelona.jpg"
+  },
+  {
+   "file": "001_Palau_de_la_Generalitat_de_Catalunya_Barcelona_a_la_Diad.jpg",
+   "caption": "Palau de la Generalitat, the Renaissance front on Plaça de Sant Jaume, hung with festival banners",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:001_Palau_de_la_Generalitat_de_Catalunya_(Barcelona),_guarnit_per_a_la_Diada_Nacional.jpg"
+  }
  ]
 }

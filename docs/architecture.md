@@ -826,3 +826,37 @@ Medians over the maps (512: the seven 512 maps; 256: gotic256 and hills256); "be
 Figures: `docs/img/scale_before_after_barcelona_m512_06.png` and `scale_before_after_barcelona_gotic256.png` (plans, `make_city.py --figure-scale`); 3D viewer screenshots of the real-scale build on `m512_06` (headless Chromium): `docs/img/real_scale_3d_barcelona_m512_06_city.png` (the whole map), `_gate.png` (gate, towers and wall walk), `_square.png` (a flat rectangular square), `_aqueduct.png` (the arcade) and `_source.png` (the reservoir). The viewer export (`tools/export_viewer.py --all`, real scale) now covers 116 of 126 city-map pairs, 512 maps included (54 MB); the 10 failures are listed in `index.json` (no site for the town on the wettest or smallest maps, one street network in pieces).
 
 **Limits.** No house designs, styles or colours were changed (a later task). Water rules: the town may hold up to 2% water inside its wall, so on some maps a stream runs through it; on the 512 maps the town was shrunk on most maps by the 2% rule (see the table). Bridges are built only on the crossings of gate lanes and connecting roads; a Roman main street that crosses water inside the wall stays a causeway. The real-scale squares still come out smaller than measured at the top of the range (large squares find fewer junctions where they fit). Two walks are broken: Barcelona on `m512_08` (largest joined share 0.49: the full-size wall runs over steep ground where the walk level steps more than one block between towers) and on `hills256` (0.69). On `hills256` no real-scale aqueduct is built (no source 150 m out that is high enough), so the 256 aqueduct column is one map. The tower tops are reached only through the tower rooms' doors from the walk, with no stair from the room to the top. Florence's 450 × 450 town never fits whole (512 maps: 40–90%). The screenshots were taken in headless Chromium with software WebGL (SwiftShader), so their frame rates say nothing about a real GPU.
+
+## 17. Two design sets, detail, colours and panel v2 (MSCAI-29)
+
+After the first blind ratings (houses 4/7: "windows and balconies too simple, colours too saturated, scale off";
+elements mostly 1/7) the real-scale city gets two designs and a second judging panel. Compact builds and every
+earlier result are unchanged (compact hashes; the real-scale hash in `tests/test_real_scale.py` was re-recorded).
+
+- **Design sets.** Each pack has `"styles": {"old_town": ..., "later_town": ...}`; at real scale houses on plots
+  inside the Roman wall zone use `old_town`, the others `later_town` (`style.style_builds`, `gotic_build.build(...,
+  styles=)`). A set holds its build settings, house targets (each with a note naming the photographs), floor shares
+  and genome bounds where they differ, the photographs used, and a photo palette. Barcelona's old town: 07, 08
+  (Pietat, Baixada de Santa Eulalia, Ave Maria), 11, 13, 14, 15 (Palau Reial Major); later town: 09 and 10. Florence's
+  old town: 09 (tower houses), 12 (bugnato), 15 (Bargello), 08. Split (held out): both sets are its current targets
+  and house, no palette.
+- **House detail** (new build settings, defaults give the earlier house and draw nothing from the build's random
+  stream): `door_arch` (3-wide recessed doorway, stair springers, keystone), `window` "small", `frames` (sill and
+  lintel slabs in the reveal), `string_course` (slab band at each floor line), `roof_edge` (cornice, eaves, plain,
+  varied), `window_skip` (irregular façades), `floors_range`, `materials` (palette wall blocks), `trim`, `pitched`.
+- **Colours.** `generator/block_colours.py textures` writes `block_colours.json`, the alpha-weighted mean of each
+  block's texture in the Minecraft 1.20.4 jar; the viewer uses it (grass, leaves, water, glass and torches keep their
+  drawn colours). `block_colours.py palette CITY` clusters the façade pixels of each set's `palette_photos` (sky and
+  shadow masked, L* >= 30) by k-means (k = 5) in CIELAB and maps each centre to the nearest muted wall block.
+- **Landmarks** (`old_town.py`, real scale): a cathedral facing a square inside the wall (landmarks.py's Catalan
+  Gothic church at real size; smaller fallbacks where it does not fit), the Temple of Augustus podium by the forum,
+  a palace round a courtyard, up to two parish churches within 120 m outside the wall.
+- **Panel v2** (`judges.get_panel("v2")`): the default panel plus `ColourJudge` (Lab distance of the façade's block
+  colours from the set's palette), `DetailJudge` (share of façade cells with a partial block against a target share)
+  and `OldTownJudge` (storeys, balcony share, arched door and small windows; old town only). Element judges
+  `SquareJudge`, `BridgeJudge`, `WallJudge`, `AqueductJudge` score measures (tests: `tests/test_judges_v2.py`).
+- **v2 search** (`judging/evolve_v2.py --style old_town|later_town`): page-5 settings, the v2 genome
+  (`elements.genes_for`), plots of the set's zone on real-scale plans; results in `results/*_v2_<style>.*`.
+- **Rating round 3** (`human.py round3-houses`, `round3-elements`; reports `round3-report-houses|elements`, run by
+  `rate_server.py` on save): sets `round3_houses` and `round3_elements` on `rate.html`, pictures drawn with block
+  shapes (`tools/block_picture.py`).

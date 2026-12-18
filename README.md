@@ -120,6 +120,8 @@ On GitHub Pages (https://reayd-herts.github.io/medieval-cities-minecraft/tools/v
 
 The other parts of the city (bridges, squares, walls and gates, streets, the aqueduct and whole cities) are rated the same way with `?set=elements` (one tab per kind). They have no evolution loop: `human.py elements` writes `results/human_ratings_barcelona_elements.md` with the median and the count of each answer per kind and question, the notes, how the scores follow a measure of each part (bridge span, square area, wall height, street width, aqueduct height) and what to change; settings are not changed automatically.
 
+Round 3 (MSCAI-29, after the real-scale and design-set changes): `?set=round3_houses` (houses inside the Roman wall against old-town photographs, houses outside against the nineteenth-century façades; starting and evolved designs mixed, blind) and `?set=round3_elements` (bridges, squares, walls, streets, the aqueduct, churches and the cathedral, Roman remains, the palace, city views). Saving runs `human.py round3-report-houses` or `round3-report-elements`.
+
 ## References
 
 - Bradley, H., Dai, A., Teufel, H., Zhang, J., Oostermeijer, K., Bellagente, M., Clune, J., Stanley, K., Schott, G. and Lehman, J. (2024) 'Quality-Diversity through AI Feedback', *ICLR 2024*. https://arxiv.org/abs/2310.13032
