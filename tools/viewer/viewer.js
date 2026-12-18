@@ -4,11 +4,20 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
 const q = new URLSearchParams(location.search);
-const name = q.get('data') || 'barcelona_gotic256_s0';
+// which build: #florence (or ?data=florence_gotic256_s0); the picker sets the hash and reloads
+const CITIES = { barcelona: 'barcelona_gotic256_s0', florence: 'florence_gotic256_s0', split: 'split_gotic256_s0' };
+const name = CITIES[location.hash.slice(1)] || q.get('data') || CITIES.barcelona;
+const pick = document.getElementById('city');
+if (pick) {
+  pick.value = Object.keys(CITIES).find((k) => CITIES[k] === name) || 'barcelona';
+  pick.onchange = () => { location.hash = pick.value; location.reload(); };
+}
 const $ = (id) => document.getElementById(id);
 
 const meta = await (await fetch(`data/${name}.json`)).json();
-const buf = await (await fetch(`data/${name}.bin`)).arrayBuffer();
+let res = await fetch(`data/${name}.bin`), buf;          // local copy: .bin; published copy: base64 text
+if (res.ok) buf = await res.arrayBuffer();
+else buf = Uint8Array.from(atob((await (await fetch(`data/${name}.b64.txt`)).text()).trim()), (c) => c.charCodeAt(0)).buffer;
 const { W, D, n } = meta;
 const C = W * D;
 let o = 0;
