@@ -53,3 +53,17 @@ def test_photos(tmp_path, monkeypatch):
 def test_real_photos_exist():
     ps = citypack.load("barcelona")["photos"]("09")
     assert ps and all(p["path"].exists() and p["licence"] for p in ps)
+
+
+def test_split_pack_for_final_test():
+    """MSCAI-16: Split has a measured layout and house targets for the final test, and stays guarded."""
+    S, B = citypack.load("split"), citypack.load("barcelona")
+    assert set(S["house_targets"]) - {"notes"} == set(B["house_targets"])
+    assert set(S["house_targets"]["notes"]) == set(B["house_targets"]) - {"source"}
+    p = citypack.profile("split")
+    assert p.roman and p.targets_n["floors"] >= 50 and all(isinstance(k, int) for k in p.floors)
+    with pytest.raises(PermissionError):
+        citypack.profile("split", for_tuning=True)
+    from judging.page5 import main
+    with pytest.raises(PermissionError):                     # page5 refuses Split without --final
+        main(["--city", "split"])

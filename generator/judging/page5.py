@@ -3,18 +3,23 @@
     python3 generator/judging/page5.py                 # about 5 minutes; writes the results/ files below
     python3 generator/judging/page5.py --city florence # same experiment with Florence's profile and targets
     python3 generator/judging/page5.py --cross         # each city's evolved genomes against both cities' targets
+    python3 generator/judging/page5.py --city split --final            # held-out final test (MSCAI-16)
+    python3 generator/judging/page5.py --cross --final --cities barcelona,florence,split   # 3 x 3 check
 
 Training: one house style (genome) is scored on every training plot; fitness = mean panel score. Training
 plots come from development maps only (TRAIN). Test: every other GDMC map in generator/layers/, plan seed 0,
 up to 3 plots each, chosen by the same rule (select_plots), which looks only at the plan, never at a score.
 Each plot keeps its planned number of floors in both settings (evaluate_plots), so floors are not a confound.
-Split is not judged: it has no layout profile and no house_targets, and every quality judge needs targets.
+Split is the held-out test city. Its pack is read only with --final (for_tuning=False), which changes nothing
+in the method (frozen at git tag method-freeze): same plot rule, training and test maps, search and judges.
+Without --final the held-out pack is refused (citypack.load(..., for_tuning=True)).
 
 Writes: results/evolution.csv (mean over seeds), evolution_seeds.csv, page5_plots.csv (plots used),
 unseen_plots.csv (raw: one row per plot, setting and search seed), unseen.csv (judge,setting,mean,sd,n),
 unseen_stats.json (Wilcoxon signed-rank tests and effect sizes). For a city other than Barcelona every file
 name gets a _<city> suffix (results/evolution_florence.csv, ...), so the Barcelona files stay as they are.
---cross writes results/cross_city.csv and cross_city.json from both cities' unseen_stats files.
+--cross writes results/cross_city.csv and cross_city.json from both cities' unseen_stats files; with --cities
+naming three cities, cross_city_3.csv and cross_city_3.json.
 """
 
 import argparse
@@ -121,13 +126,17 @@ def main(argv=None):
     a.add_argument("--train", nargs="+", help="training plans as map:plan_seed (default TRAIN)")
     a.add_argument("--test", nargs="+", help="test maps (default every other gdmc map)")
     a.add_argument("--cross", action="store_true", help="cross-city check from the saved genomes, then stop")
+    a.add_argument("--cities", default="barcelona,florence", help="cities for --cross, comma-separated")
+    a.add_argument("--final", action="store_true",
+                   help="held-out final test: read the packs with for_tuning=False (method unchanged)")
     o = a.parse_args(argv)
+    tune = not o.final
     if o.cross:
-        return cross()
+        return cross(tuple(o.cities.split(",")), tune)
     city, sfx, seeds, gens = o.city, suffix(o.city), tuple(o.seeds), o.generations
     TR = [(m, int(s)) for m, s in (t.split(":") for t in o.train)] if o.train else TRAIN
-    C = citypack.load(city, for_tuning=True)              # refuses the held-out city
-    prof, targets = citypack.profile(city, for_tuning=True), C["house_targets"]
+    C = citypack.load(city, for_tuning=tune)              # refuses the held-out city unless --final
+    prof, targets = citypack.profile(city, for_tuning=tune), C["house_targets"]
     log = []
     train = [c for m, s in TR for c in contexts(m, s, 1, prof, targets, "train", log)]
     test = [c for m in (o.test or test_maps(TR)) for c in contexts(m, 0, 3, prof, targets, "test", log)]
@@ -186,16 +195,16 @@ def main(argv=None):
     print(json.dumps({k: stats[k] for k in ("plots", "maps", "plots_no_light", "split")}, indent=1))
 
 
-def cross(cities=("barcelona", "florence")):
+def cross(cities=("barcelona", "florence"), tune=True):
     """Likeness check: on each city's test plots (same rule and maps as main), build every saved evolved genome
     of both cities once and score it against both cities' targets. If the targets carry the style, each city's
     genomes should score best against its own targets. Writes cross_city.csv (one row per plots, targets,
     genomes) and cross_city.json (Wilcoxon: own genomes against the other city's, per plot, under own targets)."""
     G = {c: json.loads((RES / f"unseen_stats{suffix(c)}.json").read_text())["genomes"] for c in cities}
-    T = {c: citypack.load(c, for_tuning=True)["house_targets"] for c in cities}
+    T = {c: citypack.load(c, for_tuning=tune)["house_targets"] for c in cities}
     rows, out = [], {}
     for pc in cities:
-        prof = citypack.profile(pc, for_tuning=True)
+        prof = citypack.profile(pc, for_tuning=tune)
         test = [c for m in test_maps() for c in contexts(m, 0, 3, prof, T[pc], "test", [])]
         score = {(t, gc): [] for t in cities for gc in cities}           # per plot: mean over that city's genomes
         for c in test:
@@ -212,10 +221,12 @@ def cross(cities=("barcelona", "florence")):
             rows.append({"plots": pc, "targets": t, "genomes": gc, "mean": round(float(np.mean(v)), 3),
                          "sd": round(float(np.std(v, ddof=1)), 3), "n": len(v)})
         for t in cities:
-            other = [gc for gc in cities if gc != t][0]
-            out[f"plots_{pc}_targets_{t}"] = {"own": t, "other": other, **paired(score[(t, other)], score[(t, t)])}
-    write(RES / "cross_city.csv", rows)
-    (RES / "cross_city.json").write_text(json.dumps(out, indent=1))
+            for other in (gc for gc in cities if gc != t):
+                key = f"plots_{pc}_targets_{t}" + ("" if len(cities) == 2 else f"_vs_{other}")
+                out[key] = {"own": t, "other": other, **paired(score[(t, other)], score[(t, t)])}
+    name = "cross_city" if len(cities) == 2 else f"cross_city_{len(cities)}"
+    write(RES / f"{name}.csv", rows)
+    (RES / f"{name}.json").write_text(json.dumps(out, indent=1))
     print("\n".join(f"{r['plots']:>9} plots, {r['targets']:>9} targets, {r['genomes']:>9} genomes: {r['mean']:.2f}"
                     for r in rows))
     return rows
