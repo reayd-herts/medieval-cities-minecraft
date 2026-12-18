@@ -327,13 +327,15 @@ def church(st):
             for s in (1, -1):
                 p = (d[1] * s, d[0] * s)
                 cand.append((((cx - fx) ** 2 + (cz - fz) ** 2), int(cx), int(cz), d, p, bool(ok[x, z])))
-    tried = set()
+    tried, sites = set(), {}
     tiers = [(sq, ln, 0, CHURCH_SLOPE) for sq in (True, False) for ln in (LANE, 0)] + CHURCH_TIERS
     for (sq, lane, cross, slope), (_, cx, cz, d, p, on_square) in [(t, c) for t in tiers for c in sorted(cand)]:
         if (sq and not on_square) or (sq, lane, cross, slope, cx, cz, d, p) in tried:
             continue
         tried.add((sq, lane, cross, slope, cx, cz, d, p))
-        site = np.array(site_cells(lane))
+        if lane not in sites:                   # MSCAI-29: computed once per lane width (speed only)
+            sites[lane] = np.array(site_cells(lane))
+        site = sites[lane]
 
         def world(uv):
             return cx + uv[:, 0] * d[0] + uv[:, 1] * p[0], cz + uv[:, 0] * d[1] + uv[:, 1] * p[1]

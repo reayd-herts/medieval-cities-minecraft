@@ -52,13 +52,18 @@ def style_profile(prof, sty):
     return SimpleNamespace(**{**vars(prof), "floors": {int(k): v for k, v in sty["floors"].items()}})
 
 
+PLANS = {}
+
+
 def contexts(city, style, name, seed, k, role, log):
     import make_city
     C = citypack.load(city, for_tuning=True, scale="real")
     prof = citypack.profile(city, for_tuning=True, scale="real")
     sty = C["styles"][style]
     try:
-        st = make_city.plan_for(city, name, seed, "real")["state"]
+        if (city, name, seed) not in PLANS:          # the two styles' plots come from one plan per map
+            PLANS[(city, name, seed)] = make_city.plan_for(city, name, seed, "real")["state"]
+        st = PLANS[(city, name, seed)]
     except Exception as e:                       # a map the planner cannot use: logged, not hidden
         log.append({"role": role, "map": name, "plan_seed": seed, "plot": "", "note": f"plan failed: {e}"})
         return []

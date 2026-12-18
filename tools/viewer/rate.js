@@ -39,7 +39,9 @@ const R = data.ratings;
 const items = index.items;
 const types = [...new Set(items.map((it) => it.type))];
 const plural = (t) => ({ house: 'Houses', city: 'City centres', wall: 'Walls and gates', street: 'Streets',
-  church: 'Churches', square: 'Squares', bridge: 'Bridges', aqueduct: 'Aqueduct' }[t] || t);
+  church: 'Churches', square: 'Squares', bridge: 'Bridges', aqueduct: 'Aqueduct',
+  old_house: 'Houses inside the Roman wall', later_house: 'Houses outside the Roman wall', roman: 'Roman remains',
+  palace: 'Palaces' }[t] || t);
 const QS = {
   likeness: ['L', 'Likeness: how much does this look like the Barcelona in the photographs?',
     ['Not at all', 'Very little', 'A little', 'Somewhat', 'Quite a lot', 'Very much', 'Exactly like it']],

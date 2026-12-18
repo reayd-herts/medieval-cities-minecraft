@@ -660,6 +660,10 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
                           or [np.median(st.L["h"][tuple(cells.T)])]))
         for x, z in cells:
             level(m, x, z, y, ("grass", 0))
+    if getattr(st, "landmarks", None) and block is None:     # MSCAI-29 (old_town.place): before the wall and furniture
+        import old_town
+        m.stage = "arcade and church"
+        old_town.build(m, st, hs, seed, log)
     m.stage = "roman wall"
     m.log = log
     if block is None and S["wall_style"] == "real":

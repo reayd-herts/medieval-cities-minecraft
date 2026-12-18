@@ -144,8 +144,10 @@ COMPACT = {
     "split/hills256": ("90bfd5734dfda4fb6e7caa4f762e50c0c3c66a51d32841c260ffe256ceda3ef8",
         "8c4f942810e1b78167d2a9983ac312bb18e2ac9251b66bab0c0bf351c20a5e7d"),
 }
-REAL = {"barcelona/gotic256": ("9e8269b2915ffb7f7cc93d392cfd8f4430c3981f40ba87ba4824ce512cb1a2fe",
-                               "793df4a27a6542c2eaa241d5ac1ad1a19d889aaab2cc22ce6af9faf2305b962b")}
+# Re-recorded for MSCAI-29: at real scale the houses follow the pack's two design sets (old_town inside the Roman
+# wall, later_town outside) and old_town.place removes the plots under the landmarks (plan hash: plots, placed).
+REAL = {"barcelona/gotic256": ("2c557bf0f14202040dd0a10f8e90492a94748cdcaba74296189d7bbbe2f07fd0",
+                               "baec60f95ae9322020e68b6620c7a10f91119f69e8e78435e9eaa0be8bd26fc8")}
 
 
 def hashes(P, m):

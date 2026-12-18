@@ -52,6 +52,9 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"
     p = citypack.profile(city, scale=scale)
     P = plan_for(city, name, seed, scale)
     check_plan(P, p)
+    if scale == "real" and p.roman and C.get("styles"):     # MSCAI-29: cathedral, temple, palace, parish churches
+        import old_town
+        P = old_town.place(P, seed)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
     aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
@@ -76,6 +79,7 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"
                        "gate_towers": 2 * len(st.gates) if p.roman and S["gate_towers"] else 0, "gates": len(st.gates) if p.roman else 0},
         "outer_wall": m.log.get("outer_wall", {}).get("closed", "off") if wall is not None else "off",
         "aqueduct": aq.get("status", "off"), "plots_removed": aq.get("plots_removed", 0), "blocks": len(m.blocks),
+        "landmarks": [L["kind"] for L in m.log.get("landmarks", [])],
     }
     return P, m, summary
 

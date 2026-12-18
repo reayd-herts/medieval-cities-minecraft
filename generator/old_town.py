@@ -1,0 +1,312 @@
+"""MSCAI-29: landmarks of the real-scale city. Inside the Roman wall a cathedral facing a square, the Roman temple
+podium with its columns beside the forum, and a palace round a courtyard; outside the wall one or two parish churches.
+
+    P = old_town.place(P, seed)            # make_city, real scale: after the plan, before the aqueduct and the build
+    old_town.build(m, st, hs, seed, log)   # gotic_build.build: after the houses and courtyards
+
+Sites are chosen on the plan, nearest the forum first, and their plots are removed (the rest of a cut plot becomes
+courtyard). Churches use the site rule and builder of landmarks.py (Catalan Gothic: nave with side chapels between
+buttresses, polygonal apse, octagonal bell tower, pointed windows, rose window over a pointed portal); the
+cathedral is the same design at its real size (Barcelona Cathedral is about 90 x 40 m with towers about 53 m:
+here 69 x 27 inside the buttresses, walls 26, tower 52), the parish churches keep landmarks.py's Santa Maria del Pi
+size. The temple follows the Temple of Augustus (docs/roman_town.md: a 3 m podium, columns about 9 m): a podium
+of 15 x 33 m, a column every 3 m round it, the corner group of four still carrying its architrave (as the four
+that survive on Carrer del Paradis), the others broken at different heights. The palace follows the Palau Reial
+Major: three storeys round a courtyard with an arcade on one side and a square tower at one corner.
+"""
+
+import copy
+
+import numpy as np
+
+import landmarks as LM
+from gotic import NEIGHBOURS
+from gotic_stats import label
+
+STAIRS = {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}
+DOOR = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+CATHEDRAL = dict(HALF=13, BAY=8, BAYS=7, APSE=13, TOWER_C=(30, 18), TOWER_R=5, H_WALL=26, H_FRONT=32, H_TOWER=52)
+SMALLER = dict(HALF=11, BAY=7, BAYS=6, APSE=10, TOWER_C=(26, 15), TOWER_R=4, H_WALL=24, H_FRONT=30, H_TOWER=48)
+TEMPLE = (15, 33, 3, 9)          # podium width, length, height; column height
+PALACE = (30, 30, 7, 3, 5)       # width, depth, wing depth, storeys, storey height
+PARISH = 2
+BAND = 120             # parish churches stand within this distance of the Roman wall (the medieval suburbs)
+
+
+class dims:
+    """ponytail: landmarks.py's church constants set for one call and restored after (its v2 build keeps its
+    hashes); a church spec argument through landmarks.py is the upgrade if more designs are needed."""
+
+    def __init__(self, **kw):
+        self.kw = kw
+
+    def __enter__(self):
+        self.old = {k: getattr(LM, k) for k in self.kw}
+        for k, v in self.kw.items():
+            setattr(LM, k, v)
+
+    def __exit__(self, *a):
+        for k, v in self.old.items():
+            setattr(LM, k, v)
+
+
+def clear(st, mask):
+    """Remove every plot the mask touches; the parts outside the mask become courtyard."""
+    ids = np.unique(st.plots[mask])
+    ids = ids[ids > 0]
+    cut = np.isin(st.plots, ids)
+    st.courtyard |= cut & ~mask
+    st.plots[cut] = 0
+    st.courtyard &= ~mask
+
+
+def church_site(st, kw, inside):
+    """landmarks.church on the state, with block cells only on the chosen side of the Roman wall."""
+    keep = st.block.copy()
+    from scipy.ndimage import distance_transform_edt
+    near = distance_transform_edt(~st.walled) <= BAND      # parish churches: within BAND m of the Roman wall
+    st.block = np.where((st.walled if inside else near & ~st.walled), st.block, 0)
+    st.church = np.zeros_like(st.street)
+    walled = st.walled
+    if inside:          # the relaxed tiers may build over lanes inside the wall too (a 40 m insula holds no cathedral)
+        st.walled = np.zeros_like(walled)
+    try:
+        with dims(**kw):
+            LM.church(st)
+    finally:
+        st.block, st.walled = keep, walled
+    if st.sites.get("church") is None:
+        return None
+    clear(st, st.church)
+    return {"kind": "cathedral" if inside else "church", "dims": kw, "spec": dict(st.church_spec),
+            "mask": st.church.copy(), "site": st.sites["church"]}
+
+
+def rect_site(st, w, d, taken, inside, front_on):
+    """An axis-aligned w x d rectangle (either way round) on block cells on one side of the wall, clear of `taken`,
+    with at least 70% of one long side on `front_on`; nearest the forum. Returns (x0, z0, sx, sz, front dir)."""
+    ok = (st.block > 0) & ~st.L["water"] & ~st.wall & ~st.tower & ~taken & (st.walled == inside)
+    fx, fz = st.forum
+    best = None
+    for sx, sz in ((w, d), (d, w)):
+        for x0, z0 in LM.fits(ok, sx, sz):
+            h = st.L["h"][x0:x0 + sx, z0:z0 + sz]
+            if h.max() - h.min() > 4:
+                continue
+            for dirn, line in (((0, -1), (slice(x0, x0 + sx), z0 - 1)), ((0, 1), (slice(x0, x0 + sx), z0 + sz)),
+                               ((-1, 0), (x0 - 1, slice(z0, z0 + sz))), ((1, 0), (x0 + sx, slice(z0, z0 + sz)))):
+                if min(line[0].start if isinstance(line[0], slice) else line[0],
+                       line[1].start if isinstance(line[1], slice) else line[1]) < 0:
+                    continue
+                try:
+                    cells = front_on[line]
+                except IndexError:
+                    continue
+                if cells.size < min(sx, sz) or cells.mean() < 0.7:
+                    continue
+                dist = (x0 + sx / 2 - fx) ** 2 + (z0 + sz / 2 - fz) ** 2
+                if best is None or dist < best[0]:
+                    best = (dist, int(x0), int(z0), sx, sz, dirn)
+    return None if best is None else best[1:]
+
+
+def place(P, seed=0):
+    """A copy of P with st.landmarks: the sites of the cathedral, temple, palace and parish churches."""
+    P = copy.copy(P)
+    st = copy.copy(P["state"])
+    for k in ("street", "square", "plots", "courtyard", "block"):
+        setattr(st, k, getattr(st, k).copy())
+    P["state"] = st
+    st.sites, st.plaza, st.v2_fix = {}, np.zeros_like(st.street), False
+    out = []
+    for kw in (CATHEDRAL, SMALLER, {}):            # the cathedral, else a smaller one, else a church of the Pi's size
+        c = church_site(st, kw, True)
+        if c:
+            out.append(c)
+            break
+    taken = np.zeros_like(st.street)
+    for o in out:
+        taken |= o["mask"]
+    forum = label(st.square)[0]
+    forum = forum == forum[st.forum]
+    t = rect_site(st, TEMPLE[0], TEMPLE[1], taken, True, forum)
+    if t is None:
+        t = rect_site(st, TEMPLE[0], TEMPLE[1], taken, True, st.square)
+    if t:
+        x0, z0, sx, sz, dirn = t
+        mask = np.zeros_like(taken)
+        mask[x0:x0 + sx, z0:z0 + sz] = True
+        clear(st, mask)
+        taken |= mask
+        out.append({"kind": "temple", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask})
+    p = rect_site(st, PALACE[0], PALACE[1], taken, True, st.street | st.square)
+    if p:
+        x0, z0, sx, sz, dirn = p
+        mask = np.zeros_like(taken)
+        mask[x0:x0 + sx, z0:z0 + sz] = True
+        clear(st, mask)
+        taken |= mask
+        out.append({"kind": "palace", "rect": [x0, z0, sx, sz], "front": list(dirn), "mask": mask})
+    for _ in range(PARISH):
+        st.block = np.where(taken, 0, st.block)
+        c = church_site(st, {}, False)
+        if c is None:
+            break
+        taken |= c["mask"]
+        out.append(c)
+    st.landmarks = out
+    st.church = taken
+    return P
+
+
+def build(m, st, hs, seed, log):
+    """Build every landmark of st.landmarks; their boxes go to log["landmarks"] (for the rating sets)."""
+    rng = np.random.default_rng(29_000 + seed)
+    log["landmarks"] = []
+    for i, L in enumerate(st.landmarks):
+        if L["kind"] in ("cathedral", "church"):
+            st.church_spec = L["spec"]
+            with dims(**L["dims"]):
+                LM.build_church(m, st, hs, rng, log)
+        elif L["kind"] == "temple":
+            temple(m, st, hs, L, rng)
+        else:
+            palace(m, st, hs, L, rng)
+        xs, zs = np.nonzero(L["mask"])
+        log["landmarks"].append({"kind": L["kind"], "box": [int(xs.min()), int(xs.max()) + 1, int(zs.min()),
+                                                            int(zs.max()) + 1]})
+        m.cleared |= L["mask"]
+
+
+def front_level(st, hs, x0, z0, sx, sz, d):
+    xs = range(x0, x0 + sx) if d[0] == 0 else [x0 - 1 if d[0] < 0 else x0 + sx]
+    zs = range(z0, z0 + sz) if d[1] == 0 else [z0 - 1 if d[1] < 0 else z0 + sz]
+    v = [hs[a, b] for a in xs for b in zs if 0 <= a < hs.shape[0] and 0 <= b < hs.shape[1] and np.isfinite(hs[a, b])]
+    return int(np.median(v)) if v else int(np.median(st.L["h"][x0:x0 + sx, z0:z0 + sz]))
+
+
+def ground(m, st, x0, z0, sx, sz, y, top=("stonebrick", 0)):
+    for x in range(x0, x0 + sx):
+        for z in range(z0, z0 + sz):
+            g = int(st.L["h"][x, z])
+            for yy in range(min(g, y - 2), y):
+                m.set(x, yy, z, "stonebrick", 0)
+            m.set(x, y, z, *top)
+            m.column_air(x, z, y + 1, max(g, y) + 1)
+            m.surf[x, z] = y
+
+
+def temple(m, st, hs, L, rng):
+    """Podium with steps on the front, a column every 3 m round its edge; the corner group of four with its
+    architrave stands to full height, the other columns are broken off."""
+    x0, z0, sx, sz = L["rect"]
+    d = tuple(L["front"])
+    y = front_level(st, hs, x0, z0, sx, sz, d)
+    ground(m, st, x0, z0, sx, sz, y, ("grass", 0))
+    _, _, PH, CH = TEMPLE
+    px0, pz0, psx, psz = x0 + 1, z0 + 1, sx - 2, sz - 2
+    for x in range(px0, px0 + psx):
+        for z in range(pz0, pz0 + psz):
+            for yy in range(y + 1, y + PH + 1):
+                m.set(x, yy, z, "sandstone", 2)
+            m.set(x, y + PH + 1, z, "stone_slab", 1)                       # paving of the podium (sandstone slab)
+    for k in range(1, 4):                                                    # steps up the front
+        along = range(px0 + 2, px0 + psx - 2) if d[0] == 0 else range(pz0 + 2, pz0 + psz - 2)
+        for a in along:
+            if d[0] == 0:
+                x, z = a, (pz0 - k if d[1] < 0 else pz0 + psz - 1 + k)
+            else:
+                x, z = (px0 - k if d[0] < 0 else px0 + psx - 1 + k), a
+            if 0 <= x < st.L["h"].shape[0] and 0 <= z < st.L["h"].shape[1] and (x0 <= x < x0 + sx and z0 <= z < z0 + sz):
+                m.set(x, y + PH + 1 - k, z, "sandstone_stairs", STAIRS[(-d[0], -d[1])])
+    cols = [(x, z) for x in range(px0, px0 + psx, 3) for z in range(pz0, pz0 + psz, 3)
+            if x in (px0, px0 + psx - 1 - (psx - 1) % 3) or z in (pz0, pz0 + psz - 1 - (psz - 1) % 3)]
+    corner = sorted(cols, key=lambda c: (c[0] - px0) ** 2 + (c[1] - pz0) ** 2)[:4]
+    for x, z in cols:
+        full = (x, z) in corner
+        h = CH if full else int(rng.integers(1, 5))
+        for yy in range(y + PH + 2, y + PH + 2 + h):
+            m.set(x, yy, z, "sandstone", 2 if yy < y + PH + 1 + h or not full else 1)    # chiselled capital
+        m.set(x, y + PH + 1, z, "stone_slab", 9)                                       # base under the shaft
+    xs, zs = [c[0] for c in corner], [c[1] for c in corner]
+    for x in range(min(xs), max(xs) + 1):                                    # architrave over the standing corner
+        for z in range(min(zs), max(zs) + 1):
+            if x in (min(xs), max(xs)) or z in (min(zs), max(zs)):
+                m.set(x, y + PH + 2 + CH, z, "sandstone", 2)
+                m.set(x, y + PH + 3 + CH, z, "stone_slab", 1)
+
+
+def palace(m, st, hs, L, rng):
+    """Three storeys round a courtyard: stone walls with small pointed windows, a round-arched gate on the front,
+    an arcade along the courtyard side opposite the gate, a tower at the corner, flat roof with a parapet."""
+    x0, z0, sx, sz = L["rect"]
+    d = tuple(L["front"])
+    W_, D_, wing, n, sh = PALACE
+    y = front_level(st, hs, x0, z0, sx, sz, d)
+    ground(m, st, x0, z0, sx, sz, y, ("double_stone_slab", 0))
+    top = y + n * sh
+    inner = lambda x, z: x0 + wing <= x < x0 + sx - wing and z0 + wing <= z < z0 + sz - wing  # noqa: E731
+    edge = lambda x, z: x in (x0, x0 + sx - 1) or z in (z0, z0 + sz - 1)  # noqa: E731
+    iedge = lambda x, z: not inner(x, z) and any(inner(x + a, z + b) for a, b in NEIGHBOURS)  # noqa: E731
+    for x in range(x0, x0 + sx):
+        for z in range(z0, z0 + sz):
+            if inner(x, z):
+                continue
+            if edge(x, z) or iedge(x, z):
+                for yy in range(y + 1, top + 1):
+                    m.set(x, yy, z, "stonebrick", int(rng.choice([0, 0, 0, 2])))
+                if edge(x, z) and (x + z) % 2:
+                    m.set(x, top + 1, z, "stonebrick", 0)                    # merlons
+            for k in range(1, n):
+                if not (edge(x, z) or iedge(x, z)):
+                    m.set(x, y + k * sh, z, "planks", 1)
+            if not (edge(x, z) or iedge(x, z)):
+                m.set(x, top, z, "stonebrick", 0)
+    # windows: small pointed lancets on the outside, every 4 cells, on every storey above the ground floor
+    for x in range(x0, x0 + sx):
+        for z in range(z0, z0 + sz):
+            if not edge(x, z) or (x - x0 + z - z0) % 4 != 2:
+                continue
+            corner = x in (x0, x0 + sx - 1) and z in (z0, z0 + sz - 1)
+            if corner:
+                continue
+            for k in range(1, n):
+                b = y + k * sh
+                m.set(x, b + 2, z, "glass_pane", 0)
+                m.set(x, b + 3, z, "glass_pane", 0)
+                m.set(x, b + 1, z, "stone_slab", 5)                         # sill
+    # the gate: a round arch three wide in the middle of the front wall, a passage through the wing
+    cx, cz = x0 + sx // 2, z0 + sz // 2
+    gate = [(cx + j, z0 if d == (0, -1) else z0 + sz - 1) for j in (-1, 0, 1)] if d[0] == 0 else \
+        [(x0 if d == (-1, 0) else x0 + sx - 1, cz + j) for j in (-1, 0, 1)]
+    for k in range(wing + 1):
+        for gx, gz in gate:
+            x, z = gx - d[0] * k, gz - d[1] * k
+            for yy in range(y + 1, y + 5):
+                m.set(x, yy, z, "air")
+    for j, (gx, gz) in enumerate(gate):
+        if j != 1:
+            away = (gx - gate[1][0], gz - gate[1][1])
+            m.set(gx, y + 4, gz, "stone_brick_stairs", STAIRS[away] + 4)
+    m.set(gate[1][0], y + 5, gate[1][1], "stonebrick", 3)
+    # arcade along the inner side opposite the gate: piers every 3, open bays to the courtyard
+    back = [(x, z) for x in range(x0, x0 + sx) for z in range(z0, z0 + sz) if iedge(x, z)
+            and ((d[0] == 0 and (z - cz) * d[1] < 0 and abs(z - cz) == sz // 2 - wing)
+                 or (d[1] == 0 and (x - cx) * d[0] < 0 and abs(x - cx) == sx // 2 - wing))]
+    for x, z in back:
+        if (x + z) % 3:
+            for yy in range(y + 1, y + 4):
+                m.set(x, yy, z, "air")
+            m.set(x, y + 4, z, "stone_slab", 13)
+    # the tower at the corner on the gate side's left: 6 x 6, two storeys above the roof, open arched belvedere
+    tx = x0 if d != (-1, 0) else x0 + sx - 6
+    tz = z0 if d != (0, -1) else z0 + sz - 6
+    for x in range(tx, tx + 6):
+        for z in range(tz, tz + 6):
+            ring = x in (tx, tx + 5) or z in (tz, tz + 5)
+            for yy in range(top + 1, top + 2 * sh + 1):
+                if ring:
+                    open_ = (x - tx + z - tz) % 2 == 1 and yy >= top + sh + 2 and yy <= top + sh + 3 and \
+                        not (x in (tx, tx + 5) and z in (tz, tz + 5))
+                    m.set(x, yy, z, *(("air", 0) if open_ else ("stonebrick", 0)))
+            m.set(x, top + 2 * sh + 1, z, "stone_slab", 5)

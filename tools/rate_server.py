@@ -31,7 +31,8 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 HUMAN = ROOT / "generator" / "judging" / "human.py"
-STEP = {"round1": "feedback", "round2": "compare", "elements": "elements"}
+STEP = {"round1": "feedback", "round2": "compare", "elements": "elements",
+        "round3_houses": "round3-report-houses", "round3_elements": "round3-report-elements"}   # MSCAI-29
 
 
 def check(text, ids):

@@ -785,7 +785,10 @@ def elements(res=RES, ratings=None, sample_path=None):
 # ---------------------------------------------------------------- reference photographs for the page
 
 PHOTO_ASSETS = {"house": ("09", "10", "11"), "bridge": ("19",), "square": ("16", "17"), "wall": ("05", "06", "07"),
-                "street": ("08",), "aqueduct": ("20a",), "city": ("04", "02")}
+                "street": ("08",), "aqueduct": ("20a",), "city": ("04", "02"),
+                # MSCAI-29, round 3: each design set with its own photographs, and the landmarks
+                "old_house": ("15", "08", "13"), "later_house": ("09", "10"), "church": ("13", "14"),
+                "roman": ("07",), "palace": ("15",)}
 FREE = ("CC BY ", "CC BY-SA ", "Public domain")   # licences that allow copying with credit; not NC, ND or unknown
 
 
@@ -840,10 +843,166 @@ def reexport(res=RES, pages=PAGES, sets=("round1", "elements")):
         print(f"{rnd}: {len(rows)} items written again in {out}")
 
 
+# ---------------------------------------------------------------- rating round 3 (MSCAI-29)
+
+R3_TYPES = {"old_town": "old_house", "later_town": "later_house"}
+R3_KINDS = {**KINDS, "church": "footprint (cells)", "roman": "footprint (cells)", "palace": "footprint (cells)"}
+R3_MAPS = ("m512_06", "m512_10", "m512_12")      # real-scale builds (512 maps; none is a training map)
+
+
+def write_house_v2(r, c, out):
+    """A round-3 house: the v2 build on its style's plot; the front picture drawn with block shapes."""
+    from block_picture import elevation
+    from export_viewer import export
+    e = build_house(c, dict(json.loads(r["genome"]), floors=int(c.info["floors"])))
+    m2, st2, (x0, z0) = house_crop(e)
+    meta = export(m2, st2, out / f"{r['id']}.json")
+    cx, cz = e.cells.mean(0)
+    meta.update(front=list(front(e)), centre=[float(cx - x0), float(e.base), float(cz - z0)],
+                top=max(y for _, y, _ in m2.blocks))
+    meta.pop("stages")
+    (out / f"{r['id']}.json").write_text(json.dumps(meta))
+    own = set(map(tuple, e.cells.tolist()))
+    dx, dz = front(e)
+    keep = lambda x, y, z: (x, z) in own or ((x - dx, z - dz) in own and y > e.base)  # noqa: E731
+    elevation(e.m.blocks, front(e), keep=keep).save(out / f"{r['id']}.png", optimize=True)
+
+
+def round3_houses(res=RES, pages=PAGES, n_maps=5, per_map=2):
+    """Blind set "round3_houses": for each design set, per_map unseen test plots on each of n_maps maps (seeded),
+    each built with the style's starting genome and with one v2-evolved genome (seeds in turn) -> about 40."""
+    from judging.evolve_v2 import contexts as v2_contexts
+    rng = np.random.default_rng(SEED + 29)
+    rows, ctxs = [], {}
+    for style, typ in R3_TYPES.items():
+        raw = read_csv(Path(res) / f"unseen_plots_v2_{style}.csv")
+        G = sorted(json.loads((Path(res) / f"unseen_stats_v2_{style}.json").read_text())["genomes"])
+        maps = sorted({r["map"] for r in raw})
+        maps = [maps[i] for i in sorted(rng.permutation(len(maps))[:n_maps])]
+        k = 0
+        for mp in maps:
+            for c in v2_contexts(CITY, style, mp, 0, 3, "test", [])[:per_map]:
+                ctxs[(style, mp, c.pid)] = c
+                pr = [r for r in raw if r["map"] == mp and int(r["plot"]) == c.pid]
+                seed = G[k % len(G)]
+                k += 1
+                for src, r in (("start", next(r for r in pr if r["setting"] == "start")),
+                               (f"evolved_v2_seed{seed}", next(r for r in pr if r["setting"] == "evolved"
+                                                               and r["search_seed"] == seed))):
+                    rows.append({"type": typ, "style": style, "map": mp, "plan_seed": 0, "plot": c.pid,
+                                 "floors": c.info["floors"], "source": src, "panel_v2": r["panel"],
+                                 "genome": r["genome"]})
+    rows = shuffle_ids(rows, rng, "h")
+    out = Path(pages) / "round3_houses"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*"):
+        f.unlink()
+    for r in rows:
+        write_house_v2(r, ctxs[(r["style"], r["map"], r["plot"])], out)
+    (out / "index.json").write_text(json.dumps({"set": "round3_houses", "city": CITY, "version": version(rows),
+                                                "items": [{"id": r["id"], "type": r["type"]}
+                                                          for r in sorted(rows, key=lambda r: r["type"])]}))
+    write(Path(res) / sample_name("round3_houses"), rows, ["id", "type", "style", "map", "plan_seed", "plot",
+                                                            "floors", "source", "panel_v2", "genome"])
+    print(f"{len(rows)} houses -> {out}: " + ", ".join(f"{t} {sum(r['type'] == t for r in rows)}"
+                                                       for t in R3_TYPES.values()))
+    return rows
+
+
+def round3_elements(res=RES, pages=PAGES, maps=R3_MAPS, per_kind=6, seed=0):
+    """Blind set "round3_elements": bridges, squares, walls and gates, streets, the aqueduct (city_parts, the fixed
+    aqueduct sampler), the churches and cathedral, the Roman temple, the palace (old_town.build's boxes) and city
+    views, from real-scale builds of Barcelona; up to per_kind of each. Pictures drawn with block shapes."""
+    import make_city
+    from block_picture import oblique
+    rng = np.random.default_rng(SEED + 30)
+    cand, built = [], {}
+    for name in maps:
+        P, m, summary = make_city.make(CITY, name, seed)
+        st = P["state"]
+        built[name] = (m, st)
+        parts = city_parts(m, st, summary, rng)
+        for L in m.log.get("landmarks", []):
+            x0, x1, z0, z1 = L["box"]
+            half = max(x1 - x0, z1 - z0) // 2 + MARGIN
+            cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+            kind = {"cathedral": "church", "church": "church", "temple": "roman", "palace": "palace"}[L["kind"]]
+            parts.append((kind, cx - half, cx + half, cz - half, cz + half, (x1 - x0) * (z1 - z0)))
+        cand += [(kind, name, *rest) for kind, *rest in parts]
+        print(f"{name}: {len(cand)} candidates so far; landmarks {summary.get('landmarks')}", flush=True)
+    rows = []
+    for kind in R3_KINDS:
+        mine = [c for c in cand if c[0] == kind]
+        rows += [mine[i] for i in sorted(rng.permutation(len(mine))[:per_kind])]
+    rows = [{"type": kind, "map": name, "seed": seed, "x0": x0, "x1": x1, "z0": z0, "z1": z1,
+             "measure": R3_KINDS[kind], "value": v} for kind, name, x0, x1, z0, z1, v in rows]
+    rows = shuffle_ids(rows, rng, "e")
+    out = Path(pages) / "round3_elements"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*"):
+        f.unlink()
+    for r in rows:
+        m, st = built[r["map"]]
+        write_element(r, m, st, out)
+        m2, _, _ = crop(m, st, int(r["x0"]), int(r["x1"]), int(r["z0"]), int(r["z1"]))
+        ground = int(np.median(st.L["h"][max(int(r["x0"]), 0):int(r["x1"]), max(int(r["z0"]), 0):int(r["z1"])]))
+        cut = HOUSE_CUT if r["type"] not in ("city", "church", "roman", "palace") else 10 ** 3
+        keep = {k: v for k, v in m2.blocks.items() if k[1] >= ground - 4 and (
+            m2.order[k][1] not in ("roman houses", "medieval houses") or k[1] <= ground + cut)}
+        oblique(keep, scale=max(2, 600 // max(1, int(r["x1"]) - int(r["x0"]))), yaw=(-1, -1)).save(
+            out / f"{r['id']}.png", optimize=True)
+    (out / "index.json").write_text(json.dumps({"set": "round3_elements", "city": CITY, "version": version(rows),
+                                                "items": [{"id": r["id"], "type": r["type"]} for r in sorted(
+                                                    rows, key=lambda r: list(R3_KINDS).index(r["type"]))]}))
+    write(Path(res) / sample_name("round3_elements"), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
+                                                              "measure", "value"])
+    print(f"{len(rows)} items -> {out}: " + ", ".join(f"{k} {sum(r['type'] == k for r in rows)}" for k in R3_KINDS))
+    return rows
+
+
+def round3_report(res=RES, set_name="round3_houses", ratings=None):
+    """The person's round-3 ratings: per type (and for houses per source, start against evolved) the median and
+    mean of both questions; houses: Wilcoxon of evolved against start, paired by plot. -> human_round3_*.md/json."""
+    res = Path(res)
+    rows = joined(read_csv(ratings or res / ratings_name(set_name)), read_csv(res / sample_name(set_name)))
+    out = {"set": set_name, "n": len(rows), "types": {}}
+    for t in sorted({r["type"] for r in rows}):
+        rs = [r for r in rows if r["type"] == t]
+        groups_ = {"all": rs}
+        if set_name == "round3_houses":
+            groups_ = {"start": [r for r in rs if r["source"] == "start"],
+                       "evolved": [r for r in rs if r["source"] != "start"]}
+        out["types"][t] = {g: {q: {"median": float(np.median(num(v, c))), "mean": round(float(np.mean(num(v, c))), 2)}
+                               for q, c in (("likeness", "human"), ("quality", "quality"))} | {"n": len(v)}
+                           for g, v in groups_.items() if v}
+        if set_name == "round3_houses":
+            pairs = {}
+            for r in rs:
+                pairs.setdefault((r["map"], r["plot"]), {})["start" if r["source"] == "start" else "evolved"] = r
+            P = [p for p in pairs.values() if len(p) == 2]
+            if P:
+                out["types"][t]["paired_likeness"] = paired([p["start"]["human"] for p in P],
+                                                            [p["evolved"]["human"] for p in P])
+        out["types"][t]["notes"] = [f"{r['id']}: {r['note']}" for r in rs if r["note"]]
+    out["overall_notes"] = overall_notes(res, set_name)
+    (res / f"human_{set_name}_{CITY}.json").write_text(json.dumps(out, indent=1))
+    md = [f"# Rating round 3, {set_name} (Barcelona, MSCAI-29)", "", f"{len(rows)} items rated.", "",
+          "| Type | group | n | likeness median (mean) | quality median (mean) |", "|---|---|---|---|---|"]
+    for t, d in out["types"].items():
+        for g, v in d.items():
+            if isinstance(v, dict) and "likeness" in v:
+                md.append(f"| {t} | {g} | {v['n']} | {v['likeness']['median']:g} ({v['likeness']['mean']}) | "
+                          f"{v['quality']['median']:g} ({v['quality']['mean']}) |")
+    (res / f"human_{set_name}_{CITY}.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+    return out
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
-                                       "photos", "reexport"])
+                                       "photos", "reexport", "round3-houses", "round3-elements",
+                                       "round3-report-houses", "round3-report-elements"])
     a.add_argument("--ratings", help="ratings CSV (id,type,likeness,quality[,best_worst],note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -855,6 +1014,12 @@ def main(argv=None):
     o = a.parse_args(argv)
     res, pages = Path(o.results), Path(o.pages)
     res.mkdir(parents=True, exist_ok=True)
+    if o.cmd == "round3-houses":
+        return round3_houses(res, pages)
+    if o.cmd == "round3-elements":
+        return round3_elements(res, pages)
+    if o.cmd.startswith("round3-report-"):
+        return round3_report(res, "round3_" + o.cmd.split("-")[-1], o.ratings)
     if o.cmd == "sample":
         return sample(res, pages, plots(o.maps, train=False)[1])
     if o.cmd == "compare":
