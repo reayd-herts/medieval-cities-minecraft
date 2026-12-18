@@ -76,7 +76,9 @@
  "outer_wall": {
   "enabled": false
  },
- "aqueduct": {},
+ "aqueduct": {
+  "town": "roman"
+ },
  "held_out": false,
  "house_targets": {
   "source": "by eye from seven photographs: asset 09_facades (Maisons_Arno_Florence, Piazza_di_Santo_Spirito_2, Via_Maggio_20 Casa Ponsson, Via_del_Corso_5 Casa Landini, Via_torta_3) and asset 08_streets (Via_maggio_veduta, Via dei Benci View NE); 1 block = 1 m; Split not used",

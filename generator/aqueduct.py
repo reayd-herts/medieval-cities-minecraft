@@ -8,6 +8,8 @@ the town edge, then a buried conduit to a fountain in a square (numpy only).
 
   python3 generator/aqueduct.py --figure MAP SEED [RADIUS]    # -> docs/img/aqueduct_<MAP>.png
   python3 generator/aqueduct.py --survey [RADIUS]             # Barcelona, seed 0, every map -> results/aqueduct_survey.csv
+  python3 generator/aqueduct.py --survey-roman                # make_city plans, "town" city vs roman -> results/aqueduct_roman_survey.csv
+  python3 generator/aqueduct.py --figure-roman CITY MAP        # make_city plan, "town": "roman" -> docs/img/aqueduct_roman_<MAP>.png
 
 1. Source. Any dry cell at least `source_distance` cells from the town (plots, squares, the Roman
    wall zone) and EDGE cells from the map edge. The channel starts RAISE blocks above its ground.
@@ -57,7 +59,11 @@ DEFAULTS = {
     "max_height": 20,         # highest the channel may stand above the ground, i.e. the tallest arch (Likeness, Adaptability)
     "arch_spacing": 4,        # cells from pier to pier (Likeness, Aesthetics)
     "source_distance": 30,    # least cells from the town to the source (Narrative, Adaptability)
+    "town": "city",           # "city": the town is the whole built area; "roman": the Roman wall zone, the
+                              # medieval plots on the route are cleared (prepare; the make_city packs) (Narrative)
 }
+PLOT = 3.0                    # "roman": step cost on or beside a medieval plot (the plot is cleared)
+GATE_NEAR = 12                # "roman": castellum within this many cells of a Roman gate if any route reaches one
 SPAN = 2                      # most street cells in a row under an elevated channel: one short arch across a lane
 CASTELLUM = 8                 # castellum (distribution tank) at most this many cells from the town
 RAISE = 3                     # the channel starts this many blocks above the source's ground
@@ -137,16 +143,17 @@ def street_run(path, g, street):
     return best
 
 
-def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None):
+def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None, extra=None):
     """A* over (x, z, y, k, r); r counts consecutive cells on `lane` (the streets themselves) with the channel above
     the ground, at most SPAN, so it crosses a street on one arch and never runs along it. `need`: the least
-    water level at each goal cell (default one above its ground). `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
+    water level at each goal cell (default one above its ground). `extra`: added step cost per cell. `starts`: list of (start cost, x, z, y). Returns (path of (x, z, y), cost, expansions)."""
     W, D = g.shape
     G, top = s["gradient"], s["max_height"]
     dist, _, _ = bfs(goal, ~block)
     lane = street if lane is None else lane
     need = (g + 1 if need is None else need).tolist()
-    gl, bl, sl, stl, wl, gol, hl, ll = (a.tolist() for a in (g, block, soft, street, water, goal, dist, lane))
+    extra = np.zeros(g.shape) if extra is None else extra
+    gl, bl, sl, stl, wl, gol, hl, ll, el = (a.tolist() for a in (g, block, soft, street, water, goal, dist, lane, extra))
     ceiling = int(g[goal].max()) + top                     # the channel must be at or below this at the fountain
     fall = lambda y: 0 if y <= ceiling else (y - ceiling - 1) * G + 1
     best, parent, heap = {}, {}, []
@@ -190,7 +197,7 @@ def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None)
                 if nr > SPAN:
                     continue
                 step = 1.0 + (ARCH * (a - 2) if a > 2 else 0.0) + (TUNNEL * (1 - a) if a <= 0 else 0.0) \
-                    + (WALL if sl[nx][nz] else 0.0) + (WATER if wl[nx][nz] else 0.0) + (STREET if stl[nx][nz] else 0.0)
+                    + (WALL if sl[nx][nz] else 0.0) + (WATER if wl[nx][nz] else 0.0) + (STREET if stl[nx][nz] else 0.0) + el[nx][nz]
                 nc = c + step
                 ns = (nx, nz, ny, nk, nr)
                 if nc < best.get(ns, np.inf):
@@ -202,30 +209,38 @@ def search(g, block, soft, street, water, goal, starts, s, lane=None, need=None)
 def plan(P, settings=None, hs=None, surf=None, busy=None):
     """Source, route and fountain for a plan. `busy`: (soft, hard) masks of walls that may be cut
     through and of towers or buildings that may not. Returns a dict with the route as (x, z, y) cells
-    and a summary; route is None when there is no source or no route."""
+    and a summary; route is None when there is no source or no route. With "town": "roman" (and a
+    Roman wall zone) the town is the Roman wall zone: the route may not enter it, medieval plots cost
+    PLOT a cell, the castellum lies outside the wall near a gate if it can, and `clear` lists the
+    medieval plots on or beside the route and the castellum (prepare removes them before the build)."""
     s = {**DEFAULTS, **(settings or {})}
     st = P["state"]
     L = st.L
     W, D = st.square.shape
     no = np.zeros((W, D), dtype=bool)
+    walled = getattr(st, "walled", no)
+    roman = s["town"] == "roman" and walled.any()
     soft = (getattr(st, "wall", no) | (no if busy is None else busy[0])).copy()
     hard = getattr(st, "tower", no) | getattr(st, "church", no) | (no if busy is None else busy[1])
     soft &= ~hard
     g = ground(st, hs, surf)
     plots = st.plots > 0
-    block = grow8(plots, 1) | hard
+    own = plots & walled if roman else plots              # plots the route may not touch (Roman houses)
+    block = grow8(own, 1) | hard | (walled if roman else no)
+    extra = PLOT * (grow8(plots & ~own, 1) & ~block) if roman else None
     street = grow4(st.street) & ~plots
     fountain = goals(st, soft | hard)
     summary = {"status": "", "settings": s}
-    out = {"route": None, "summary": summary, "ground": g, "goal": fountain, "conduit": None}
+    out = {"route": None, "summary": summary, "ground": g, "goal": fountain, "conduit": None, "clear": []}
     if not s["enabled"]:
         summary["status"] = "disabled"
         return out
     if not fountain.any():
         summary["status"] = "no square with room for a fountain"
         return out
-    town = plots | st.square | getattr(st, "walled", no)
-    pipe, px, pz = bfs(fountain, ~plots & ~hard & ~L["water"])   # buried conduit: under streets and open ground
+    town = walled if roman else plots | st.square | walled
+    pipe, px, pz = bfs(fountain, ~own & ~hard & ~L["water"])   # buried conduit: under streets and open ground
+    # ("roman": also under medieval plots, as the medieval city was built over the Roman conduits)
     need = np.maximum(g, g[px, pz]) + 1                    # water above the castellum's ground and the fountain's
     goal = castellums(st, ~block & ~grow4(st.street) & ~st.square & ~L["water"] & ~soft, town) & np.isfinite(pipe)
     out["goal"] = goal
@@ -243,24 +258,57 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
         return out
     hmax = int(g[cand].max())
     starts = [(HEIGHT_W * (hmax - g[c]), int(c[0]), int(c[1]), int(g[c]) + RAISE) for c in map(tuple, np.argwhere(cand))]
-    t = time.time()
-    path, cost, n = search(g, block, soft, street, L["water"], goal, starts, s, st.street & ~plots, need)
+    goals_ = [goal]
+    if roman:                                              # near a Roman gate first, then anywhere by the wall
+        gate = no.copy()
+        for (gx, gz), _ in st.gates:
+            if 0 <= gx < W and 0 <= gz < D:
+                gate[gx, gz] = True
+        near_gate = goal & (bfs(gate)[0] <= GATE_NEAR)
+        goals_ = [near_gate, goal] if near_gate.any() else [goal]
+    t, n = time.time(), 0
+    for gl_ in goals_:
+        path, cost, k = search(g, block, soft, street, L["water"], gl_, starts, s, st.street & ~plots, need, extra)
+        n += k
+        if path is not None:
+            break
     summary.update(expansions=n, seconds=round(time.time() - t, 1), candidates=len(starts))
     if path is None:
-        summary["status"] = "no route" + (" (search limit)" if n > MAX_EXPAND else "")
+        summary["status"] = "no route" + (" (search limit)" if k > MAX_EXPAND else "")
         return out
     a = np.array([y - g[x, z] for x, z, y in path])
     ys = [y for _, _, y in path]
     out["conduit"] = conduit(pipe, *path[-1][:2])
+    if roman:
+        foot = no.copy()
+        for x_, z_, _ in path:
+            foot[x_, z_] = True
+        cx, cz = path[-1][:2]
+        foot[max(cx - 1, 0):cx + 2, max(cz - 1, 0):cz + 2] = True
+        ids = np.unique(st.plots[grow8(foot, 1) & plots])
+        out["clear"] = [int(i) for i in ids]
     summary.update(status="ok", length=len(path), cost=round(cost, 1), source=path[0][:2], source_ground=int(g[path[0][:2]]),
                    castellum=path[-1][:2], fountain=out["conduit"][-1], conduit_length=len(out["conduit"]) - 1,
                    head=int(path[-1][2] - g[out["conduit"][-1]]), street_run=street_run(path, g, st.street),
                    side_run=street_run(path, g, street), drop=ys[0] - ys[-1], max_above=int(a.max()), arch_cells=int((a >= 3).sum()),
                    wall_cells=int(((a >= 1) & (a < 3)).sum()), covered_cells=int((a <= 0).sum()),
                    street_cells=int(sum(bool(st.street[c[:2]]) for c in path)),
-                   wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)))
+                   wall_crossings=int(sum(bool(soft[c[:2]]) for c in path)), plots_removed=len(out["clear"]))
     out["route"] = path
     return out
+
+
+def prepare(P, settings=None, hs=None, busy=None):
+    """For "town": "roman", before the build (make_city): plan the aqueduct as if it came first and return a
+    copy of P whose state has the medieval plots on or beside the route set to 0 (open ground), with the plan
+    in P["aqueduct_plan"] for apply. ponytail: the outer wall (off in every pack) is not planned round it."""
+    pl = plan(P, settings, hs, None, busy)
+    Q = dict(P, aqueduct_plan=pl)
+    if pl["clear"]:
+        from types import SimpleNamespace
+        Q["state"] = SimpleNamespace(**vars(P["state"]))
+        Q["state"].plots = np.where(np.isin(P["state"].plots, pl["clear"]), 0, P["state"].plots)
+    return Q
 
 
 def build(m, P, pl, settings=None, rng=None):
@@ -345,7 +393,7 @@ def outer_wall_busy(m, P):
 
 def apply(m, P, hs, settings=None, seed=0):
     """Plan and build the aqueduct into m; never raises for want of a site. The summary goes in m.log["aqueduct"]."""
-    pl = plan(P, settings, hs, m.surf, outer_wall_busy(m, P))
+    pl = P.get("aqueduct_plan") or plan(P, settings, hs, m.surf, outer_wall_busy(m, P))
     if pl["route"] is not None:
         pl["written"] = build(m, P, pl, settings, np.random.default_rng(50_000 + seed))
     if isinstance(getattr(m, "log", None), dict):
@@ -446,9 +494,61 @@ def survey(radius=95):
     print(f"planned {len(planned)}/{len(rows)}; aqueduct {sum(r['aqueduct'] for r in rows)}")
 
 
+def plan_make(city, name, seed=0):
+    """Plan as make_city does (pack layout, no growth limit, streets at the pack's build settings)."""
+    import citypack
+    from city import plan as city_plan
+    from gotic_build import street_heights
+    from style import build_settings
+    P = city_plan(name, seed, citypack.profile(city))
+    return P, street_heights(P["state"], (), build_settings({"build": citypack.load(city).get("build")}))
+
+
+def survey_roman_one(job):
+    city, name = job
+    rows = []
+    try:
+        P, hs = plan_make(city, name)
+    except RuntimeError as e:
+        return [{"city": city, "map": name, "town": t, "status": f"no plan: {e}", "aqueduct": False} for t in ("city", "roman")]
+    for t in ("city", "roman"):
+        sm = plan(P, {"town": t}, hs)["summary"]
+        rows.append({"city": city, "map": name, "seed": 0, "town": t, "aqueduct": sm["status"] == "ok",
+                     **{k: v for k, v in sm.items() if k != "settings"}})
+        print(rows[-1], flush=True)
+    return rows
+
+
+def survey_roman():
+    """Barcelona and Florence packs, seed 0, make_city plans on gotic256, hills256 and the GDMC maps; the aqueduct
+    with "town": "city" (before) and "roman" (after), plan only -> results/aqueduct_roman_survey.csv."""
+    import csv
+    from multiprocessing import Pool
+
+    from city_runs import MAPS
+    maps = ["gotic256", "hills256"] + [m for m in MAPS if m.startswith("gdmc")]
+    with Pool(8) as pool:
+        rows = [r for rs in pool.map(survey_roman_one, [(c, m) for c in ("barcelona", "florence") for m in maps],
+                                     chunksize=1) for r in rs]
+    keys = list(dict.fromkeys(k for r in rows for k in r))
+    with open(HERE / "results" / "aqueduct_roman_survey.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, keys)
+        w.writeheader()
+        w.writerows(rows)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[:1] == ["--survey"] and len(a) <= 2:
+    if a[:1] == ["--survey-roman"] and len(a) == 1:
+        survey_roman()
+    elif a[:1] == ["--figure-roman"] and len(a) == 3:          # CITY MAP -> docs/img/aqueduct_roman_<MAP>.png
+        P, hs = plan_make(a[1], a[2])
+        Q = prepare(P, {"town": "roman"}, hs)
+        Q["profile"] = a[1]
+        out = ROOT / "docs" / "img" / f"aqueduct_roman_{a[2]}.png"
+        figure(Q, Q["aqueduct_plan"], None, out)
+        print(out.relative_to(ROOT), {k: v for k, v in Q["aqueduct_plan"]["summary"].items() if k != "settings"})
+    elif a[:1] == ["--survey"] and len(a) <= 2:
         survey(float(a[1]) if len(a) == 2 else 95)
     elif a[:1] == ["--figure"] and len(a) in (3, 4):
         P, hs, walls, busy = plan_city(a[1], int(a[2]), float(a[3]) if len(a) == 4 else None)

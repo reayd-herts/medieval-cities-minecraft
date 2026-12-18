@@ -139,6 +139,58 @@ def test_no_source_on_flat_ground_and_disabled():
     assert aq.plan(toy(), {**NEAR, "enabled": False})["summary"]["status"] == "disabled"
 
 
+def toy_roman():
+    """A Roman walled zone (x 30-47) with a gate street, a forum and a Roman house; medieval plots fill the
+    ground between the hill (west) and the Roman wall, so the route must cross them."""
+    P = toy()
+    st = P["state"]
+    no = np.zeros((N, N), dtype=bool)
+    st.street, st.square, st.plots = no.copy(), no.copy(), np.zeros((N, N), dtype=int)
+    st.walled = no.copy()
+    st.walled[30:, 4:44] = True
+    st.wall = st.walled & ~np.pad(np.ones((14, 36), dtype=bool), ((32, 2), (6, 6)))
+    st.street[16:40, 23:26] = True                              # the gate street, west into the forum
+    st.wall &= ~st.street
+    st.square[36:46, 14:34] = True
+    st.plots[33:46, 36:42] = 9                                  # a Roman house
+    st.plots[14:28, 0:22] = 1                                   # medieval plots outside the wall
+    st.plots[14:28, 27:48] = 2
+    st.gates = [((29, 24), (-1, 0))]
+    return P
+
+
+def test_roman_mode_ends_at_the_roman_wall_and_clears_the_medieval_plots_on_the_route():
+    P = toy_roman()
+    st = P["state"]
+    s = {**NEAR, "town": "roman"}
+    pl = aq.plan(P, s)
+    assert pl["summary"]["status"] == "ok", pl["summary"]
+    path = pl["route"]
+    ys = [y for _, _, y in path]
+    assert all(b <= a for a, b in zip(ys, ys[1:])), "channel rises"
+    assert not any(st.walled[x, z] for x, z, _ in path), "route inside the Roman wall zone"
+    x, z, _ = path[-1]
+    near, _, _ = aq.bfs(st.walled)
+    assert 0 < near[x, z] <= aq.CASTELLUM, "castellum not by the Roman wall"
+    assert aq.street_run(path, pl["ground"], st.street) <= aq.SPAN
+    assert 9 not in pl["clear"] and pl["clear"], "no medieval plot cleared, or a Roman house cleared"
+    Q = aq.prepare(P, s)
+    sq = Q["state"]
+    foot = np.zeros((N, N), dtype=bool)
+    for x, z, _ in path:
+        foot[x, z] = True
+    foot[x - 1:x + 2, z - 1:z + 2] = True
+    assert not (sq.plots[aq.grow8(foot, 1)] > 0).any(), "house block under or beside the arcade"
+    assert (sq.plots == 9).sum() == (st.plots == 9).sum() and (st.plots > 0).sum() > (sq.plots > 0).sum()
+    m = Model(sq.L)
+    m.log = {}
+    out = aq.apply(m, Q, None, s, seed=1)
+    assert out is Q["aqueduct_plan"] and m.log["aqueduct"]["plots_removed"] == len(pl["clear"])
+    check_palette(m)
+    assert not any(sq.plots[x, z] for x, _, z in out["written"]), "aqueduct block on a remaining plot"
+    assert aq.plan(P, NEAR)["summary"]["status"] != "ok", "town mode city should find no route here"
+
+
 @pytest.mark.slow
 def test_gotic256_radius_95():
     P, hs, _, busy = aq.plan_city("gotic256", 0, 95)
@@ -184,3 +236,36 @@ def test_aqueduct_does_not_cut_the_walkers_off_doors_on_gdmc24_03():
     with_ = gotic_build.build(P, 0, wall={}, aqueduct={})
     assert with_.log["aqueduct"]["status"] == "ok"
     assert gotic_build.door_reach(with_, st, with_.hs)[0] >= gotic_build.door_reach(without, st, without.hs)[0]
+
+
+@pytest.mark.slow
+def test_make_city_roman_aqueduct_on_gotic256_keeps_every_remaining_door_reached():
+    """make_city (Barcelona pack, "town": "roman"): an aqueduct to the Roman wall, gotic_build.check passes (inside
+    make), no aqueduct block on a remaining plot, and every remaining plot whose door the walkers reached without
+    the aqueduct is still reached."""
+    import citypack
+    import gotic_build
+    import make_city
+    from city import plan
+    from gotic_furniture import walkable, walker_doors
+
+    P, m, s = make_city.make("barcelona", "gotic256", 0, furnish=False)
+    st = P["state"]
+    pl = P["aqueduct_plan"]
+    assert s["aqueduct"] == "ok" and s["plots_removed"] == len(pl["clear"]) > 0
+    near, _, _ = aq.bfs(st.walled)
+    x, z, _ = pl["route"][-1]
+    assert 0 < near[x, z] <= aq.CASTELLUM and not any(st.walled[a, c] for a, c, _ in pl["route"])
+    assert not any(st.plots[a, c] for a, _, c in m.log["aqueduct_cells"])
+    assert not np.isin(st.plots, pl["clear"]).any()
+    C = citypack.load("barcelona")
+    P0 = plan("gotic256", 0, citypack.profile("barcelona"))
+    m0 = gotic_build.build(P0, 0, settings=C["build"])
+
+    def reached(m, st):
+        walk = walkable(m, st.street | st.square, m.hs)
+        front = {(x + d[0], z + d[1]): pid for pid, x, z, d, _, _ in m.log["doors"]}
+        g = max(walker_doors(walk, set(front)), key=len)
+        return {front[f] for f in g}
+    lost = (reached(m0, P0["state"]) - set(pl["clear"])) - reached(m, st)
+    assert not lost, f"doors cut off by the aqueduct: {sorted(lost)}"

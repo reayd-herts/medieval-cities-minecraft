@@ -456,6 +456,7 @@ The layout settings are in the profile. The building and terrain settings are in
 | Growth radius, softness | none (survey: 95, 0.15) | profile: `growth_radius`, `growth_soft` (MSCAI-24) | Narrative, Adaptability |
 | Outer wall: height, tower height, tower spacing, distance from houses, follow water, keep Roman wall | off in every pack (`outer_wall.enabled` false); when on 9, 13, 24, 4, yes, yes | `outer_wall.DEFAULTS` (MSCAI-24) | Narrative, Likeness, Adaptability |
 | Aqueduct: enabled, gradient (cells per block of fall), highest arch, pier spacing, least distance of the source from the town | yes, 4, 20, 4, 30 | `aqueduct.DEFAULTS` (MSCAI-20) | Narrative, Likeness, Adaptability |
+| Aqueduct town: whole built area, or the Roman wall zone (medieval plots on the route cleared) | `city` (packs: `roman`) | `aqueduct.DEFAULTS["town"]`, pack `aqueduct.town` (MSCAI-20) | Narrative, Adaptability |
 
 **Terrain.** Streets follow the ground: `street_heights` only removes one-block bumps (5 × 5 median) and raises cells so no step exceeds 1, so streets stay walkable. By default each plot is levelled to one height (`level`, cut and fill), which is where most earth is moved on a slope. Three settings (MSCAI-22) keep hill towns hilly:
 
@@ -625,11 +626,44 @@ Settings are in `aqueduct.DEFAULTS` (section 11): `enabled`, `gradient` 4, `max_
 - Only one aqueduct per town. Sources are not tied to springs or water.
 - The build has not been rendered in Minecraft.
 
+### Aqueduct for the Roman town (`"town": "roman"`, the pack default)
+
+Historically the aqueduct served the Roman colony, and the medieval city later grew round it and over it. With no growth limit (`make_city.py`, section 15) the medieval city fills the map, so the old rule (source 30 cells from any plot, castellum within 8 cells of any plot) seldom finds a site. The setting `town` (`aqueduct.DEFAULTS`, default `"city"`, the old behaviour) chooses what "the town" is. The Barcelona and Florence packs set `"aqueduct": {"town": "roman"}`:
+
+- **Town.** The Roman wall zone (`st.walled`: the grid, the wall and its towers), not the whole built area. With no Roman zone (an organic core) the setting falls back to `"city"`.
+- **Source.** High ground at least `source_distance` (30) cells from the Roman wall zone, as before otherwise. It may lie among medieval plots.
+- **Route.** The route may not enter the Roman wall zone, touch a Roman house (or the cell beside it), a tower or a church. Medieval plots, and the cells beside them, may be crossed at an extra cost of 3 a cell (`PLOT`), as if the aqueduct had come first. All other rules are unchanged: the channel never rises, falls at most 1 block per `gradient` cells, and crosses at most 2 street cells in a row when raised (`SPAN`).
+- **Castellum.** Outside the Roman wall, within 8 cells of it, on a 3 × 3 patch that is not a street or beside one, not a square and not water. It may stand on a medieval plot. The search first takes only castellum cells within 12 cells (`GATE_NEAR`) of a Roman gate; if none can be reached, any castellum cell by the wall.
+- **Conduit.** The buried conduit (no blocks) runs to the fountain on the forum as before. It may pass under medieval plots, as the medieval city was built over the Roman conduits, but never under Roman houses.
+- **Plots cleared.** `aqueduct.prepare(P, settings, hs)` plans the aqueduct before the build and returns a copy of the plan in which every medieval plot that has a cell on, or one cell beside, the route or the castellum's 3 × 3 is set to 0 (open ground). `make_city.make` calls it when the pack's `town` is `"roman"`, and `aqueduct.apply` then builds this plan instead of planning again. The houses are built only for the plots that remain, so `gotic_build.check` (a door at street level for every built plot) still passes, and no house stands under or beside the arcade. `make_city` reports the number in `plots_removed`.
+
+`python3 generator/aqueduct.py --survey-roman` plans the Barcelona and Florence packs, seed 0, as `make_city.py` does (no growth limit, streets at the pack's build settings) on `gotic256`, `hills256` and the 27 GDMC maps, with `town` `"city"` (before) and `"roman"` (after), and writes `generator/results/aqueduct_roman_survey.csv`. Plan only: the ground is the terrain, not the built surface that `gotic_build.build` passes, so "before" may differ slightly from a full build.
+
+| | Barcelona before | Barcelona after | Florence before | Florence after |
+|---|---|---|---|---|
+| Maps with an aqueduct (of 29) | 4 | 28 | 3 | 28 |
+| No aqueduct: no route / no high ground / no castellum site / no plan | 16 / 6 / 2 / 1 | 0 / 0 / 0 / 1 | 10 / 12 / 3 / 1 | 0 / 0 / 0 / 1 |
+| Elevated length, cells: median (range) | 175 (149–184) | 24 (23–65) | 185 (139–246) | 24 (23–61) |
+| Cells on arches (3 or more above the ground) | 155.5 (16–168) | 8 (1–59) | 139 (1–246) | 4.5 (1–51) |
+| Highest arch, blocks | 8 (6–8) | 4 (3–16) | 7 (3–8) | 3 (3–17) |
+| Medieval plots removed: median (range), total | 0 | 4 (1–5), 102 | 0 | 4 (1–6), 94 |
+| Conduit to the forum fountain, cells | 48 (19–85) | 44 (8–120) | 19 (16–165) | 58 (18–120) |
+
+"No plan" is `gdmc24_a` (no site for the Roman core). Before, Barcelona had an aqueduct on `gotic256`, `gdmc24_01`, `gdmc24_09` and `gdmc24_11`; Florence on `gdmc24_01`, `gdmc24_11` and `gdmc24_b`. The long "before" routes are long because the source had to be 30 cells from the edge of a city that fills the map.
+
+| gotic256 (Barcelona) | hills256 (Barcelona; no aqueduct before) |
+|---|---|
+| ![gotic256](img/aqueduct_roman_gotic256.png) | ![hills256](img/aqueduct_roman_hills256.png) |
+
+`python3 generator/aqueduct.py --figure-roman barcelona gotic256` (and `hills256`) draws the plan after the plots are cleared, with the route coloured by height above the ground, and the side elevation. On `gotic256` the aqueduct is 23 cells from open ground west of the town to a castellum by the west gate (4 plots removed); on `hills256` it is 24 cells down the hill north of the town, falling 6 blocks on 21 arch cells (5 plots removed). `make_city.py --city barcelona --map gotic256` builds it with `gotic_build.check` passing.
+
+**Limits of the Roman mode.** The elevated part is short: the search takes the nearest source 30 cells from the wall (as with the old mode, see above). Plots are removed whole, not cut. The outer wall (off in every pack) is not planned round the aqueduct when both are on. The Split pack still has `"aqueduct": {}` (it is being filled in on another branch); it needs `"town": "roman"` for the same behaviour.
+
 ## 15. Roman town first, city over the whole map (MSCAI-11)
 
 What a Roman colony looked like, with measures, sources and the settings taken from them: [`docs/roman_town.md`](roman_town.md).
 
-**One entry point.** `python3 generator/make_city.py --city barcelona --map gotic256 --seed 0` builds "the city" for a pack and a map and saves it to `generator/builds/make_<city>_<map>_s<seed>/` (`build.save`), printing a summary. In order: `city.plan` with the pack's layout places the Roman town (grid, cardo and decumanus, forum, wall, towers, four gates) and then grows the medieval city over the whole map (no growth limit); `gotic_build.build` builds houses with the pack's `build` settings, the Roman wall with the pack's `wall_h`, `tower_h`, `tower_round`, `gate_towers` and `wall_walk`, the outer wall only if the pack enables it, the aqueduct from the pack's `aqueduct` section, and the street furniture. `--figure` draws the plan in two panels (the Roman town alone, then the whole city) to `docs/img/roman_first_<map>.png`; `--no-furniture` skips the furniture.
+**One entry point.** `python3 generator/make_city.py --city barcelona --map gotic256 --seed 0` builds "the city" for a pack and a map and saves it to `generator/builds/make_<city>_<map>_s<seed>/` (`build.save`), printing a summary. In order: `city.plan` with the pack's layout places the Roman town (grid, cardo and decumanus, forum, wall, towers, four gates) and then grows the medieval city over the whole map (no growth limit); `gotic_build.build` builds houses with the pack's `build` settings, the Roman wall with the pack's `wall_h`, `tower_h`, `tower_round`, `gate_towers` and `wall_walk`, the outer wall only if the pack enables it, the aqueduct from the pack's `aqueduct` section (planned first, from the Roman wall, with `"town": "roman"`, section 14), and the street furniture. `--figure` draws the plan in two panels (the Roman town alone, then the whole city) to `docs/img/roman_first_<map>.png`; `--no-furniture` skips the furniture.
 
 **Roman wall options** (`gotic_build.roman_wall`, all off by default, so the default block model is unchanged and `tests/test_build_settings.py` still passes): `gate_towers` puts a tower each side of every gate in the tower zone beside the gate street; `tower_round` cuts the outer corners of every tower (D-shaped, as Florentia's round towers); `wall_walk` keeps the merlons on the outer edge of the wall and towers, so their tops are a walk behind a parapet. Thickness, tower size and spacing are constants of the frozen `gotic.py`.
 
@@ -647,4 +681,4 @@ What a Roman colony looked like, with measures, sources and the settings taken f
 |---|---|---|
 | ![gotic256](img/roman_first_gotic256.png) | ![gdmc23_04](img/roman_first_gdmc23_04.png) | ![hills256](img/roman_first_hills256.png) |
 
-*Still planned:* an aqueduct that is planned with the Roman town, before the medieval city grows, so that the city grows round it as real cities did.
+This was the old behaviour (`"town": "city"`). The packs now use `"town": "roman"`: the aqueduct serves the Roman town and the medieval city gives way to it (section 14, "Aqueduct for the Roman town").

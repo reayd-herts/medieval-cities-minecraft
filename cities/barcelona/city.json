@@ -77,7 +77,9 @@
  "outer_wall": {
   "enabled": false
  },
- "aqueduct": {},
+ "aqueduct": {
+  "town": "roman"
+ },
  "held_out": false,
  "house_targets": {
   "source": "by eye from the five photographs of asset 09_facades (Placa de Sant Jaume x2, Placa Reial, Carrer de Ferran, Placa de Sant Just); 1 block = 1 m",
