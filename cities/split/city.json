@@ -90,7 +90,9 @@
  "outer_wall": {
   "enabled": false
  },
- "aqueduct": {},
+ "aqueduct": {
+  "source_distance": 60
+ },
  "held_out": true,
  "layout_source": "generator/profiles/split.json, derived by city_stats.derive from style_reference/med_towns/split/osm.json (MSCAI-16, final test only)",
  "build_source": "Diocletian's Palace: wall about 20 m (sources give 20 to nearly 30 m), square corner towers, two towers at each land gate (docs/roman_town.md [7, 10, 11]); 1 block = 1 m",

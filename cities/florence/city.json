@@ -89,7 +89,8 @@
   "enabled": false
  },
  "aqueduct": {
-  "town": "roman"
+  "town": "roman",
+  "source_distance": 60
  },
  "held_out": false,
  "house_targets": {

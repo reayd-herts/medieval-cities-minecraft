@@ -9,7 +9,7 @@ the town edge, then a buried conduit to a fountain in a square (numpy only).
   python3 generator/aqueduct.py --figure MAP SEED [RADIUS]    # -> docs/img/aqueduct_<MAP>.png
   python3 generator/aqueduct.py --survey [RADIUS]             # Barcelona, seed 0, every map -> results/aqueduct_survey.csv
   python3 generator/aqueduct.py --survey-roman                # make_city plans, "town" city vs roman -> results/aqueduct_roman_survey.csv
-  python3 generator/aqueduct.py --figure-roman CITY MAP        # make_city plan, "town": "roman" -> docs/img/aqueduct_roman_<MAP>.png
+  python3 generator/aqueduct.py --figure-roman CITY MAP        # make_city plan, the pack's aqueduct -> docs/img/aqueduct_roman_<MAP>.png
   python3 generator/aqueduct.py --survey-distance [30,45,60,80] # "roman" source_distance sweep, Barcelona and Florence -> results/aqueduct_roman_distance.csv
 
 1. Source. Any dry cell at least `source_distance` cells from the town (plots, squares, the Roman
@@ -585,8 +585,9 @@ if __name__ == "__main__":
     elif a[:1] == ["--survey-distance"] and len(a) <= 2:      # [D1,D2,...], Barcelona and Florence -> results/aqueduct_roman_distance.csv
         survey_distance(tuple(int(v) for v in a[1].split(",")) if len(a) == 2 else (30, 45, 60, 80))
     elif a[:1] == ["--figure-roman"] and len(a) == 3:          # CITY MAP -> docs/img/aqueduct_roman_<MAP>.png
+        import citypack
         P, hs = plan_make(a[1], a[2])
-        Q = prepare(P, {"town": "roman"}, hs)
+        Q = prepare(P, {"town": "roman", **(citypack.load(a[1]).get("aqueduct") or {})}, hs)   # the pack's settings
         Q["profile"] = a[1]
         out = ROOT / "docs" / "img" / f"aqueduct_roman_{a[2]}.png"
         figure(Q, Q["aqueduct_plan"], None, out)
