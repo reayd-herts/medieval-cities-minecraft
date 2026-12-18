@@ -425,7 +425,7 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                                         m.set(sx, y + 3, sz, "trapdoor", TRAP_OPEN[n])
 
     if S.get("door_arch", "none") != "none":
-        arch_door(m, door, bykey, recessed, base, S, trim, log, pid)
+        arch_door(m, door, bykey, recessed, cellset.__contains__, base, S, trim, log, pid)
     if S.get("string_course"):        # a slab band at every upper floor line, where nothing else stands
         for (x, z), d in front:
             ox, oz = x + d[0], z + d[1]
@@ -450,17 +450,18 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
     return base
 
 
-def arch_door(m, door, bykey, recessed, base, S, trim, log, pid):
+def arch_door(m, door, bykey, recessed, inside, base, S, trim, log, pid):
     """MSCAI-29: the door becomes a 3-wide arched doorway, recessed one block: the two cells beside it open at
     base+1..2 with stone jambs set back, upside-down stairs (tall side away from the door) springing the arch at
     base+3, a chiselled keystone over it; "pointed" opens the middle one block higher (ground floor of 6 or more).
-    Only where the door and both neighbours in the same straight run are recessed (cells behind are inside)."""
+    Only where the door is recessed and both neighbours in the same straight run have a plot cell behind them."""
     (x, z), d = door
     run = next((r for r in runs(bykey[(d, "street")], d) if (x, z) in r), None)
     if run is None:
         return
     j = run.index((x, z))
-    if not (0 < j < len(run) - 1) or not all(recessed(*c, d) for c in (run[j - 1], (x, z), run[j + 1])):
+    if not (0 < j < len(run) - 1) or not recessed(x, z, d) \
+            or not all(inside((c[0] - d[0], c[1] - d[1])) for c in (run[j - 1], run[j + 1])):
         return
     pointed = S["door_arch"] == "pointed" and S["ground_floor"] >= 6
     for c in (run[j - 1], run[j + 1]):
