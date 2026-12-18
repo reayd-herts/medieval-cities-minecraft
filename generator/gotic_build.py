@@ -260,16 +260,30 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                 m.set(inner[0], y, inner[1], *blk)
             else:
                 m.set(x, y, z, *blk)
+    def recessed(x, z, d):
+        inner = (x - d[0], z - d[1])
+        return inner in cellset and inner not in faces
     fh = [hs[c[0] + d[0], c[1] + d[1]] for c, d in front]
     base = int(np.median(fh))
     flat_fronts = getattr(st, "v2", False) or S.get("flat_squares") or S.get("bridge_style") == "arch"
     if flat_fronts and min(abs(h - base) for h in fh) > 1:
         base = int(min(fh, key=lambda h: abs(h - base)))     # v2: flattened plaza/park fronts can leave the median between levels
     F = info["floors"]
+    if S.get("floors_range"):
+        F = int(min(max(F, S["floors_range"][0]), S["floors_range"][1]))
+    xr = np.random.default_rng([int(pid), 29])      # MSCAI-29 draws: never the build's stream (hashes)
     floors = [base] + [base + GF + STOREY * k for k in range(F - 1)]
     yr = base + GF + STOREY * (F - 1)
     wall = WALLS[info["material"]]
     trim, cornice, tslab = TRIMS[int(rng.integers(len(TRIMS)))]
+    if S.get("materials"):
+        wall = tuple(S["materials"][int(xr.integers(len(S["materials"])))])
+    if S.get("trim"):
+        trim, cornice, tslab = tuple(S["trim"][:2]), S["trim"][2], S["trim"][3]
+    edge = S.get("roof_edge", "cornice")
+    if edge == "varied":
+        edge = ("cornice", "eaves", "plain")[int(xr.integers(3))]
+    roof_kind = info["roof"] if S.get("pitched") is None else ("pitched" if xr.random() < S["pitched"] else "flat")
     # the draw order is fixed (the default build's hash depends on it): any-balconies, share, long, shop, shutters
     style = {"balcony": float(rng.uniform(*S["balcony_share"])) if rng.random() < S["balcony_chance"] else 0.0,
              "long1": rng.random() < S["long_balcony"], "shop": rng.random() < S["shop"],
@@ -277,7 +291,9 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
     if info.get("plaza"):             # v2: the plaza's uniform façades (balconies on every upper window, shops, shutters)
         trim, cornice, tslab = TRIMS[0]
         style = {"balcony": 1.0, "long1": False, "shop": True, "shutters": True}
-    log["style"][pid] = {**style, "roof": info["roof"], "floors": F, "material": info["material"], "trim": trim[0]}
+    log["style"][pid] = {**style, "roof": roof_kind, "floors": F, "material": info["material"], "trim": trim[0]}
+    if S.get("materials"):
+        log["style"][pid]["wall"] = list(wall)
 
     # the door: the street-facing cell whose street is closest to the ground floor, a bay if possible
     bykey = {}
@@ -343,7 +359,10 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                             m.set(x, y + 2, z, "glass_pane")
                     continue
                 if 0 <= ox < W and 0 <= oz < D and not st.L["water"][ox, oz]:
-                    m.set(ox, yt, oz, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
+                    if edge == "cornice":
+                        m.set(ox, yt, oz, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
+                    elif edge == "eaves":
+                        m.set(ox, yt, oz, "stone_slab", 12)                    # brick slab, top half
                     if i % LAMP_EVERY == LAMP_EVERY // 2 and i not in pos:
                         m.set(ox, b + GF - 1, oz, "torch", TORCH[n])
                 if i in pos and (x, z, d) != (*door[0], door[1]):
@@ -351,6 +370,8 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                         opening(x, z, d, range(b + 1, b + 4), [("glass_pane", 0)] * 3)
                     else:
                         opening(x, z, d, range(b + 1, b + 4), [("trim", 0), ("iron_bars", 0), ("iron_bars", 0)])
+                    if S.get("frames") and recessed(x, z, d):
+                        m.set(x, b + 3, z, "stone_slab", tslab | 8)            # lintel
                 for y in fls[1:]:
                     first, top = y == fls[1], y == fls[-1]
                     if long1 and first:
@@ -377,10 +398,22 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                                 m.set(a, y - 1, b, cornice, STAIRS[DIR[(-d[0], -d[1])]] + 4)
                     if i not in pos:
                         continue
+                    if not balcony and S.get("window_skip", 0) > 0 and xr.random() < S["window_skip"]:
+                        continue                                    # irregular façade: this window left out
+                    frame = S.get("frames") and recessed(x, z, d)
                     if balcony:
                         opening(x, z, d, (y + 1, y + 2, y + 3), [("dark_oak_door", DOOR[n]), ("dark_oak_door", 8), ("glass_pane", 0)])
+                        if frame:
+                            m.set(x, y + 3, z, "stone_slab", tslab | 8)
                     else:
-                        opening(x, z, d, (y + 1, y + 2, y + 3), [("iron_bars", 0), ("glass_pane", 0), ("glass_pane", 0)])
+                        small = S.get("window") == "small"
+                        if small:
+                            opening(x, z, d, (y + 2, y + 3), [("glass_pane", 0), ("glass_pane", 0)])
+                        else:
+                            opening(x, z, d, (y + 1, y + 2, y + 3), [("iron_bars", 0), ("glass_pane", 0), ("glass_pane", 0)])
+                        if frame:
+                            m.set(x, y + (2 if small else 1), z, "stone_slab", tslab & 7)   # sill
+                            m.set(x, y + 3, z, "stone_slab", tslab | 8)                     # lintel
                         if 0 <= ox < W and 0 <= oz < D and net[ox, oz] and (ox, y, oz) not in log["balcony_cells"]:
                             m.set(ox, y, oz, "stone_slab", tslab)          # sill
                         if style["shutters"]:
@@ -391,6 +424,16 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                                         m.set(sx, y + 2, sz, "trapdoor", TRAP_OPEN[n])
                                         m.set(sx, y + 3, sz, "trapdoor", TRAP_OPEN[n])
 
+    if S.get("door_arch", "none") != "none":
+        arch_door(m, door, bykey, recessed, base, S, trim, log, pid)
+    if S.get("string_course"):        # a slab band at every upper floor line, where nothing else stands
+        for (x, z), d in front:
+            ox, oz = x + d[0], z + d[1]
+            if not (0 <= ox < W and 0 <= oz < D) or not net[ox, oz] or st.L["water"][ox, oz]:
+                continue
+            for y in at(x, z)[1][1:]:
+                if m.blocks.get((ox, y, oz), ("air",))[0] == "air":
+                    m.set(ox, y, oz, "stone_slab", tslab | 8)
     # stone strips at both ends of every street-facing run (corners and the line to the neighbour)
     for (d, kind), cs in bykey.items():
         if kind != "street":
@@ -403,8 +446,36 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                 for y in range(b + GF + 1, yt):
                     m.set(x, y, z, *trim)
 
-    roof(m, st, cells, faces, yr, wall, info["roof"], rng, S["roof_steps"], off)
+    roof(m, st, cells, faces, yr, wall, roof_kind, rng, S["roof_steps"], off)
     return base
+
+
+def arch_door(m, door, bykey, recessed, base, S, trim, log, pid):
+    """MSCAI-29: the door becomes a 3-wide arched doorway, recessed one block: the two cells beside it open at
+    base+1..2 with stone jambs set back, upside-down stairs (tall side away from the door) springing the arch at
+    base+3, a chiselled keystone over it; "pointed" opens the middle one block higher (ground floor of 6 or more).
+    Only where the door and both neighbours in the same straight run are recessed (cells behind are inside)."""
+    (x, z), d = door
+    run = next((r for r in runs(bykey[(d, "street")], d) if (x, z) in r), None)
+    if run is None:
+        return
+    j = run.index((x, z))
+    if not (0 < j < len(run) - 1) or not all(recessed(*c, d) for c in (run[j - 1], (x, z), run[j + 1])):
+        return
+    pointed = S["door_arch"] == "pointed" and S["ground_floor"] >= 6
+    for c in (run[j - 1], run[j + 1]):
+        away = (c[0] - x, c[1] - z)
+        for y in (base + 1, base + 2):
+            m.set(c[0], y, c[1], "air")
+            m.set(c[0] - d[0], y, c[1] - d[1], *trim)
+        m.set(c[0], base + 3, c[1], "stone_brick_stairs", STAIRS[DIR[away]] + 4)
+    top = base + 3
+    if pointed:
+        m.set(x, base + 4, z, "air")
+        m.set(x - d[0], base + 4, z - d[1], "glass_pane", 0)
+        top = base + 4
+    m.set(x, top + 1, z, "stonebrick", 3)
+    log.setdefault("arches", []).append((pid, x, z, d, "pointed" if pointed else "round"))
 
 
 def roof(m, st, cells, faces, yr0, wall, kind, rng, steps=2, off=None):
@@ -540,10 +611,12 @@ def test_block(st):
     return best
 
 
-def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aqueduct=None):
+def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aqueduct=None, styles=None):
     """P from gotic.plan, or from landmarks.plan_v2 (then the arcade, church and v2 furniture are built).
     `settings`: building and terrain settings over style.DEFAULT_BUILD (style.build_settings).
-    `wall`: None (no medieval wall, the default) or a dict over outer_wall.DEFAULTS ({} for the defaults)."""
+    `wall`: None (no medieval wall, the default) or a dict over outer_wall.DEFAULTS ({} for the defaults).
+    `styles`: None (every house from `settings`) or {"old_town": settings, "later_town": settings} (style.style_builds,
+    MSCAI-29): houses on plots in the Roman zone use old_town, the others later_town."""
     S = build_settings({"build": settings})        # unknown keys are an error
     st = P["state"]
     v2 = getattr(st, "v2", False)
@@ -572,8 +645,12 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     for pid, cells in groups(st.plots).items():
         if block is not None and st.block[tuple(cells[0])] != block:
             continue
-        m.stage = "roman houses" if core[tuple(cells[0])] else "medieval houses"
-        log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, S)
+        inside = bool(core[tuple(cells[0])])
+        m.stage = "roman houses" if inside else "medieval houses"
+        SP = S if not styles else styles["old_town" if inside else "later_town"]
+        if styles:
+            log.setdefault("house_style", {})[pid] = "old_town" if inside else "later_town"
+        log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, SP)
     m.stage = "street stairs and courtyards"
     if S["street_stairs"]:
         log["stairs"] = street_stairs(m, st, hs, area, log)

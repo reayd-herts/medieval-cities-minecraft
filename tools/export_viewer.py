@@ -139,9 +139,19 @@ def shape(name, data, below=None, mask=0):
     return [FULL]
 
 
-def colour(name, data):
+# MSCAI-29: the colour of a block is the mean of its Minecraft texture (generator/block_colours.json) where there is
+# one; COLOURS keeps the opacity, and the colour of the blocks the game tints (grass, leaves, water) or that are
+# mostly see-through or light sources drawn by hand
+HAND = {"grass", "leaves", "water", "glass_pane", "torch"}
+TEX = json.loads((ROOT / "generator" / "block_colours.json").read_text())["colours"]
+
+
+def colour(name, data, texture=True):
     c = COLOURS.get((name, data), COLOURS.get(name, FALLBACK))
-    return c if isinstance(c, tuple) else (c, 1.0)
+    hexc, op = c if isinstance(c, tuple) else (c, 1.0)
+    if texture and name not in HAND:
+        hexc = TEX.get(f"{name}:{data}", TEX.get(name, hexc))
+    return hexc, op
 
 
 def build_city(city, name, seed, scale="real"):

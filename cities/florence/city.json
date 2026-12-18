@@ -166,5 +166,260 @@
    "reservoir": true,
    "arch_spacing": 6
   }
+ },
+ "styles": {
+  "_source": "MSCAI-29: as Barcelona. Florence's old_town from its tower houses, rusticated stone and medieval palaces; later_town = the earlier targets.",
+  "old_town": {
+   "zone": "inside the Roman wall",
+   "photos": "09_facades (Via Torta 3 tower house, Torre degli Alberti), 12_materials (Palazzo Niccolini bugnato), 15_civic (Bargello, Palazzo Vecchio), 08_streets (Borgo San Jacopo)",
+   "palette_photos": [
+    "09_facades/Via_torta_3_casa-torre_01_0.jpg",
+    "09_facades/Torre_degli_alberti_fi_01.jpg",
+    "12_materials/Via_del_Proconsolo_5_Palazzo_Niccolini_bugnato_in_pietra_sotto_e_finta.jpg",
+    "15_civic/Palazzo_del_bargello_visto_da_piazza_san_firenze.jpg",
+    "08_streets/Streets_of_Florence_1103.jpg"
+   ],
+   "floors": {
+    "3": 0.4,
+    "4": 0.6
+   },
+   "build": {
+    "floors_range": [
+     3,
+     4
+    ],
+    "ground_floor": 6,
+    "storey": 4,
+    "bay": 4,
+    "balcony_chance": 0.1,
+    "balcony_share": [
+     0.1,
+     0.3
+    ],
+    "long_balcony": 0.0,
+    "shop": 0.2,
+    "shutters": 0.6,
+    "roof_steps": 1,
+    "door_arch": "round",
+    "window": "small",
+    "frames": true,
+    "string_course": true,
+    "roof_edge": "varied",
+    "window_skip": 0.15,
+    "pitched": 0.3,
+    "trim": [
+     "stonebrick",
+     0,
+     "stone_brick_stairs",
+     13
+    ]
+   },
+   "genome_bounds": {
+    "floors": [
+     3,
+     4
+    ],
+    "ground_floor": [
+     4,
+     6
+    ],
+    "bay": [
+     3,
+     6
+    ]
+   },
+   "house_targets": {
+    "ground_floor": 6,
+    "storey": 4,
+    "bay": 4,
+    "balcony_share": 0.05,
+    "long_balcony_share": 0.0,
+    "shop_share": 0.4,
+    "shutter_share": 0.6,
+    "distinct_floors": 0.6,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.35,
+    "arch_share": 0.8,
+    "floors": [
+     3,
+     4
+    ],
+    "window": "small"
+   },
+   "notes": {
+    "ground_floor": "tall stone ground floors with round arches (Via Torta 3, Torre degli Alberti, Palazzo Niccolini)",
+    "balcony_share": "no balconies on the tower houses or the Bargello; a wooden loggia at the top of the Torre degli Alberti",
+    "shutter_share": "shutters on the later floors of Via Torta 3; none on the Bargello",
+    "detail_share": "rusticated (bugnato) ground floors, stone frames and string courses (Palazzo Niccolini, Bargello); estimate",
+    "arch_share": "round-arched doors and shop openings (Torre degli Alberti, Via Torta 3)",
+    "floors": "tower houses of 3 to 5 storeys (Via Torta 3, Torre degli Alberti); 3 to 4 used; estimate"
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 5 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       39.1,
+       3.3,
+       9.9
+      ],
+      "share": 0.311,
+      "block": [
+       "stained_hardened_clay",
+       8
+      ],
+      "lab_distance": 10.7
+     },
+     {
+      "lab": [
+       55.5,
+       1.8,
+       3.9
+      ],
+      "share": 0.252,
+      "block": [
+       "stone",
+       5
+      ],
+      "lab_distance": 4.9
+     },
+     {
+      "lab": [
+       77.4,
+       -0.0,
+       9.6
+      ],
+      "share": 0.248,
+      "block": [
+       "stained_hardened_clay",
+       0
+      ],
+      "lab_distance": 9.9
+     },
+     {
+      "lab": [
+       68.0,
+       9.5,
+       41.7
+      ],
+      "share": 0.145,
+      "block": [
+       "stained_hardened_clay",
+       4
+      ],
+      "lab_distance": 17.5
+     },
+     {
+      "lab": [
+       53.1,
+       9.5,
+       -53.9
+      ],
+      "share": 0.044,
+      "block": [
+       "stone",
+       5
+      ],
+      "lab_distance": 54.3
+     }
+    ]
+   }
+  },
+  "later_town": {
+   "zone": "outside the Roman wall",
+   "photos": "the earlier targets' photographs (09_facades, 08_streets)",
+   "palette_photos": [
+    "09_facades/Maisons_Arno_Florence.jpg",
+    "09_facades/Via_Maggio_20_Casa_Ponsson_01_0.jpg",
+    "09_facades/Via_del_Corso_5_casa_Landini_01.jpg",
+    "09_facades/Piazza_di_Santo_Spirito_2_casa_01.jpg"
+   ],
+   "build": {},
+   "house_targets": {
+    "ground_floor": 6,
+    "storey": 4,
+    "bay": 3.5,
+    "balcony_share": 0.1,
+    "long_balcony_share": 0.15,
+    "shop_share": 0.6,
+    "shutter_share": 0.85,
+    "distinct_floors": 0.35,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.4,
+    "arch_share": 0.0
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 4 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       86.3,
+       0.2,
+       3.0
+      ],
+      "share": 0.278,
+      "block": [
+       "stone",
+       3
+      ],
+      "lab_distance": 10.5
+     },
+     {
+      "lab": [
+       65.3,
+       0.9,
+       9.3
+      ],
+      "share": 0.204,
+      "block": [
+       "stained_hardened_clay",
+       0
+      ],
+      "lab_distance": 13.0
+     },
+     {
+      "lab": [
+       43.9,
+       0.3,
+       3.1
+      ],
+      "share": 0.197,
+      "block": [
+       "stonebrick",
+       2
+      ],
+      "lab_distance": 6.5
+     },
+     {
+      "lab": [
+       76.3,
+       3.1,
+       28.8
+      ],
+      "share": 0.176,
+      "block": [
+       "sandstone",
+       0
+      ],
+      "lab_distance": 8.7
+     },
+     {
+      "lab": [
+       46.0,
+       3.1,
+       20.3
+      ],
+      "share": 0.146,
+      "block": [
+       "stained_hardened_clay",
+       8
+      ],
+      "lab_distance": 13.0
+     }
+    ]
+   }
+  }
  }
 }

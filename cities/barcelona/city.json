@@ -161,5 +161,275 @@
   "rhythm": 0.25,
   "features": 0.25,
   "light": 0.25
+ },
+ "styles": {
+  "_source": "MSCAI-29: two design sets at real scale (make_city --scale real): houses on plots inside the Roman wall zone use old_town, outside later_town. Compact builds ignore this section.",
+  "old_town": {
+   "zone": "inside the Roman wall",
+   "photos": "07_roman_remains, 08_streets (Carrer de la Pietat, Baixada de Santa Eulalia, Carrer de l'Ave Maria), 11_roofs, 13_cathedral, 14_churches, 15_civic (Palau Reial Major)",
+   "palette_photos": [
+    "08_streets/Carrer_del_la_Pietat_El_Barri_G_tic_Barcelona_Catalunya_Spain_-_panora.jpg",
+    "15_civic/Palau_Reial_Major_2574.jpg",
+    "14_churches/009_Esgl_sia_de_Santa_Anna_Barcelona_.jpg",
+    "13_cathedral/Gothic_Quarter_Barcelona_Spain_-_panoramio_6_.jpg",
+    "14_churches/008_Esgl_sia_dels_Sants_Just_i_Pastor_pl._Sant_Just_Barcelona_.jpg",
+    "08_streets/249_Baixada_de_Santa_Eul_lia_Barcelona_al_fons_el_carrer_dels_Banys_No.jpg"
+   ],
+   "floors": {
+    "3": 0.45,
+    "4": 0.55
+   },
+   "build": {
+    "floors_range": [
+     3,
+     4
+    ],
+    "ground_floor": 5,
+    "storey": 4,
+    "bay": 4,
+    "balcony_chance": 0.2,
+    "balcony_share": [
+     0.1,
+     0.3
+    ],
+    "long_balcony": 0.0,
+    "shop": 0.2,
+    "shutters": 0.0,
+    "roof_steps": 1,
+    "door_arch": "round",
+    "window": "small",
+    "frames": true,
+    "string_course": true,
+    "roof_edge": "varied",
+    "window_skip": 0.15,
+    "pitched": 0.3,
+    "trim": [
+     "stonebrick",
+     0,
+     "stone_brick_stairs",
+     13
+    ]
+   },
+   "genome_bounds": {
+    "floors": [
+     3,
+     4
+    ],
+    "ground_floor": [
+     4,
+     6
+    ],
+    "bay": [
+     3,
+     6
+    ]
+   },
+   "house_targets": {
+    "ground_floor": 4.5,
+    "storey": 4,
+    "bay": 4,
+    "balcony_share": 0.1,
+    "long_balcony_share": 0.05,
+    "shop_share": 0.2,
+    "shutter_share": 0.1,
+    "distinct_floors": 0.7,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.35,
+    "arch_share": 0.8,
+    "floors": [
+     3,
+     4
+    ],
+    "window": "small"
+   },
+   "notes": {
+    "ground_floor": "ground floors about 4 to 5 m under the first string course (Palau Reial Major; Casa dels Canonges, Carrer de la Pietat)",
+    "storey": "upper storeys about 4 m between window rows (Palau Reial Major side wing; Carrer de la Pietat)",
+    "bay": "few windows, about one every 3 to 5 m, not in strict columns (Carrer de la Pietat; Palau Reial Major side wing)",
+    "balcony_share": "few iron balconies: one on the Casa dels Canonges (Pietat), none on Palau Reial Major, Santa Anna or the cathedral side; some in Baixada de Santa Eulalia",
+    "long_balcony_share": "none seen along a whole front in the old-town photographs",
+    "shop_share": "plain doors and barred windows on the stone buildings; shops only in the lanes (Baixada de Santa Eulalia, Carrer de l'Ave Maria)",
+    "shutter_share": "no shutters on the stone buildings (Pietat, Palau Reial Major, cathedral side)",
+    "distinct_floors": "windows differ from floor to floor (Palau Reial Major, Casa dels Canonges)",
+    "detail_share": "a sill and a lintel per window (about 2 of the 16 cells of a 4 x 4 bay) and a string course or cornice at every floor line (1 row in 4): about 35% of façade cells (Pietat, Palau Reial Major); estimate, not measured",
+    "arch_share": "round or pointed arched doorways (Santa Anna, Palau Reial Major, the cathedral's side door on Carrer del Bisbe, Sants Just)",
+    "floors": "3 to 4 storeys (Palau Reial Major without its tower; Casa dels Canonges; the lanes in 08_streets); estimate",
+    "window": "small, irregular windows (about 1 x 1.5 m) in ashlar walls (Pietat, Palau Reial Major, cathedral side)",
+    "roof": "flatter tiled roofs and roof terraces (11_roofs: both views from the cathedral roof)"
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 6 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       38.6,
+       3.0,
+       7.0
+      ],
+      "share": 0.368,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 8.8
+     },
+     {
+      "lab": [
+       55.8,
+       2.1,
+       6.7
+      ],
+      "share": 0.329,
+      "block": [
+       "stone",
+       6
+      ],
+      "lab_distance": 7.4
+     },
+     {
+      "lab": [
+       71.8,
+       4.8,
+       17.3
+      ],
+      "share": 0.164,
+      "block": [
+       "stained_hardened_clay",
+       0
+      ],
+      "lab_distance": 6.7
+     },
+     {
+      "lab": [
+       88.0,
+       -0.5,
+       -3.4
+      ],
+      "share": 0.125,
+      "block": [
+       "stone",
+       3
+      ],
+      "lab_distance": 12.0
+     },
+     {
+      "lab": [
+       52.0,
+       9.0,
+       -41.5
+      ],
+      "share": 0.014,
+      "block": [
+       "stone",
+       5
+      ],
+      "lab_distance": 42.1
+     }
+    ]
+   }
+  },
+  "later_town": {
+   "zone": "outside the Roman wall",
+   "photos": "09_facades (five photographs) and 10_ground_floors (Banys Nous / Palla)",
+   "palette_photos": [
+    "09_facades/059_Pla_a_de_Sant_Jaume_Barcelona_al_fons_el_carrer_de_la_Llibreteria.jpg",
+    "09_facades/018_Estelada_a_la_pla_a_Reial_Barcelona_.jpg",
+    "09_facades/Ruas_de_Barcelona_-_panoramio.jpg",
+    "09_facades/Barcelona-Ciutat_Vella_huizenblok_aan_het_Pla_a_de_91_2026-08-28_10.26.jpg",
+    "09_facades/Pla_a_de_Sant_Just.jpg",
+    "10_ground_floors/773_Conflu_ncia_dels_carrers_dels_Banys_Nous_i_de_la_Palla_Barcelona_i.jpg"
+   ],
+   "build": {},
+   "house_targets": {
+    "ground_floor": 5.5,
+    "storey": 4,
+    "bay": 3,
+    "balcony_share": 0.85,
+    "long_balcony_share": 0.3,
+    "shop_share": 0.8,
+    "shutter_share": 0.6,
+    "distinct_floors": 0.5,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.4,
+    "arch_share": 0.0
+   },
+   "notes": {
+    "targets": "the earlier Barcelona house_targets (by eye from the five photographs of 09_facades)",
+    "detail_share": "as the old town plus iron balcony railings and mouldings (Placa de Sant Just, Placa de Sant Jaume): about 40%; estimate, not measured",
+    "arch_share": "square-headed doors and shop fronts (09_facades, 10_ground_floors)"
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 6 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       40.9,
+       3.6,
+       5.3
+      ],
+      "share": 0.375,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 8.2
+     },
+     {
+      "lab": [
+       53.8,
+       7.5,
+       16.7
+      ],
+      "share": 0.253,
+      "block": [
+       "stained_hardened_clay",
+       8
+      ],
+      "lab_distance": 9.9
+     },
+     {
+      "lab": [
+       78.8,
+       -0.3,
+       1.5
+      ],
+      "share": 0.203,
+      "block": [
+       "stone",
+       3
+      ],
+      "lab_distance": 3.2
+     },
+     {
+      "lab": [
+       79.3,
+       4.0,
+       18.1
+      ],
+      "share": 0.127,
+      "block": [
+       "stained_hardened_clay",
+       0
+      ],
+      "lab_distance": 8.4
+     },
+     {
+      "lab": [
+       47.2,
+       1.6,
+       -40.7
+      ],
+      "share": 0.042,
+      "block": [
+       "stonebrick",
+       2
+      ],
+      "lab_distance": 40.8
+     }
+    ]
+   }
+  }
  }
 }

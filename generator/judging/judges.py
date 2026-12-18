@@ -19,6 +19,8 @@ the quality judges times score/10 of each gate judge (door, walk, earth).
 import math
 from typing import Protocol
 
+import numpy as np
+
 from gotic_build import bays, door_reach, runs
 from gotic_furniture import walkable
 
@@ -307,3 +309,180 @@ def mean_score(results, weights=None):
     if tot <= 0:
         return math.nan
     return round(gate * sum(w[k] * results[k]["score"] for k in w) / tot, 3)
+
+
+# ---------------------------------------------------------------- panel v2 (MSCAI-29)
+# New judges after the person's first ratings ("windows and balconies too simple, colours too saturated, scale off"):
+#   ColourJudge    Lab distance of the façade's block colours (texture averages, area-weighted) from the style's
+#                  photo palette (targets "palette_lab", block_colours.py)
+#   DetailJudge    share of façade cells with a partial block (frames, sills, cornices, string courses, railings)
+#                  against the style's target share
+#   OldTownJudge   old_town houses only: storeys, balcony share, an arched doorway and small windows against the
+#                  old-town targets (None for other styles)
+# panel("v2") = the default panel plus these three; the default panel is unchanged.
+
+PARTIAL = ("_slab", "_stairs", "_wall", "_fence", "trapdoor", "iron_bars")
+SEE_THROUGH = {"air", "glass_pane", "iron_bars", "dark_oak_door", "torch", "trapdoor", "stained_glass_pane"}
+AREA = {"slab": 0.5, "stairs": 0.75}
+
+
+def partial(name):
+    return name.endswith(PARTIAL[:4]) and not name.startswith("double_") or name in PARTIAL[4:]
+
+
+def facade_cells(e):
+    """(x, y, z, d) for every cell of the street façade plane, from the ground floor to the roof line."""
+    top = e.floors[-1] + e.storey if len(e.floors) > 1 else e.base + e.gf
+    return [(x, y + offset(e, x, z), z, d) for (x, z), d in e.fronts for y in range(e.base + 1, top + 1)]
+
+
+class ColourJudge:
+    name = "colour"
+
+    def score(self, e):
+        from block_colours import lab_of
+        pal = e.targets.get("palette_lab")
+        if not pal:
+            return result(None, "no photo palette for this style")
+        P = np.array(pal, dtype=float)
+        tot = dist = 0.0
+        for x, y, z, d in facade_cells(e):
+            nm, data = e.m.blocks.get((x, y, z), ("air", 0))
+            if nm == "air":                                    # a reveal: the block set back behind it
+                nm, data = e.m.blocks.get((x - d[0], y, z - d[1]), ("air", 0))
+            if nm in SEE_THROUGH:
+                continue
+            lab = lab_of(nm, data)
+            if lab is None:
+                continue
+            w = AREA["slab"] if nm.endswith("_slab") and not nm.startswith("double_") else \
+                AREA["stairs"] if nm.endswith("_stairs") else 1.0
+            tot += w
+            dist += w * float(np.sqrt(((P - lab) ** 2).sum(1)).min())
+        if not tot:
+            return result(None, "no façade blocks")
+        mean = dist / tot
+        return result(10 * near(mean, 0, 15), f"façade colours {mean:.1f} Lab units from the nearest photo colour "
+                      f"(area-weighted over {tot:.0f} cells)")
+
+
+class DetailJudge:
+    name = "detail"
+
+    def score(self, e):
+        cells = facade_cells(e)
+        if not cells:
+            return result(None, "no street façade")
+        n = 0
+        for x, y, z, d in cells:
+            here = e.m.blocks.get((x, y, z), ("air", 0))[0]
+            out = e.m.blocks.get((x + d[0], y, z + d[1]), ("air", 0))[0]
+            n += (partial(here) and here != "iron_bars") or partial(out)   # bars in a window are not detail
+        share = n / len(cells)
+        t = e.targets.get("detail_share", 0.35)
+        return result(10 * near(share, t, 0.12), f"{share:.0%} of façade cells with a partial block (frames, sills, "
+                      f"cornices, string courses, railings; target {t:.0%})")
+
+
+class OldTownJudge:
+    name = "old_town"
+
+    def score(self, e):
+        if e.style != "old_town":
+            return result(None, "not an old-town house")
+        t = e.targets
+        lo, hi = t.get("floors", (3, 4))
+        F = len(e.floors)
+        parts = [near(max(lo - F, F - hi, 0), 0, 1.0)]
+        floors, _ = facade(e)
+        wins = [b for row in floors for w, b, _ in row if w]
+        share = sum(wins) / len(wins) if wins else 0.0
+        parts.append(near(share, t.get("balcony_share", 0.1), 0.15))
+        arch = any(a[0] == e.pid for a in e.m.log.get("arches", []))
+        parts.append(binary(arch, t.get("arch_share", 0.8)))
+        # small windows: the bottom row of the opening (y + 1) is wall, not glass or a railing
+        small = [all(block(e.m, a, y0 + offset(e, x, z) + 1, b) not in WINDOW for a, b in ((x, z), (x - d[0], z - d[1])))
+                 for y0, row in zip(e.floors[1:], floors) for ((x, z), d), (w, bal, _) in zip(e.fronts, row)
+                 if w and not bal]
+        want = t.get("window") == "small"
+        if small:
+            parts.append(near(sum(small) / len(small), 1.0 if want else 0.0, 0.3))
+        return result(10 * sum(parts) / len(parts),
+                      f"{F} floors (target {lo}-{hi}); balconies on {share:.0%} of upper windows (target "
+                      f"{t.get('balcony_share', 0.1):.0%}); arched doorway {'yes' if arch else 'no'}; "
+                      f"small windows {sum(small)}/{len(small)}")
+
+
+def panel_v2(vision=None):
+    return panel(vision) + [ColourJudge(), DetailJudge(), OldTownJudge()]
+
+
+PANELS = {"default": panel, "v2": panel_v2}
+
+
+def get_panel(name="default", vision=None):
+    """A judging panel by name: "default" (unchanged since MSCAI-23) or "v2" (MSCAI-29)."""
+    return PANELS[name](vision)
+
+
+# ---------------------------------------------------------------- element judges (MSCAI-29)
+# Each scores one element from its measures (real_scale.py, the aqueduct's build log), 0-10, smooth in the
+# distance from a target, for the element reports and future element loops.
+
+class SquareJudge:
+    """Flat (one paving height), rectangular, area within the city's measured square quantiles.
+    e: area (cells = m2), rect (area / bounding rectangle), flat (height range of the paving), quantiles."""
+
+    name = "square"
+
+    def score(self, e):
+        q = e.quantiles
+        lo, hi = q[0], q[-1]
+        out = 0.0 if lo <= e.area <= hi else math.log(lo / e.area if e.area < lo else e.area / hi)
+        parts = [near(e.flat, 0, 1.0), near(e.rect, 1.0, 0.1), near(out, 0, 0.5)]
+        return result(10 * sum(parts) / 3, f"{e.area} m2 (measured {lo:g}-{hi:g}); rectangularity {e.rect:.2f}; "
+                      f"paving height range {e.flat:g}")
+
+
+class BridgeJudge:
+    """Straight (fills its bounding rectangle, no wider than a street), arched (one arch per arch_span metres of
+    span), with parapets. e: fill, width, span, arches, parapet (bool), arch_span (default 12)."""
+
+    name = "bridge"
+
+    def score(self, e):
+        need = max(1, e.span / getattr(e, "arch_span", 12))
+        parts = [near(min(e.fill, 1.0), 1.0, 0.25) * (1.0 if e.width <= 8 else near(e.width, 8, 2)),
+                 min(1.0, e.arches / need), 1.0 if e.parapet else 0.0]
+        return result(10 * sum(parts) / 3, f"fill {e.fill:.2f}, width {e.width}; {e.arches} arches for a span of "
+                      f"{e.span} (want {need:.0f}); parapets {'yes' if e.parapet else 'no'}")
+
+
+class WallJudge:
+    """A continuous wall walk on all four sides, towers at the target spacing and height.
+    e: walk_largest_share, walk_sides, tower_spacing, tower_h; targets tower_every, tower_h."""
+
+    name = "wall"
+
+    def score(self, e):
+        parts = [e.walk_largest_share, e.walk_sides / 4,
+                 near(math.log(max(e.tower_spacing, 1) / e.target_every), 0, 0.3), near(e.tower_h, e.target_h, 3)]
+        return result(10 * sum(parts) / 4, f"walk {e.walk_largest_share:.0%} in one piece on {e.walk_sides} sides; "
+                      f"towers every {e.tower_spacing:g} m (target {e.target_every:g}), {e.tower_h} high "
+                      f"(target {e.target_h})")
+
+
+class AqueductJudge:
+    """Built, with an arcade high and long enough, and a visible source (reservoir or spring head).
+    e: status, arcade_height_median, arcade_cells, length, source (bool); targets height, length."""
+
+    name = "aqueduct"
+
+    def score(self, e):
+        if e.status != "ok":
+            return result(0, f"aqueduct not built ({e.status})")
+        parts = [min(1.0, e.arcade_height_median / e.target_height), min(1.0, e.arcade_cells / max(1, e.target_arcade)),
+                 min(1.0, e.length / e.target_length), 1.0 if e.source else 0.0]
+        return result(10 * sum(parts) / 4, f"arcade {e.arcade_cells} cells, median height {e.arcade_height_median} "
+                      f"(target {e.target_height}); length {e.length} (target {e.target_length}); source "
+                      f"{'visible' if e.source else 'not visible'}")

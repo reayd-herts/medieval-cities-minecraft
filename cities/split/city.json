@@ -165,5 +165,40 @@
    "reservoir": true,
    "arch_spacing": 6
   }
+ },
+ "styles": {
+  "_source": "MSCAI-29: held-out city; no Split photograph is used for tuning, so both sets are the current targets and the current house (no palette).",
+  "old_town": {
+   "zone": "inside the Roman wall",
+   "build": {},
+   "house_targets": {
+    "ground_floor": 4.5,
+    "storey": 3.5,
+    "bay": 4,
+    "balcony_share": 0.05,
+    "long_balcony_share": 0.0,
+    "shop_share": 0.7,
+    "shutter_share": 0.9,
+    "distinct_floors": 0.6,
+    "lit_level": 8,
+    "lamp_spacing_min": 4
+   }
+  },
+  "later_town": {
+   "zone": "outside the Roman wall",
+   "build": {},
+   "house_targets": {
+    "ground_floor": 4.5,
+    "storey": 3.5,
+    "bay": 4,
+    "balcony_share": 0.05,
+    "long_balcony_share": 0.0,
+    "shop_share": 0.7,
+    "shutter_share": 0.9,
+    "distinct_floors": 0.6,
+    "lit_level": 8,
+    "lamp_spacing_min": 4
+   }
+  }
  }
 }

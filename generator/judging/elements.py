@@ -41,6 +41,29 @@ GENES = {
 }
 
 
+# MSCAI-29: the v2 genome adds the old-town and detail settings (style.DEFAULT_BUILD) and the wall block, an index
+# into the style's photo palette. GENES is unchanged, so saved genomes still build; a v2 gene missing from a genome
+# takes the style's setting (settings(genome, base)).
+GENES_V2 = {**GENES,
+            "door_arch": ("choice", ("none", "round", "pointed")),
+            "window": ("choice", ("tall", "small")),
+            "frames": ("bool",),
+            "string_course": ("bool",),
+            "roof_edge": ("choice", ("cornice", "eaves", "plain", "varied")),
+            "window_skip": ("float", 0.0, 0.5),
+            "material": ("int", 0, 3)}
+V2_KEYS = ("door_arch", "window", "frames", "string_course", "roof_edge", "window_skip")
+
+
+def genes_for(style=None):
+    """The v2 gene table with a style's "genome_bounds" ({gene: [lo, hi]}) over the int and float ranges."""
+    g = dict(GENES_V2)
+    for k, (lo, hi) in ((style or {}).get("genome_bounds") or {}).items():
+        if k in g and g[k][0] in ("int", "float"):
+            g[k] = (g[k][0], lo, hi)
+    return g
+
+
 class GenomeRNG:
     """numpy Generator stand-in: the trim draw comes from the genome, every other draw from `seed`."""
 
@@ -55,22 +78,29 @@ class GenomeRNG:
         return getattr(self._rng, name)
 
 
-def settings(genome):
-    """building()'s settings for one house: DEFAULT_BUILD with the genome over it, every share 0 or 1."""
+def settings(genome, base=None, palette=None):
+    """building()'s settings for one house: `base` (DEFAULT_BUILD, or a style's build settings) with the genome over
+    it, every share 0 or 1. v2 genes missing from the genome keep base's value; "material" picks the wall block
+    from `palette` (the style's photo palette blocks)."""
+    base = base or DEFAULT_BUILD
     b = float(genome["balcony"])
     on = lambda k: 1.0 if genome[k] else 0.0  # noqa: E731
-    return {**DEFAULT_BUILD, **{k: genome[k] for k in ("ground_floor", "storey", "bay", "lamp_every", "roof_steps",
-                                                       "plot_levels", "foundation")},
-            "balcony_chance": 1.0 if b > 0 else 0.0, "balcony_share": (b, b),
-            "long_balcony": on("long_balcony"), "shop": on("shop"), "shutters": on("shutters")}
+    out = {**base, **{k: genome[k] for k in ("ground_floor", "storey", "bay", "lamp_every", "roof_steps",
+                                              "plot_levels", "foundation")},
+           "balcony_chance": 1.0 if b > 0 else 0.0, "balcony_share": (b, b),
+           "long_balcony": on("long_balcony"), "shop": on("shop"), "shutters": on("shutters")}
+    out.update({k: genome[k] for k in V2_KEYS if k in genome})
+    if palette and "material" in genome:
+        out["materials"] = [palette[int(genome["material"]) % len(palette)]]
+    return out
 
 
 def floor_range(prof):
     return min(prof.floors), max(prof.floors)
 
 
-def bounds(k, prof):
-    kind, *r = GENES[k]
+def bounds(k, prof, genes=None):
+    kind, *r = (genes or GENES)[k]
     return floor_range(prof) if k == "floors" else r
 
 
@@ -85,10 +115,22 @@ def default_genome(ctx):
             "foundation": D["foundation"]}
 
 
-def random_genome(rng, prof):
+def default_genome_v2(ctx):
+    """The house the style's build settings (ctx.build) describe: as default_genome, with the v2 genes and the
+    first palette block."""
+    D = ctx.build or DEFAULT_BUILD
+    g = {"floors": int(ctx.info["floors"]), "ground_floor": D["ground_floor"], "storey": D["storey"],
+         "bay": D["bay"], "balcony": round(sum(D["balcony_share"]) / 2, 2) if D["balcony_chance"] > 0.5 else 0.0,
+         "long_balcony": D["long_balcony"] > 0.5, "shop": D["shop"] > 0.5, "shutters": D["shutters"] > 0.5,
+         "trim": 0, "lamp_every": D["lamp_every"], "roof_steps": D["roof_steps"], "plot_levels": D["plot_levels"],
+         "foundation": D["foundation"], **{k: D[k] for k in V2_KEYS}, "material": 0}
+    return g
+
+
+def random_genome(rng, prof, genes=None):
     """Every gene uniform in its range, except floors (the city's real floor distribution)."""
     g = {}
-    for k, (kind, *r) in GENES.items():
+    for k, (kind, *r) in (genes or GENES).items():
         if k == "floors":
             fl = list(prof.floors)
             p = np.array([prof.floors[f] for f in fl], dtype=float)
@@ -104,18 +146,19 @@ def random_genome(rng, prof):
     return g
 
 
-def clean(genome, prof):
+def clean(genome, prof, genes=None):
     """Validate and clip a proposed genome (e.g. from a language model); raises on missing keys."""
     g = {}
-    for k, (kind, *_) in GENES.items():
+    genes = genes or GENES
+    for k, (kind, *_) in genes.items():
         v = genome[k]
         if kind in ("int", "float"):
-            lo, hi = bounds(k, prof)
+            lo, hi = bounds(k, prof, genes)
             g[k] = min(max(int(v), lo), hi) if kind == "int" else round(min(max(float(v), lo), hi), 2)
         elif kind == "bool":
             g[k] = bool(v)
         else:
-            opts = GENES[k][1]
+            opts = genes[k][1]
             g[k] = v if v in opts else opts[0]
     return g
 
@@ -130,10 +173,11 @@ def street_fronts(st, cells):
                   and net[x + d[0], z + d[1]])
 
 
-def plot_context(st, pid=None, prof=None, photos=(), targets=None, margin=6):
+def plot_context(st, pid=None, prof=None, photos=(), targets=None, margin=6, style=None, build=None, palette=None):
     """What every house build on one plot shares. pid None: a typical plot, the one whose street frontage is
     closest to the top of the city's frontage range (lowest id on a tie). `targets`: the city pack's
-    "house_targets" (what the judges compare a house with)."""
+    "house_targets" (what the judges compare a house with). MSCAI-29: `style` ("old_town" / "later_town"), its build
+    settings `build` (style.style_builds; the planned floors are clipped to its floors_range) and its palette blocks."""
     plots = groups(st.plots)
     if pid is None:
         top = max(prof.frontage) if prof is not None else 8
@@ -144,9 +188,12 @@ def plot_context(st, pid=None, prof=None, photos=(), targets=None, margin=6):
     area = np.zeros(st.plots.shape, dtype=bool)
     area[lo[0]:hi[0], lo[1]:hi[1]] = True
     info = next(p for p in st.placed if p["type"] == "plot" and p["id"] == pid)
-    return SimpleNamespace(st=st, hs=street_heights(st), pid=int(pid), cells=cells, info=info, area=area,
+    if build and build.get("floors_range"):
+        lo, hi = build["floors_range"]
+        info = dict(info, floors=int(min(max(info["floors"], lo), hi)))
+    return SimpleNamespace(st=st, hs=street_heights(st, (), build), pid=int(pid), cells=cells, info=info, area=area,
                            profile=prof, photos=list(photos), fronts=street_fronts(st, cells),
-                           targets=dict(targets or {}))
+                           targets=dict(targets or {}), style=style, build=build, palette=list(palette or []))
 
 
 def build_house(ctx, genome, seed=0):
@@ -156,7 +203,9 @@ def build_house(ctx, genome, seed=0):
     pave(m, st, ctx.hs, ctx.area)
     log = {"doors": [], "balconies": [], "balcony_cells": set(), "balcony_fronts": set(), "base": {}, "style": {}}
     info = dict(ctx.info, floors=int(genome["floors"]))
-    S = settings(genome)
+    S = settings(genome, getattr(ctx, "build", None), getattr(ctx, "palette", None))
+    if S.get("floors_range"):
+        info["floors"] = int(min(max(info["floors"], S["floors_range"][0]), S["floors_range"][1]))
     base = building(m, st, ctx.pid, ctx.cells, info, ctx.hs, GenomeRNG(genome, seed), log, S)
     log["base"][ctx.pid] = base
     m.log, m.hs = log, ctx.hs
@@ -165,7 +214,7 @@ def build_house(ctx, genome, seed=0):
                            area=ctx.area, fronts=ctx.fronts, profile=ctx.profile, genome=dict(genome),
                            base=base, settings=S, gf=S["ground_floor"], storey=S["storey"],
                            floors=[base] + [base + S["ground_floor"] + S["storey"] * k for k in range(F - 1)],
-                           photos=ctx.photos, renders=[], targets=ctx.targets)
+                           photos=ctx.photos, renders=[], targets=ctx.targets, style=getattr(ctx, "style", None))
 
 
 def toy_state(size=32, front=8, depth=12, street=5):

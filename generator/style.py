@@ -33,6 +33,18 @@ DEFAULT_BUILD = {
     "wall_style": "block",        # "real": walk, parapets, tower rooms and gate stairs (real_scale.roman_wall). Likeness
     "flat_squares": False,        # each square paved at one height, steps where it meets higher street. Likeness
     "bridge_style": "flat",       # "arch": straight stone arch bridges with parapets (real_scale.bridges). Likeness
+    # two design sets (MSCAI-29: the pack's "styles", old_town inside the Roman wall, later_town outside); the
+    # defaults give the house as before, and draw nothing from the build's random stream
+    "floors_range": None,         # (lo, hi): the planned floors clipped to this range (old town 3-4). Likeness
+    "materials": None,            # [[name, data], ...]: wall blocks (the style's photo palette), one per house. Likeness
+    "trim": None,                 # [name, data, cornice stairs, slab data]: trim over the drawn TRIMS entry. Likeness
+    "pitched": None,              # share of pitched roofs over the plan's choice (None: the plan's). Likeness
+    "door_arch": "none",          # "round" / "pointed": a 3-wide arched doorway of stairs and a keystone. Likeness
+    "window": "tall",             # "small": upper windows 1.5 m (glass over a sill) instead of French windows. Likeness
+    "frames": False,              # sill (bottom slab) and lintel (top slab) inside each window reveal. Likeness, Aesthetics
+    "string_course": False,       # a stone slab band along the street front at every upper floor line. Likeness
+    "roof_edge": "cornice",       # "eaves" (slab), "plain" (none) or "varied" (one of the three per house). Likeness
+    "window_skip": 0.0,           # share of upper window positions left as wall (irregular façades). Likeness
     # houses on slopes (MSCAI-22)
     "plot_levels": 1,             # 1 = level the plot to one height; 2-3 = terraces along the slope. Adaptability
     "foundation": "cut_fill",     # "cut_fill" = dirt fill under the floor; "plinth" = stone walls, no fill. Adaptability
@@ -50,4 +62,34 @@ def build_settings(profile=None):
     s = {**DEFAULT_BUILD, **over}
     assert s["plot_levels"] in (1, 2, 3) and s["foundation"] in ("cut_fill", "plinth"), s
     assert s["wall_style"] in ("block", "real") and s["bridge_style"] in ("flat", "arch"), s
+    assert s["door_arch"] in ("none", "round", "pointed") and s["window"] in ("tall", "small"), s
+    assert s["roof_edge"] in ("cornice", "eaves", "plain", "varied"), s
     return s
+
+
+STYLES = ("old_town", "later_town")
+
+
+def palette_blocks(sty, min_share=0.1, max_dist=20.0):
+    """The wall blocks of a style's photo palette (block_colours.py): clusters of at least min_share of the façade
+    pixels whose nearest block is within max_dist in Lab (the sky that slips through the mask is left out)."""
+    out = []
+    for c in ((sty.get("palette") or {}).get("colours") or []):
+        if c["share"] >= min_share and c["lab_distance"] <= max_dist and c["block"] not in out:
+            out.append(c["block"])
+    return out
+
+
+def style_builds(C):
+    """MSCAI-29: {style: build settings} for a loaded pack (citypack.load): the pack's build, then the style's
+    "build", then its palette as the wall "materials" (unless the style names its own). {} without "styles"."""
+    out = {}
+    for name in STYLES:
+        sty = (C.get("styles") or {}).get(name)
+        if not isinstance(sty, dict):
+            continue
+        b = {**(C.get("build") or {}), **(sty.get("build") or {})}
+        if "materials" not in b and palette_blocks(sty):
+            b["materials"] = palette_blocks(sty)
+        out[name] = build_settings({"build": b})
+    return out

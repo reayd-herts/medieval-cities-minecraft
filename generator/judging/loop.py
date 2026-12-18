@@ -47,8 +47,8 @@ FIELDS = ["city", "map", "plan_seed", "plot", "seed", "operator", "generation", 
 class RandomMutation:
     name = "random"
 
-    def __init__(self, rate=0.3):
-        self.rate = rate
+    def __init__(self, rate=0.3, genes=None):
+        self.rate, self.genes = rate, genes or GENES
 
     def propose(self, parents, n, rng, prof):
         """parents: [(genome, score, results)] best first. Returns n child genomes."""
@@ -60,17 +60,18 @@ class RandomMutation:
             for k in g:
                 if rng.random() >= self.rate:
                     continue
-                kind = GENES[k][0]
+                kind = self.genes[k][0]
                 if kind == "float":
-                    g[k] = float(np.clip(g[k] + rng.normal(0, 0.2), 0, 1))
+                    lo, hi = bounds(k, prof, self.genes)
+                    g[k] = float(np.clip(g[k] + rng.normal(0, 0.2), lo, hi))
                 elif kind == "int":
-                    lo, hi = bounds(k, prof)
+                    lo, hi = bounds(k, prof, self.genes)
                     g[k] = int(np.clip(g[k] + rng.choice([-1, 1]), lo, hi))
                 elif kind == "bool":
                     g[k] = not g[k]
                 else:
-                    g[k] = GENES[k][1][int(rng.integers(len(GENES[k][1])))]
-            out.append(clean(g, prof))
+                    g[k] = self.genes[k][1][int(rng.integers(len(self.genes[k][1])))]
+            out.append(clean(g, prof, self.genes))
         return out
 
 
@@ -124,19 +125,20 @@ def evaluate_plots(ctxs, g, judges=None, build_seed=0, weights=None):
 
 
 def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2, out=OUT, tags=None,
-        build_seed=0, weights=None):
+        build_seed=0, weights=None, genes=None, start=None):
     """Returns the rows written. weights: the panel's quality-judge weights (judges.mean_score); None: equal. ctx: one plot context, or a list of them (fitness = evaluate_plots).
     `seed` drives the search; every house is built with `build_seed`, so a
     genome's score is the same in every run and generation, and the elites carried over mean the best score
-    never falls."""
+    never falls. MSCAI-29: `genes` (elements.GENES_V2 or genes_for(style)) and `start` (the starting genome
+    function, default elements.default_genome) for the v2 search; the defaults give the search as before."""
     rng = np.random.default_rng(seed)
-    operator = operator or RandomMutation()
+    operator = operator or RandomMutation(genes=genes)
     judges = judges or panel()
     many = isinstance(ctx, (list, tuple))
     one = ctx[0] if many else ctx
     ev = (lambda c, g: evaluate_plots(c, g, judges, build_seed, weights)) if many else \
         (lambda c, g: evaluate(c, g, judges, build_seed, weights))
-    base = ev(ctx, default_genome(one))[0]
+    base = ev(ctx, (start or default_genome)(one))[0]
     cache = {}
 
     def score(g):
@@ -145,7 +147,7 @@ def run(ctx, generations=5, pop=8, seed=0, operator=None, judges=None, elites=2,
             cache[key] = ev(ctx, g)
         return cache[key]
 
-    population = [random_genome(rng, one.profile) for _ in range(pop)]
+    population = [random_genome(rng, one.profile, genes) for _ in range(pop)]
     rows = []
     for gen in range(generations):
         scored = sorted(((g, *score(g)) for g in population), key=lambda t: -t[1])

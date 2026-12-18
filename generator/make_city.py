@@ -34,7 +34,7 @@ from build import save
 from city import check as check_plan, image, plan
 from city_build import for_build
 from gotic_build import build, check
-from style import build_settings
+from style import build_settings, style_builds
 
 HERE = Path(__file__).resolve().parent
 
@@ -59,7 +59,8 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"
         import aqueduct
         from gotic_build import street_heights
         P = aqueduct.prepare(P, aqs, street_heights(P["state"], (), build_settings({"build": C.get("build")})))
-    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs)
+    styles = style_builds(C) if scale == "real" else None      # MSCAI-29: two design sets, real scale only
+    m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs, styles=styles)
     st = P["state"]
     check(m, st)
     from gotic_stats import label
