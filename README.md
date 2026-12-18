@@ -27,7 +27,6 @@ MSc Artificial Intelligence, University of Hertfordshire, module 7WCM2001 (Artif
 | `docs/` | the assignment brief and rubric, design notes |
 | `docs/architecture.md` | how the generator works: pipeline, algorithms, every module, dependency diagram, frozen files, planned parts |
 | `requirements.txt`, `requirements-amulet.txt` | main environment (Python 3.11) and world-writing environment (Python 3.8, Amulet) |
-| `.claude/skills/` | working rules: `city-dev` (code) and `city-report` (report) |
 
 ## How to run
 
@@ -45,7 +44,7 @@ Writing a Minecraft world needs a second environment (Python 3.8, `pip install -
 
 ## Working rules
 
-Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must pass before every commit. Work is tracked in Jira (project MSCAI). See `.claude/skills/city-dev/SKILL.md`.
+Everything is in Git and pushed to GitHub. `ruff check .` and `pytest -q` must pass before every commit. Work is tracked in Jira (project MSCAI).
 
 ## Licences
 

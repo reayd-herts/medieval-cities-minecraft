@@ -28,7 +28,9 @@ generator/images/
 # the global gitignore drops results/; the generator's recorded results belong in Git
 !generator/results/
 !results/
-!.claude/
-.claude/*
-!.claude/skills/
+
+
 docs/img/*.full.png
+
+# Claude Code skills and settings: kept locally, not published
+.claude/
