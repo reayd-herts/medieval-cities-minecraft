@@ -11,7 +11,7 @@ def test_packs_load():
         assert C["name"] == c and len(C["centre"]) == 2 and isinstance(C["build"], dict)
         assert C["outer_wall"] == {"enabled": False}                           # MSCAI-11: Roman first, no outer wall
         # MSCAI-20: the aqueduct serves the Roman town (split's pack is being filled in by another branch)
-        assert C["aqueduct"] in ([{"town": "roman"}] if c != "split" else [{}, {"town": "roman"}])
+        assert C["aqueduct"].get("town", "roman") == "roman" and C["aqueduct"].get("source_distance") == 60
         assert C["held_out"] == (c == "split")
 
 
