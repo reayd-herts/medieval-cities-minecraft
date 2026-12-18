@@ -870,7 +870,7 @@ his answer to the sample.
 - **Setting.** The pack's `real_scale` section has `"bpm": 1`; `make_city.py --bpm 2` (or `citypack.load(..., bpm=2)`)
   overrides it. `citypack.per_metre` multiplies the metric sizes once, after the real-scale overlay: layout `core`,
   `forum`, `depth`, `frontage`; streets' widths, `wall_t`, `tower_w`, `tower_out`, `tower_every`, `insula`; build
-  `wall_h`, `tower_h`, `ground_floor`, `storey`, `bay`, `lamp_every`, `street_clear`, `roof_steps` (filled from
+  `wall_h`, `tower_h`, `ground_floor`, `storey`, `bay`, `street_clear`, `roof_steps` (filled from
   `style.DEFAULT_BUILD` first, and the styles' own builds); aqueduct `source_distance`, `arch_spacing`, `max_height`;
   areas (`block_t`, `square_area`, `square_quantiles`) by bpm squared. `old_town.place(P, seed, bpm)` scales the
   cathedral, smaller cathedral and parish church dimensions, the temple and palace sizes, the 120 m parish band, and
@@ -888,9 +888,10 @@ his answer to the sample.
 - **Judges.** `judges.per_m(e)` (the element's `bpm`, else its build settings' `bpm`, else 1) turns block measures
   into metres: ProportionJudge (ground floor, storey, frontage), RhythmJudge (window spacing; at bpm > 1 one position
   per opening, not per cell), the façade reader (window rows up to 3 m, balcony railings up to bpm cells out,
-  shutters), LightJudge (lamp spacing), WalkJudge (2 m in front), EarthJudge (metres of earth per column), and the
+  shutters), WalkJudge (2 m in front), EarthJudge (metres of earth per column), and the
   element judges (square area, bridge width and span, tower spacing and height, aqueduct heights and lengths). At bpm
-  1 every judge is unchanged.
+  1 every judge is unchanged. Lamp spacing (`lamp_every`) and LightJudge stay in blocks: Minecraft light falls one
+  level per block whatever the scale.
 - **Limits.** gotic.py's cell constants used by city.plan (`MIN_PLOT`, `SLIVER`, `MIN_BLOCK`, `SQUARE_SPACING`,
   `JITTER`, the gate-lane offsets) and the real-scale wall, bridge and aqueduct details (tower room walls, arrow slits,
   gate clearance, bridge pier spacing 9 and arch clearance, aqueduct channel) are still in blocks: at bpm 2 they come

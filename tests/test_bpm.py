@@ -30,7 +30,8 @@ def test_bpm2_house_detail_and_judges_in_metres(style):
 
     st = toy_state(size=64, front=24, depth=24, street=12)
     S = style_builds(citypack.load("barcelona", scale="real", bpm=2))[style]
-    ctx = plot_context(st, 1, prof=citypack.profile("barcelona", scale="real"), build=S,
+    ctx = plot_context(st, 1, prof=citypack.profile("barcelona", scale="real", bpm=2),
+                       build=S,
                        targets={"ground_floor": 5, "storey": 4, "bay": S["bay"] / 2, "distinct_floors": 0.5})
     e = build_house(ctx, default_genome_v2(ctx))
     check(e.m, st)

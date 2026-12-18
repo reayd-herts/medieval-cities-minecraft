@@ -95,7 +95,8 @@ def facade(e):
     door = {(x, z) for p, x, z, *_ in m.log["doors"] if p == e.pid}
     for (x, z), d in e.fronts:
         y = e.base + offset(e, x, z) + 1
-        if (x, z) not in door and any(block(m, a, y, b) == "glass_pane" for a, b in opening(x, z, d)):
+        if (x, z) not in door and any(block(m, a, yy, b) == "glass_pane" for a, b in opening(x, z, d)
+                                      for yy in range(y, y + k)):         # bpm > 1: above a stall riser
             shops += 1
     e._facade = floors, shops
     return e._facade
@@ -258,7 +259,7 @@ class LightJudge:
         lvl = [max(14 - min(abs(a - x) + abs(b - z) + abs(y - int(e.hs[x, z]) - 1) for a, y, b in lamps), 0)
                for x, z in street]
         cover = sum(min(v, t["lit_level"]) for v in lvl) / (t["lit_level"] * len(street))
-        dense = min(1.0, len(street) / per_m(e) / len(lamps) / t["lamp_spacing_min"])
+        dense = min(1.0, len(street) / len(lamps) / t["lamp_spacing_min"])     # blocks: light falls per block
         return result(10 * cover * dense, f"{len(lamps)} torch{'es' if len(lamps) != 1 else ''} on "
                       f"{len(street)} street cells; mean light {sum(lvl) / len(lvl):.1f} "
                       f"(target {t['lit_level']}){note}")

@@ -48,10 +48,11 @@ SCALES = ("real", "compact")
 # MSCAI-31: blocks per metre. At real scale with bpm > 1 these sizes (metres in the pack) are multiplied by bpm,
 # areas by bpm squared; the build's metric settings are filled from style.DEFAULT_BUILD first so that every house
 # (both styles) is scaled once. Details (sills, frames, railings) stay one block: gotic_build.building at bpm 2.
+# lamp_every stays in blocks: Minecraft light falls by one level per block whatever the scale.
 LENGTHS = {"layout": ("core", "forum", "depth", "frontage"),
            "streets": ("lane_w", "main_w", "grid_w", "gate_w", "ring_w", "link_w", "wall_t", "tower_w", "tower_out",
                        "tower_every", "insula"),
-           "build": ("wall_h", "tower_h", "ground_floor", "storey", "bay", "lamp_every", "street_clear", "roof_steps"),
+           "build": ("wall_h", "tower_h", "ground_floor", "storey", "bay", "street_clear", "roof_steps"),
            "aqueduct": ("source_distance", "arch_spacing", "max_height")}
 AREAS = {"layout": ("block_t", "square_area", "square_quantiles")}
 
