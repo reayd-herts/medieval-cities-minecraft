@@ -1,8 +1,8 @@
 // 3D view of one rating item (rate.js loads this only when "3D" is pressed): the item's blocks and its terrain.
-// viewer(container) -> {show(path | null)}; throws when WebGL is missing (the page then shows the picture).
+// viewer(container) -> {show(path | null), textures(on), textured}; textured: an atlas was found; throws when WebGL is missing (the page then shows the picture).
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { blockMeshes, loadExport } from './blocks.js';
+import { blockMeshes, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
 
 export function viewer(view) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -27,7 +27,8 @@ export function viewer(view) {
     g.add(...blockMeshes(meta, a));
     let hmin = 255;
     for (let i = 0; i < C; i++) hmin = Math.min(hmin, a.cut[i]);
-    const m = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial(), C);
+    const m = new THREE.InstancedMesh(box, texturise(new THREE.MeshLambertMaterial()), C);
+    if (tex.atlas) setTiles(m, Array.from(a.tc, (k) => tex.atlas.terrain[k]));
     for (let i = 0; i < C; i++) {
       const x = Math.floor(i / D), z = i % D;
       m.setMatrixAt(i, m4.makeScale(1, a.cut[i] - hmin + 4, 1).setPosition(x - W / 2, hmin - 3, z - D / 2));
@@ -72,11 +73,13 @@ export function viewer(view) {
   });
 
   return {
+    get textured() { return !!tex.atlas; },
+    textures(on) { setTextures(on); dirty = true; },
     async show(path) {
       const mine = ++token;
       renderer.domElement.style.display = path ? 'block' : 'none';
       if (!path) return;
-      const { meta, a } = await loadExport(path);
+      const [{ meta, a }] = await Promise.all([loadExport(path), loadAtlas()]);
       if (mine !== token) return;                 // another item was opened while this one loaded
       if (group) { scene.remove(group); group.traverse((o) => { o.material?.dispose(); if (o.geometry !== box) o.geometry?.dispose(); }); }
       group = build(meta, a);

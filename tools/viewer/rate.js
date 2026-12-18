@@ -21,6 +21,26 @@ $('set').value = set;
 $('set').onchange = () => { location.search = `?set=${$('set').value}`; };
 const say = (t) => { $('msg').textContent = t; };
 
+// textures (MSCAI-30): with a local atlas (tools/texture_atlas.py, git-ignored), the cards show the textured
+// pictures in textures/cards/<set>/ (block_picture.py cards) and the 3D view draws textures; "Flat colours", a
+// missing atlas or a missing textured picture give the committed flat-colour pictures
+const hasAtlas = await fetch('textures/atlas.json').then((r) => r.ok).catch(() => false);
+let useTex = hasAtlas && localStorage.getItem('rate:tex') !== '0';
+$('texrow').hidden = !hasAtlas;
+$('tex').checked = useTex;
+const flatPic = (id) => `rate/${set}/${id}.png`;
+function picture(img, id) {
+  img.onerror = () => { if (!img.src.endsWith(flatPic(id))) img.src = flatPic(id); };
+  img.src = useTex ? `textures/cards/${set}/${id}.png` : flatPic(id);
+  return img;
+}
+$('tex').onchange = () => {
+  useTex = $('tex').checked;
+  localStorage.setItem('rate:tex', useTex ? '1' : '0');
+  document.querySelectorAll('img[data-pic]').forEach((img) => picture(img, img.dataset.pic));
+  view3d?.textures(useTex);
+};
+
 const index = await fetch(`rate/${set}/index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (!index) {
   say(set === 'round2' ? 'Round 2 is not made yet: it is made by the feedback step after round 1 is rated.'
@@ -150,7 +170,7 @@ for (const t of types) {
       return el('div', { className: 'card', dataset: { card: it.id } },
         el('div', { className: 'top' }, el('label', {}, tick, ` ${it.id}`),
           el('button', { type: 'button', className: 'small', textContent: '3D', ariaLabel: `Open ${it.id} in 3D`, onclick: () => open3d(it) })),
-        el('img', { className: 'pic', src: `rate/${set}/${it.id}.png`, alt: `Front picture of ${it.id}`, loading: 'lazy' }),
+        picture(el('img', { className: 'pic', alt: `Front picture of ${it.id}`, loading: 'lazy', dataset: { pic: it.id } }), it.id),
         ...controls(it));
     })));
   target.dataset.targetfor = t;
@@ -219,6 +239,7 @@ async function open3d(it) {
   if (!view3d && !$('pic').checked) {
     view3d = await import('./rate3d.js').then((m) => m.viewer($('view'))).catch((e) => { console.warn(e); return null; });
     if (!view3d) $('pic').checked = $('pic').disabled = true;
+    else view3d.textures(useTex);
   }
   show3d();
 }
@@ -226,7 +247,8 @@ const img = el('img', { alt: 'Front picture of the item' });
 $('view').append(img);
 function show3d() {
   const it = shown, pic = $('pic').checked || !view3d;
-  img.src = `rate/${set}/${it.id}.png`;
+  img.dataset.pic = it.id;
+  picture(img, it.id);
   img.style.display = pic ? 'block' : 'none';
   if (view3d) view3d.show(pic ? null : `rate/${set}/${it.id}`);
 }
