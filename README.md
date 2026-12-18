@@ -104,6 +104,18 @@ Maps the build fails on are listed in `index.json` with the error, marked "(fail
 
 Drag to rotate, right-drag to pan, wheel to zoom; Play, speed, the timeline and the stage buttons control the build. `gallery.html` (linked from the viewer) shows every figure in `docs/img/`, a top-down picture of every city on every map (each opens that build in the viewer) and the page 5 results. Other builds: `python3 tools/export_viewer.py CITY MAP SEED`, then open `index.html?data=CITY_MAP_sSEED`.
 
+### Minecraft textures (local only)
+
+By default the viewer, the rating page's 3D view and the card pictures draw each block face in one colour (the mean of its texture). With Minecraft installed you can draw the real 16 × 16 textures instead (stone joints, bricks, planks, glass panes), made from your own game files:
+
+```
+python3 tools/texture_atlas.py                          # reads ~/.chunky/resources/minecraft.jar (1.20.4; see generator/photos.py)
+                                                        # -> tools/viewer/textures/atlas.png and atlas.json
+python3 tools/block_picture.py cards round3_houses      # textured card pictures -> tools/viewer/textures/cards/<set>/
+```
+
+The viewer and the rating page then show a "Textures (off: flat colours)" switch (`&tex=0` in the viewer's address starts with flat colours); the rating page shows the textured cards where they exist and the committed flat-colour pictures otherwise. The textures are Mojang's copyright: `tools/viewer/textures/` is in `.gitignore` and nothing made from them is committed, so the public site (GitHub Pages) keeps the flat colours. Known limits: horizontal logs show the end grain on their sides (exports keep a block's colour, not its axis), and lanterns, chains and lightning rods are drawn in one colour.
+
 ## Rate the houses
 
 The judging panel is checked by a person. 40 Barcelona houses, built on maps not used in training, are shown one at a time without their scores or where they came from. Beside each one is a strip of reference photographs of the real Barcelona (the same for every item of a kind; click to enlarge). Answer two 7-point Likert questions, by clicking or with keys 1–7: Q1 likeness ("How much does this look like the Barcelona in the photographs?", 1 Not at all to 7 Exactly like it) and Q2 quality ("How well made is it as part of a city?", 1 Very poor to 7 Excellent), and, if you like, a note. Ratings stay in the browser until saved.

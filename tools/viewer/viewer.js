@@ -1,9 +1,9 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
 // URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
-//      &cubes=1 (every block a full cube, as before MSCAI-27)  &cam=x,y,z,tx,ty,tz (camera and target, map cells: x, height, z)
+//      &cubes=1 (every block a full cube, as before MSCAI-27)  &tex=0 (flat colours, not the textures)  &cam=x,y,z,tx,ty,tz (camera and target, map cells: x, height, z)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { blockMeshes, loadExport } from './blocks.js';
+import { blockMeshes, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,7 @@ if (entry?.error) {
   throw new Error(entry.error);
 }
 
-const { meta, a } = await loadExport(`data/${name}`);
+const [{ meta, a }, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas()]);
 const { W, D, n } = meta;
 const C = W * D;
 const { x: bx, y: by, z: bz, c: bc, h: th, tc, cut: tcut, hw, cutAt: tcutAt } = a;
@@ -80,14 +80,16 @@ scene.add(...meshes);
 
 // terrain: one column per map cell, from below the lowest ground up to its height (dropped when the build cuts it)
 const base = hmin - 4;
-const terrain = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial(), C);
+const terrain = new THREE.InstancedMesh(box, texturise(new THREE.MeshLambertMaterial()), C);
 terrain.receiveShadow = true;
 terrain.frustumCulled = false;
 for (let i = 0; i < C; i++) terrain.setColorAt(i, col.set('#' + meta.terrain_palette[tc[i]]));
+if (atlas) setTiles(terrain, Array.from(tc, (k) => atlas.terrain[k]));
 scene.add(terrain);
 const waterIdx = [];
 for (let i = 0; i < C; i++) if (tc[i] === 2) waterIdx.push(i);
-const water = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0x2f5fd0, transparent: true, opacity: 0.6, depthWrite: false }), Math.max(waterIdx.length, 1));
+const water = new THREE.InstancedMesh(box, texturise(new THREE.MeshLambertMaterial({ color: 0x2f5fd0, transparent: true, opacity: 0.6, depthWrite: false }), true), Math.max(waterIdx.length, 1));
+if (atlas) setTiles(water, Array.from({ length: water.count }, () => Array(4).fill(atlas.water)));
 waterIdx.forEach((i, j) => {
   const x = Math.floor(i / D), z = i % D;
   m4.makeScale(1, 0.9, 1).setPosition(x - W / 2, hw[i], z - D / 2);
@@ -158,6 +160,10 @@ addEventListener('resize', () => {
 });
 
 let last = performance.now(), frames = 0, fpsT = last, dirty = true, drawn = -1;
+// textures or flat colours (no atlas: the checkbox is hidden)
+$('texrow').hidden = !tex.atlas;
+$('tex').checked = q.get('tex') !== '0';
+($('tex').onchange = () => { setTextures($('tex').checked); dirty = true; })();
 controls.addEventListener('change', () => { dirty = true; });
 renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.1, (now - last) / 1000);

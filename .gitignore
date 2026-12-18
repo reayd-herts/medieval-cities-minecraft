@@ -34,3 +34,6 @@ docs/img/*.full.png
 
 # Claude Code skills and settings: kept locally, not published
 .claude/
+
+# Minecraft textures (Mojang copyright): made locally by tools/texture_atlas.py, never committed
+tools/viewer/textures/
