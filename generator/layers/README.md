@@ -163,3 +163,8 @@ At 1 block = 1 m the Roman town of Barcino (360 × 300 inside the wall) does not
 ## Size and git
 - **Not gitignored.** `layers/` is not gitignored. Each window's `layers.npz` is 50–110 kB.
 - **Gitignored.** `worlds/` is gitignored. The kept GDMC worlds total about 570 MB, and each city world written from them is a full copy of its source world: 147 MB for 2024 and 249 MB for 2023.
+
+## 1024 maps at 2 blocks per metre (MSCAI-32)
+`m1024_01`, `06`, `07`, `08`, `10`, `11` and `12` are the seven `m512_*` maps doubled by `tools/upsample_map.py`
+(heights bilinear and doubled above the lowest ground, the rest nearest; `meta.json` has `"bpm": 2`). They hold no
+new terrain: each is the 512 map at 2 blocks per metre, for `make_city.py --bpm 2`. About 0.8–1.2 MB each.

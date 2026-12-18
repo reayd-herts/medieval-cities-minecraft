@@ -1,0 +1,18 @@
+{
+  "name": "m1024_10",
+  "world": "/home/reayd/Projects/davidcreay/msc_ai/journal/Artificial Intelligence Programming/Project_GothicQuarter/generator/worlds/gdmc2022_volcanolarge",
+  "dimension": "minecraft:overworld",
+  "box": {
+    "x0": -592,
+    "z0": -304,
+    "x1": -80,
+    "z1": 208
+  },
+  "shape": [
+    1024,
+    1024
+  ],
+  "scan_seconds": 379.4,
+  "source": "tools/upsample_map.py m512_10: 2 blocks per metre (heights bilinear and x2, the rest nearest)",
+  "bpm": 2
+}
