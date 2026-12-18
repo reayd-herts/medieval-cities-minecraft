@@ -1,0 +1,90 @@
+{
+ "city": "barcelona",
+ "weights": {
+  "proportion": 0.25,
+  "rhythm": 0.25,
+  "features": 0.25,
+  "light": 0.25
+ },
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": 69,
+ "genomes_round2": {
+  "0": {
+   "balcony": 0.02,
+   "bay": 3,
+   "floors": 5,
+   "foundation": "cut_fill",
+   "ground_floor": 5,
+   "lamp_every": 2,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 3,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 0
+  },
+  "1": {
+   "balcony": 1.0,
+   "bay": 3,
+   "floors": 5,
+   "foundation": "plinth",
+   "ground_floor": 5,
+   "lamp_every": 10,
+   "long_balcony": true,
+   "plot_levels": 3,
+   "roof_steps": 2,
+   "shop": true,
+   "shutters": true,
+   "storey": 4,
+   "trim": 0
+  },
+  "2": {
+   "balcony": 0.06,
+   "bay": 4,
+   "floors": 6,
+   "foundation": "cut_fill",
+   "ground_floor": 5,
+   "lamp_every": 7,
+   "long_balcony": false,
+   "plot_levels": 3,
+   "roof_steps": 2,
+   "shop": false,
+   "shutters": true,
+   "storey": 4,
+   "trim": 0
+  }
+ },
+ "equal_panel": {
+  "round1_mean": 6.127,
+  "round2_mean": 6.127,
+  "n": 69,
+  "p": 1.0,
+  "rank_biserial": 0.0,
+  "mean_diff": 0.0,
+  "median_diff": 0.0,
+  "cohen_dz": null,
+  "better": 0,
+  "worse": 0
+ },
+ "human_panel": {
+  "round1_mean": 6.127,
+  "round2_mean": 6.127,
+  "n": 69,
+  "p": 1.0,
+  "rank_biserial": 0.0,
+  "mean_diff": 0.0,
+  "median_diff": 0.0,
+  "cohen_dz": null,
+  "better": 0,
+  "worse": 0
+ }
+}

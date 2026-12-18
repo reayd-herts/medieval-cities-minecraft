@@ -107,5 +107,11 @@
   "lit_level": 8,
   "lamp_spacing_min": 4
  },
- "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m"
+ "build_source": "Roman wall settings: docs/roman_town.md (MSCAI-11); 1 block = 1 m",
+ "judge_weights": {
+  "proportion": 0.25,
+  "rhythm": 0.25,
+  "features": 0.25,
+  "light": 0.25
+ }
 }
