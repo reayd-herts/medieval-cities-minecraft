@@ -51,7 +51,7 @@ The table above is the compact scale (`make_city.py --scale compact`). Since MSC
 | Squares | Barcelona median 519 m² (quantiles 154, 237, 519, 2,374, 6,594) | each square one rectangle, area drawn from the city's measured quantiles |
 | Blocks | Barcelona median 1,732 m² | block threshold without the 2.5 × used to fit 256 maps (`block_scale` 1) |
 
-On a 256 map the real-scale town does not fit and is shrunk to what fits (down to 30%; reported in the summary's `core`). No 360 × 300 site in the GDMC worlds is 98% buildable, so the real-scale packs accept 85% (`site_buildable`) with at most 2% water inside the wall (`site_water`).
+On a 256 map the real-scale town does not fit and is shrunk to what fits (down to 20% of each side; reported in the summary's `core`). No 360 × 300 site in the GDMC worlds is 98% buildable, so the real-scale packs accept 85% (`site_buildable`) with at most 2% water inside the wall (`site_water`).
 
 ## Sources
 
