@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_viewer  # noqa: E402
 
@@ -31,6 +33,66 @@ def window(box, W, D, m=70):
     m = max(m, x1 - x0, z1 - z0)
     a, b = max(0, int(x0 - m)), max(0, int(z0 - m))
     return [a, b, min(W, int(x1 + m)) - a, min(D, int(z1 + m)) - b]
+
+
+def streets(meta, a, q):
+    """From the export's stages: street paving (Roman and medieval streets) per column, its height, and which street
+    columns are open (no block but street furniture from just over the paving to 4 m up), and the top block height."""
+    W, D = meta["W"], meta["D"]
+    starts = [s["start"] for s in meta["stages"]]
+    stage = np.searchsorted(starts, np.arange(meta["n"]), "right") - 1
+    x, z, y = a["x"].astype(int), a["z"].astype(int), a["y"].astype(int)
+    pave = np.full((W, D), -1)
+    sel = (stage == 1) | (stage == 4)
+    np.maximum.at(pave, (x[sel], z[sel]), y[sel])
+    top = np.full((W, D), -1)
+    np.maximum.at(top, (x, z), y)
+    py = pave[x, z]
+    hit = (py >= 0) & (y > py) & (y <= py + 4 * q) & (stage != 11)
+    blocked = np.zeros((W, D), dtype=bool)
+    blocked[x[hit], z[hit]] = True
+    return pave, (pave >= 0) & ~blocked, top, stage
+
+
+def later_street(meta, a, p, q, S):
+    """MSCAI-34: an eye-level camera along a straight open street of the later town (medieval street paving), at least
+    25 to 125 m outside the Roman wall, with house fronts on both sides; [x, y, z, tx, ty, tz]
+    or None. (The build's own eye_views pick could run along the outside of the wall.)"""
+    pave, open_, top, stage = S
+    W, D = pave.shape
+    x0, z0, cw, cd = p["core"]
+    run, m, r = 40 * q, 25 * q, 125 * q
+    best = None
+    for x in range(max(0, x0 - r), min(W, x0 + cw + r), 3):
+        for z in range(max(0, z0 - r), min(D, z0 + cd + r), 3):
+            if not open_[x, z] or (x0 - m < x < x0 + cw + m and z0 - m < z < z0 + cd + m):
+                continue
+            for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                ex, ez = x + dx * run, z + dz * run
+                if not (0 <= ex < W and 0 <= ez < D) or (x0 - m < ex < x0 + cw + m and z0 - m < ez < z0 + cd + m):
+                    continue
+                line = [(x + dx * i, z + dz * i) for i in range(0, run + 1, 2)]
+                if not all(open_[c] for c in line):
+                    continue
+                score = 0
+                for cx, cz in line:                    # house fronts on both sides within 8 m
+                    sides = 0
+                    for sgn in (1, -1):
+                        for k in range(1, 8 * q):
+                            sx, sz = cx + sgn * dz * k, cz + sgn * dx * k
+                            if not (0 <= sx < W and 0 <= sz < D):
+                                break
+                            if pave[sx, sz] < 0:
+                                sides += top[sx, sz] >= pave[cx, cz] + 8 * q
+                                break
+                    score += sides == 2
+                if score > len(line) // 2 and (best is None or score > best[0]):
+                    best = (score, x, z, ex, ez)
+    if not best:
+        return None
+    _, x, z, ex, ez = best
+    y = round(float(pave[x, z]) + 1 + 1.75 * q, 1)
+    return [int(x), y, int(z), int(ex), y, int(ez)]
 
 
 def views(e, meta, a):
@@ -68,6 +130,11 @@ def views(e, meta, a):
         out.append(("domus", "a domus: rooms round an atrium with columns, red tile roofs, blank street walls",
                     {"win": window(p["domus"], W, D, 50),
                      "cam": [round(cx - 14), g + 70, round(cz - 20), round(cx), g + 2, round(cz)]}))
+    q = e.get("bpm", 1)
+    S = streets(meta, a, q)
+    ls = later_street(meta, a, p, q, S)
+    if ls:
+        p = dict(p, later_street=[ls[0], ls[1] + yo, ls[2], ls[3], ls[4] + yo, ls[5]])   # world heights, as eye_views
     for key, cap in (("roman_street", "a Roman street at eye level: insulae with tabernae, domus walls"),
                      ("old_street", "a medieval street of the old town at eye level"),
                      ("later_street", "a street of the later town outside the Roman wall at eye level")):
@@ -75,25 +142,24 @@ def views(e, meta, a):
             c = list(p[key])
             c[1] -= yo
             c[4] -= yo
-            fx, fz = p["forum"]
-            if key == "later_street" and (c[0] - fx) ** 2 + (c[2] - fz) ** 2 < (c[3] - fx) ** 2 + (c[5] - fz) ** 2:
-                c = c[3:] + c[:3]           # stand at the end away from the Roman wall, looking towards it
             box = [min(c[0], c[3]), max(c[0], c[3]), min(c[2], c[5]), max(c[2], c[5])]
             out.append((key, cap, {"win": window(box, W, D, 60), "cam": [round(v, 1) for v in c]}))
     # a gate from the road outside, looking in through the arch (gate cells lie just outside the wall, dirs point
-    # out): 18 m out, 3 m up, aimed through the arch; the gate whose road outside is flattest
-    q = e.get("bpm", 1)
+    # out): up to 18 m out on open road (no house or arch over it), eye height 2 m; the gate with the longest open road
+    pave, open_ = S[0], S[1]
     best = None
     for (gx, gz), (dx, dz) in zip(p["gates"], p["gate_dirs"]):
-        out_at = [(gx + dx * i, gz + dz * i) for i in range(0, 18 * q + 1, 2)]
-        if not all(0 <= x < W and 0 <= z < D for x, z in out_at):
+        d = 3 * q
+        while d < 18 * q and 0 <= gx + dx * (d + 1) < W and 0 <= gz + dz * (d + 1) < D and open_[gx + dx * (d + 1),
+                                                                                                gz + dz * (d + 1)]:
+            d += 1
+        if d < 8 * q:
             continue
-        g = h(gx, gz)
-        rough = sum(abs(h(x, z) - g) for x, z in out_at)
-        far = out_at[-1]
-        cam = [far[0], max(g, h(*far)) + 3 * q, far[1], gx - dx * 25 * q, g + 3 * q, gz - dz * 25 * q]
-        if best is None or rough < best[0]:
-            best = (rough, cam)
+        cx, cz = gx + dx * d, gz + dz * d
+        g = pave[gx + dx * 3 * q, gz + dz * 3 * q] + 1
+        cam = [int(v) for v in (cx, pave[cx, cz] + 1 + 2 * q, cz, gx - dx * 25 * q, g + 2 * q, gz - dz * 25 * q)]
+        if best is None or d > best[0]:
+            best = (d, cam)
     if best:
         cam = best[1]
         box = [min(cam[0], cam[3]), max(cam[0], cam[3]), min(cam[2], cam[5]), max(cam[2], cam[5])]
