@@ -259,8 +259,9 @@ def cross(cities=CITIES, styles=("old_town", "later_town"), maps=None):
                 out[f"{s}_plots_{pc}_targets_{pc}_vs_{other}"] = {"style": s, "own": pc, "other": other,
                                                                    **paired(score[(pc, other)], score[(pc, pc)])}
             print(f"{s} {pc}: {len(score[(pc, pc)])} plots", flush=True)
-    write(RES / "cross_city_2x.csv", rows)
-    (RES / "cross_city_2x.json").write_text(json.dumps(out, indent=1))
+    name = "cross_city_2x" + ("" if len(styles) > 1 else f"_{styles[0]}")
+    write(RES / f"{name}.csv", rows)
+    (RES / f"{name}.json").write_text(json.dumps(out, indent=1))
     return rows
 
 
@@ -278,9 +279,10 @@ def report():
     import matplotlib.pyplot as plt
     S = {f"{c}_{s}": json.loads((RES / f"unseen_stats{suffix(s, c)}.json").read_text()) for c, s in SETS
          if (RES / f"unseen_stats{suffix(s, c)}.json").exists()}
-    cc = RES / "cross_city_2x.csv"
-    cross_rows = list(csv.DictReader(cc.open())) if cc.exists() else []
-    cross_p = json.loads((RES / "cross_city_2x.json").read_text()) if (RES / "cross_city_2x.json").exists() else {}
+    names = [n for n in ("cross_city_2x", "cross_city_2x_old_town", "cross_city_2x_later_town")
+             if (RES / f"{n}.csv").exists()]
+    cross_rows = [r for n in names for r in csv.DictReader((RES / f"{n}.csv").open())]
+    cross_p = {k: v for n in names for k, v in json.loads((RES / f"{n}.json").read_text()).items()}
     out = {"bpm": BPM, "train": TRAIN, "test_maps": test_maps(), "sets": {}, "cross": {}}
     for k, st in S.items():
         out["sets"][k] = {x: st[x] for x in ("plots", "maps", "start_mean", "evolved_mean", "judges")}
@@ -386,6 +388,7 @@ def main(argv=None):
     a.add_argument("--generations", type=int, default=GENS)
     a.add_argument("--pop", type=int, default=POP)
     a.add_argument("--test", nargs="+", help="test maps (default test_maps())")
+    a.add_argument("--one-style", action="store_true", help="cross: only the given style (cross_city_2x_<style>.*)")
     a.add_argument("--prefix", default="", help="plans: only the maps whose name starts with this")
     o = a.parse_args(argv)
     if o.cmd == "maps":
@@ -395,7 +398,7 @@ def main(argv=None):
     if o.cmd == "report":
         return report()
     if o.cmd == "cross":
-        return cross(maps=o.test)
+        return cross(styles=(o.style,) if o.one_style else ("old_town", "later_town"), maps=o.test)
     return evolve(o.city, o.style, tuple(o.seeds), o.generations, o.pop, o.test)
 
 

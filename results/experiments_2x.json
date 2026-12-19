@@ -1,0 +1,1088 @@
+{
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "test_maps": [
+  "m1024_01",
+  "m1024_07",
+  "m1024_10",
+  "m1024_11",
+  "m1024_12",
+  "x2_gdmc21v_a",
+  "x2_gdmc22m_02",
+  "x2_gdmc22m_03",
+  "x2_gdmc22v_01",
+  "x2_gdmc22v_02",
+  "x2_gdmc22v_03",
+  "x2_gdmc22v_04",
+  "x2_gdmc23_03",
+  "x2_gdmc23_04",
+  "x2_gdmc23_05",
+  "x2_gdmc24_01",
+  "x2_gdmc24_02",
+  "x2_gdmc24_03",
+  "x2_gdmc24_04",
+  "x2_gdmc24_05",
+  "x2_gdmc24_06",
+  "x2_gdmc24_07",
+  "x2_gdmc24_08",
+  "x2_gdmc24_09",
+  "x2_gdmc24_10",
+  "x2_gdmc24_11",
+  "x2_gdmc24_a",
+  "x2_gdmc24_c",
+  "x2_gdmc24_d"
+ ],
+ "sets": {
+  "barcelona_old_town": {
+   "plots": {
+    "n": 87,
+    "p": 5.264426543315852e-14,
+    "rank_biserial": 0.929,
+    "mean_diff": 1.551,
+    "median_diff": 1.271,
+    "cohen_dz": 1.182,
+    "better": 76,
+    "worse": 11
+   },
+   "maps": {
+    "n": 29,
+    "p": 7.450580596923828e-09,
+    "rank_biserial": 0.995,
+    "mean_diff": 1.551,
+    "median_diff": 1.659,
+    "cohen_dz": 1.969,
+    "better": 28,
+    "worse": 1
+   },
+   "start_mean": 3.572,
+   "evolved_mean": 5.123,
+   "judges": {
+    "proportion": {
+     "n": 87,
+     "p": 1.4141380012597766e-16,
+     "rank_biserial": -1.0,
+     "mean_diff": -0.29,
+     "median_diff": -0.3,
+     "cohen_dz": -14.593,
+     "better": 0,
+     "worse": 87,
+     "start_mean": 5.803,
+     "evolved_mean": 5.513
+    },
+    "rhythm": {
+     "n": 87,
+     "p": 0.012227514710590704,
+     "rank_biserial": 0.312,
+     "mean_diff": 1.102,
+     "median_diff": -0.13,
+     "cohen_dz": 0.525,
+     "better": 40,
+     "worse": 45,
+     "start_mean": 5.608,
+     "evolved_mean": 6.711
+    },
+    "features": {
+     "n": 87,
+     "p": 3.866773083361068e-15,
+     "rank_biserial": -0.955,
+     "mean_diff": -0.75,
+     "median_diff": -0.593,
+     "cohen_dz": -0.633,
+     "better": 1,
+     "worse": 86,
+     "start_mean": 9.42,
+     "evolved_mean": 8.67
+    },
+    "light": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 87,
+     "p": 0.0027916450089097203,
+     "rank_biserial": 0.459,
+     "mean_diff": 0.04,
+     "median_diff": 0.0,
+     "cohen_dz": 0.265,
+     "better": 41,
+     "worse": 15,
+     "start_mean": 9.789,
+     "evolved_mean": 9.829
+    },
+    "earth": {
+     "n": 87,
+     "p": 6.646323690208593e-14,
+     "rank_biserial": 0.941,
+     "mean_diff": 2.283,
+     "median_diff": 1.82,
+     "cohen_dz": 1.173,
+     "better": 78,
+     "worse": 6,
+     "start_mean": 5.731,
+     "evolved_mean": 8.014
+    },
+    "colour": {
+     "n": 87,
+     "p": 0.011357705821683365,
+     "rank_biserial": -0.312,
+     "mean_diff": 0.001,
+     "median_diff": -0.017,
+     "cohen_dz": 0.017,
+     "better": 25,
+     "worse": 62,
+     "start_mean": 6.172,
+     "evolved_mean": 6.173
+    },
+    "detail": {
+     "n": 87,
+     "p": 4.635281664443677e-09,
+     "rank_biserial": 0.723,
+     "mean_diff": 1.113,
+     "median_diff": 0.28,
+     "cohen_dz": 0.653,
+     "better": 66,
+     "worse": 21,
+     "start_mean": 8.386,
+     "evolved_mean": 9.498
+    },
+    "old_town": {
+     "n": 87,
+     "p": 8.369775125151768e-05,
+     "rank_biserial": -0.659,
+     "mean_diff": -0.197,
+     "median_diff": 0.0,
+     "cohen_dz": -0.476,
+     "better": 14,
+     "worse": 33,
+     "start_mean": 8.978,
+     "evolved_mean": 8.781
+    }
+   }
+  },
+  "barcelona_later_town": {
+   "plots": {
+    "n": 87,
+    "p": 5.460181414946209e-16,
+    "rank_biserial": 1.0,
+    "mean_diff": 2.14,
+    "median_diff": 1.599,
+    "cohen_dz": 1.465,
+    "better": 87,
+    "worse": 0
+   },
+   "maps": {
+    "n": 29,
+    "p": 3.725290298461914e-09,
+    "rank_biserial": 1.0,
+    "mean_diff": 2.14,
+    "median_diff": 1.893,
+    "cohen_dz": 2.069,
+    "better": 29,
+    "worse": 0
+   },
+   "start_mean": 2.711,
+   "evolved_mean": 4.851,
+   "judges": {
+    "proportion": {
+     "n": 87,
+     "p": 2.9712405371086355e-15,
+     "rank_biserial": -0.974,
+     "mean_diff": -0.172,
+     "median_diff": -0.193,
+     "cohen_dz": -1.836,
+     "better": 6,
+     "worse": 81,
+     "start_mean": 6.836,
+     "evolved_mean": 6.664
+    },
+    "rhythm": {
+     "n": 87,
+     "p": 0.0014153064241748334,
+     "rank_biserial": 0.394,
+     "mean_diff": 0.571,
+     "median_diff": 0.583,
+     "cohen_dz": 0.39,
+     "better": 63,
+     "worse": 24,
+     "start_mean": 5.897,
+     "evolved_mean": 6.468
+    },
+    "features": {
+     "n": 87,
+     "p": 7.772882755231133e-12,
+     "rank_biserial": 0.85,
+     "mean_diff": 0.715,
+     "median_diff": 0.893,
+     "cohen_dz": 1.069,
+     "better": 72,
+     "worse": 14,
+     "start_mean": 6.723,
+     "evolved_mean": 7.437
+    },
+    "light": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 87,
+     "p": 0.027707849358079864,
+     "rank_biserial": 1.0,
+     "mean_diff": 0.021,
+     "median_diff": 0.0,
+     "cohen_dz": 0.234,
+     "better": 6,
+     "worse": 0,
+     "start_mean": 9.974,
+     "evolved_mean": 9.995
+    },
+    "earth": {
+     "n": 87,
+     "p": 2.639990203759014e-12,
+     "rank_biserial": 0.998,
+     "mean_diff": 1.902,
+     "median_diff": 0.65,
+     "cohen_dz": 0.79,
+     "better": 64,
+     "worse": 1,
+     "start_mean": 5.558,
+     "evolved_mean": 7.46
+    },
+    "colour": {
+     "n": 87,
+     "p": 5.375718937883853e-16,
+     "rank_biserial": 1.0,
+     "mean_diff": 0.562,
+     "median_diff": 0.567,
+     "cohen_dz": 20.463,
+     "better": 87,
+     "worse": 0,
+     "start_mean": 8.235,
+     "evolved_mean": 8.797
+    },
+    "detail": {
+     "n": 87,
+     "p": 5.457739354275182e-16,
+     "rank_biserial": 1.0,
+     "mean_diff": 8.172,
+     "median_diff": 8.277,
+     "cohen_dz": 12.316,
+     "better": 87,
+     "worse": 0,
+     "start_mean": 1.567,
+     "evolved_mean": 9.739
+    }
+   }
+  },
+  "florence_old_town": {
+   "plots": {
+    "n": 75,
+    "p": 1.4843252175450382e-12,
+    "rank_biserial": 0.94,
+    "mean_diff": 1.665,
+    "median_diff": 1.325,
+    "cohen_dz": 1.202,
+    "better": 66,
+    "worse": 9
+   },
+   "maps": {
+    "n": 25,
+    "p": 1.1920928955078125e-07,
+    "rank_biserial": 0.994,
+    "mean_diff": 1.665,
+    "median_diff": 1.643,
+    "cohen_dz": 2.084,
+    "better": 24,
+    "worse": 1
+   },
+   "start_mean": 3.645,
+   "evolved_mean": 5.31,
+   "judges": {
+    "proportion": {
+     "n": 75,
+     "p": 3.9994604736952014e-14,
+     "rank_biserial": -1.0,
+     "mean_diff": -1.021,
+     "median_diff": -1.04,
+     "cohen_dz": -24.52,
+     "better": 0,
+     "worse": 75,
+     "start_mean": 5.831,
+     "evolved_mean": 4.81
+    },
+    "rhythm": {
+     "n": 75,
+     "p": 1.6847228214574914e-08,
+     "rank_biserial": 0.749,
+     "mean_diff": 2.334,
+     "median_diff": 2.363,
+     "cohen_dz": 0.947,
+     "better": 51,
+     "worse": 24,
+     "start_mean": 4.516,
+     "evolved_mean": 6.85
+    },
+    "features": {
+     "n": 75,
+     "p": 7.847943983283327e-07,
+     "rank_biserial": -1.0,
+     "mean_diff": -0.17,
+     "median_diff": 0.0,
+     "cohen_dz": -0.582,
+     "better": 0,
+     "worse": 32,
+     "start_mean": 9.88,
+     "evolved_mean": 9.71
+    },
+    "light": {
+     "n": 75,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 75,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 75,
+     "p": 2.0982716723292034e-08,
+     "rank_biserial": 0.981,
+     "mean_diff": 0.197,
+     "median_diff": 0.11,
+     "cohen_dz": 0.848,
+     "better": 42,
+     "worse": 1,
+     "start_mean": 9.801,
+     "evolved_mean": 9.998
+    },
+    "earth": {
+     "n": 75,
+     "p": 3.7665804174650707e-11,
+     "rank_biserial": 0.909,
+     "mean_diff": 2.232,
+     "median_diff": 1.91,
+     "cohen_dz": 1.028,
+     "better": 62,
+     "worse": 8,
+     "start_mean": 5.851,
+     "evolved_mean": 8.084
+    },
+    "colour": {
+     "n": 75,
+     "p": 0.002116446521956814,
+     "rank_biserial": -0.408,
+     "mean_diff": -0.068,
+     "median_diff": -0.123,
+     "cohen_dz": -0.467,
+     "better": 16,
+     "worse": 59,
+     "start_mean": 5.948,
+     "evolved_mean": 5.88
+    },
+    "detail": {
+     "n": 75,
+     "p": 3.0495304340687473e-05,
+     "rank_biserial": 0.558,
+     "mean_diff": 0.731,
+     "median_diff": 0.29,
+     "cohen_dz": 0.594,
+     "better": 49,
+     "worse": 25,
+     "start_mean": 8.844,
+     "evolved_mean": 9.575
+    },
+    "old_town": {
+     "n": 75,
+     "p": 1.806255985141997e-07,
+     "rank_biserial": -0.997,
+     "mean_diff": -0.157,
+     "median_diff": 0.0,
+     "cohen_dz": -0.658,
+     "better": 1,
+     "worse": 35,
+     "start_mean": 9.325,
+     "evolved_mean": 9.168
+    }
+   }
+  },
+  "florence_later_town": {
+   "plots": {
+    "n": 75,
+    "p": 5.2803729173201584e-14,
+    "rank_biserial": 1.0,
+    "mean_diff": 3.094,
+    "median_diff": 3.137,
+    "cohen_dz": 2.318,
+    "better": 75,
+    "worse": 0
+   },
+   "maps": {
+    "n": 25,
+    "p": 5.960464477539063e-08,
+    "rank_biserial": 1.0,
+    "mean_diff": 3.094,
+    "median_diff": 3.437,
+    "cohen_dz": 3.637,
+    "better": 25,
+    "worse": 0
+   },
+   "start_mean": 2.606,
+   "evolved_mean": 5.7,
+   "judges": {
+    "proportion": {
+     "n": 75,
+     "p": 5.210846787586046e-14,
+     "rank_biserial": 1.0,
+     "mean_diff": 0.739,
+     "median_diff": 0.763,
+     "cohen_dz": 5.299,
+     "better": 75,
+     "worse": 0,
+     "start_mean": 6.7,
+     "evolved_mean": 7.438
+    },
+    "rhythm": {
+     "n": 75,
+     "p": 5.129262895858561e-14,
+     "rank_biserial": 1.0,
+     "mean_diff": 5.044,
+     "median_diff": 5.097,
+     "cohen_dz": 6.086,
+     "better": 75,
+     "worse": 0,
+     "start_mean": 3.949,
+     "evolved_mean": 8.993
+    },
+    "features": {
+     "n": 75,
+     "p": 5.257102141472106e-14,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.424,
+     "median_diff": 2.437,
+     "cohen_dz": 2.532,
+     "better": 75,
+     "worse": 0,
+     "start_mean": 6.886,
+     "evolved_mean": 9.31
+    },
+    "light": {
+     "n": 75,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 75,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 75,
+     "p": 0.046982670148165255,
+     "rank_biserial": -0.348,
+     "mean_diff": -0.027,
+     "median_diff": 0.0,
+     "cohen_dz": -0.151,
+     "better": 10,
+     "worse": 33,
+     "start_mean": 9.942,
+     "evolved_mean": 9.915
+    },
+    "earth": {
+     "n": 75,
+     "p": 1.469505486238067e-11,
+     "rank_biserial": 0.916,
+     "mean_diff": 2.262,
+     "median_diff": 2.19,
+     "cohen_dz": 1.108,
+     "better": 62,
+     "worse": 10,
+     "start_mean": 5.732,
+     "evolved_mean": 7.994
+    },
+    "colour": {
+     "n": 75,
+     "p": 5.252881364423256e-14,
+     "rank_biserial": 1.0,
+     "mean_diff": 0.571,
+     "median_diff": 0.57,
+     "cohen_dz": 19.595,
+     "better": 75,
+     "worse": 0,
+     "start_mean": 7.847,
+     "evolved_mean": 8.418
+    },
+    "detail": {
+     "n": 75,
+     "p": 5.497518379504084e-14,
+     "rank_biserial": 0.999,
+     "mean_diff": 6.952,
+     "median_diff": 7.19,
+     "cohen_dz": 6.244,
+     "better": 74,
+     "worse": 1,
+     "start_mean": 2.011,
+     "evolved_mean": 8.964
+    }
+   }
+  },
+  "split_old_town": {
+   "plots": {
+    "n": 87,
+    "p": 7.208519885748474e-16,
+    "rank_biserial": 0.996,
+    "mean_diff": 2.174,
+    "median_diff": 2.007,
+    "cohen_dz": 1.668,
+    "better": 84,
+    "worse": 3
+   },
+   "maps": {
+    "n": 29,
+    "p": 3.725290298461914e-09,
+    "rank_biserial": 1.0,
+    "mean_diff": 2.174,
+    "median_diff": 2.17,
+    "cohen_dz": 2.463,
+    "better": 29,
+    "worse": 0
+   },
+   "start_mean": 2.899,
+   "evolved_mean": 5.073,
+   "judges": {
+    "proportion": {
+     "n": 87,
+     "p": 3.666996264982539e-16,
+     "rank_biserial": -1.0,
+     "mean_diff": -0.504,
+     "median_diff": -0.56,
+     "cohen_dz": -5.864,
+     "better": 0,
+     "worse": 87,
+     "start_mean": 5.343,
+     "evolved_mean": 4.839
+    },
+    "rhythm": {
+     "n": 87,
+     "p": 2.9816470094839482e-12,
+     "rank_biserial": 0.861,
+     "mean_diff": 1.662,
+     "median_diff": 1.847,
+     "cohen_dz": 1.033,
+     "better": 71,
+     "worse": 16,
+     "start_mean": 4.737,
+     "evolved_mean": 6.398
+    },
+    "features": {
+     "n": 87,
+     "p": 5.0675565195591e-05,
+     "rank_biserial": 0.489,
+     "mean_diff": 0.322,
+     "median_diff": 0.557,
+     "cohen_dz": 0.297,
+     "better": 61,
+     "worse": 26,
+     "start_mean": 8.63,
+     "evolved_mean": 8.952
+    },
+    "light": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 87,
+     "p": 2.9282359691504184e-08,
+     "rank_biserial": 0.867,
+     "mean_diff": 0.214,
+     "median_diff": 0.09,
+     "cohen_dz": 0.711,
+     "better": 46,
+     "worse": 8,
+     "start_mean": 9.754,
+     "evolved_mean": 9.967
+    },
+    "earth": {
+     "n": 87,
+     "p": 2.053561675962768e-13,
+     "rank_biserial": 0.923,
+     "mean_diff": 2.166,
+     "median_diff": 1.873,
+     "cohen_dz": 0.999,
+     "better": 77,
+     "worse": 7,
+     "start_mean": 5.738,
+     "evolved_mean": 7.904
+    },
+    "detail": {
+     "n": 87,
+     "p": 2.4807680765796236e-15,
+     "rank_biserial": 0.977,
+     "mean_diff": 4.077,
+     "median_diff": 4.12,
+     "cohen_dz": 1.535,
+     "better": 81,
+     "worse": 6,
+     "start_mean": 5.353,
+     "evolved_mean": 9.43
+    },
+    "old_town": {
+     "n": 87,
+     "p": 2.941328473406141e-16,
+     "rank_biserial": 0.999,
+     "mean_diff": 2.14,
+     "median_diff": 2.453,
+     "cohen_dz": 4.163,
+     "better": 86,
+     "worse": 1,
+     "start_mean": 6.799,
+     "evolved_mean": 8.94
+    }
+   }
+  },
+  "split_later_town": {
+   "plots": {
+    "n": 87,
+    "p": 5.653453145605801e-16,
+    "rank_biserial": 0.999,
+    "mean_diff": 2.626,
+    "median_diff": 2.615,
+    "cohen_dz": 1.936,
+    "better": 86,
+    "worse": 1
+   },
+   "maps": {
+    "n": 29,
+    "p": 3.725290298461914e-09,
+    "rank_biserial": 1.0,
+    "mean_diff": 2.626,
+    "median_diff": 2.429,
+    "cohen_dz": 4.023,
+    "better": 29,
+    "worse": 0
+   },
+   "start_mean": 2.067,
+   "evolved_mean": 4.693,
+   "judges": {
+    "proportion": {
+     "n": 87,
+     "p": 5.355295780741392e-16,
+     "rank_biserial": -1.0,
+     "mean_diff": -0.915,
+     "median_diff": -0.957,
+     "cohen_dz": -4.153,
+     "better": 0,
+     "worse": 87,
+     "start_mean": 6.255,
+     "evolved_mean": 5.341
+    },
+    "rhythm": {
+     "n": 87,
+     "p": 1.2562154789602584e-15,
+     "rank_biserial": 0.993,
+     "mean_diff": 2.991,
+     "median_diff": 3.157,
+     "cohen_dz": 2.005,
+     "better": 83,
+     "worse": 3,
+     "start_mean": 3.443,
+     "evolved_mean": 6.433
+    },
+    "features": {
+     "n": 87,
+     "p": 3.233624528526373e-14,
+     "rank_biserial": 0.947,
+     "mean_diff": 2.077,
+     "median_diff": 2.103,
+     "cohen_dz": 1.275,
+     "better": 73,
+     "worse": 12,
+     "start_mean": 7.192,
+     "evolved_mean": 9.269
+    },
+    "light": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 0.0,
+     "evolved_mean": 0.0
+    },
+    "door": {
+     "n": 87,
+     "p": 1.0,
+     "rank_biserial": 0.0,
+     "mean_diff": 0.0,
+     "median_diff": 0.0,
+     "cohen_dz": null,
+     "better": 0,
+     "worse": 0,
+     "start_mean": 10.0,
+     "evolved_mean": 10.0
+    },
+    "walk": {
+     "n": 87,
+     "p": 0.00015485725743722618,
+     "rank_biserial": 0.989,
+     "mean_diff": 0.091,
+     "median_diff": 0.0,
+     "cohen_dz": 0.418,
+     "better": 18,
+     "worse": 1,
+     "start_mean": 9.903,
+     "evolved_mean": 9.993
+    },
+    "earth": {
+     "n": 87,
+     "p": 2.4509670283021392e-12,
+     "rank_biserial": 0.891,
+     "mean_diff": 2.243,
+     "median_diff": 1.98,
+     "cohen_dz": 0.979,
+     "better": 72,
+     "worse": 10,
+     "start_mean": 5.62,
+     "evolved_mean": 7.863
+    },
+    "detail": {
+     "n": 87,
+     "p": 5.853462648440116e-16,
+     "rank_biserial": 0.999,
+     "mean_diff": 7.081,
+     "median_diff": 7.57,
+     "cohen_dz": 3.931,
+     "better": 86,
+     "worse": 1,
+     "start_mean": 1.877,
+     "evolved_mean": 8.958
+    }
+   }
+  }
+ },
+ "cross": {
+  "old_town": {
+   "own_plots_table": {
+    "barcelona": {
+     "barcelona": 5.123,
+     "florence": 5.043,
+     "split": 4.576
+    },
+    "florence": {
+     "barcelona": 4.996,
+     "florence": 5.31,
+     "split": 4.612
+    },
+    "split": {
+     "barcelona": 4.513,
+     "florence": 4.782,
+     "split": 5.073
+    }
+   },
+   "own_best": {
+    "barcelona": true,
+    "florence": true,
+    "split": true
+   },
+   "tests": {
+    "old_town_plots_barcelona_targets_barcelona_vs_florence": {
+     "style": "old_town",
+     "own": "barcelona",
+     "other": "florence",
+     "n": 87,
+     "p": 0.0010692672014651328,
+     "rank_biserial": 0.404,
+     "mean_diff": 0.08,
+     "median_diff": 0.074,
+     "cohen_dz": 0.336,
+     "better": 57,
+     "worse": 30
+    },
+    "old_town_plots_barcelona_targets_barcelona_vs_split": {
+     "style": "old_town",
+     "own": "barcelona",
+     "other": "split",
+     "n": 87,
+     "p": 7.755198758586692e-14,
+     "rank_biserial": 0.923,
+     "mean_diff": 0.547,
+     "median_diff": 0.515,
+     "cohen_dz": 1.202,
+     "better": 79,
+     "worse": 8
+    },
+    "old_town_plots_florence_targets_florence_vs_barcelona": {
+     "style": "old_town",
+     "own": "florence",
+     "other": "barcelona",
+     "n": 75,
+     "p": 1.3003005843352497e-09,
+     "rank_biserial": 0.806,
+     "mean_diff": 0.314,
+     "median_diff": 0.222,
+     "cohen_dz": 0.807,
+     "better": 66,
+     "worse": 9
+    },
+    "old_town_plots_florence_targets_florence_vs_split": {
+     "style": "old_town",
+     "own": "florence",
+     "other": "split",
+     "n": 75,
+     "p": 1.3278759043828938e-13,
+     "rank_biserial": 0.984,
+     "mean_diff": 0.698,
+     "median_diff": 0.69,
+     "cohen_dz": 1.743,
+     "better": 73,
+     "worse": 2
+    },
+    "old_town_plots_split_targets_split_vs_barcelona": {
+     "style": "old_town",
+     "own": "split",
+     "other": "barcelona",
+     "n": 87,
+     "p": 1.669421019708321e-12,
+     "rank_biserial": 0.871,
+     "mean_diff": 0.56,
+     "median_diff": 0.521,
+     "cohen_dz": 1.053,
+     "better": 75,
+     "worse": 12
+    },
+    "old_town_plots_split_targets_split_vs_florence": {
+     "style": "old_town",
+     "own": "split",
+     "other": "florence",
+     "n": 87,
+     "p": 1.2207960792146974e-08,
+     "rank_biserial": 0.703,
+     "mean_diff": 0.292,
+     "median_diff": 0.33,
+     "cohen_dz": 0.742,
+     "better": 70,
+     "worse": 17
+    }
+   }
+  },
+  "later_town": {
+   "own_plots_table": {
+    "barcelona": {
+     "barcelona": 4.851,
+     "florence": 4.571,
+     "split": 4.225
+    },
+    "florence": {
+     "barcelona": 4.548,
+     "florence": 5.7,
+     "split": 5.05
+    },
+    "split": {
+     "barcelona": 3.87,
+     "florence": 4.534,
+     "split": 4.693
+    }
+   },
+   "own_best": {
+    "barcelona": true,
+    "florence": true,
+    "split": true
+   },
+   "tests": {
+    "later_town_plots_barcelona_targets_barcelona_vs_florence": {
+     "style": "later_town",
+     "own": "barcelona",
+     "other": "florence",
+     "n": 87,
+     "p": 0.004542273673625465,
+     "rank_biserial": 0.35,
+     "mean_diff": 0.28,
+     "median_diff": 0.623,
+     "cohen_dz": 0.268,
+     "better": 62,
+     "worse": 25
+    },
+    "later_town_plots_barcelona_targets_barcelona_vs_split": {
+     "style": "later_town",
+     "own": "barcelona",
+     "other": "split",
+     "n": 87,
+     "p": 6.447878293953062e-07,
+     "rank_biserial": 0.614,
+     "mean_diff": 0.626,
+     "median_diff": 0.967,
+     "cohen_dz": 0.605,
+     "better": 67,
+     "worse": 20
+    },
+    "later_town_plots_florence_targets_florence_vs_barcelona": {
+     "style": "later_town",
+     "own": "florence",
+     "other": "barcelona",
+     "n": 75,
+     "p": 8.594793108021836e-11,
+     "rank_biserial": 0.862,
+     "mean_diff": 1.151,
+     "median_diff": 1.096,
+     "cohen_dz": 1.003,
+     "better": 63,
+     "worse": 12
+    },
+    "later_town_plots_florence_targets_florence_vs_split": {
+     "style": "later_town",
+     "own": "florence",
+     "other": "split",
+     "n": 75,
+     "p": 7.588330913048525e-14,
+     "rank_biserial": 0.994,
+     "mean_diff": 0.65,
+     "median_diff": 0.67,
+     "cohen_dz": 1.938,
+     "better": 73,
+     "worse": 2
+    },
+    "later_town_plots_split_targets_split_vs_barcelona": {
+     "style": "later_town",
+     "own": "split",
+     "other": "barcelona",
+     "n": 87,
+     "p": 1.774310479658164e-12,
+     "rank_biserial": 0.87,
+     "mean_diff": 0.822,
+     "median_diff": 0.718,
+     "cohen_dz": 1.018,
+     "better": 73,
+     "worse": 14
+    },
+    "later_town_plots_split_targets_split_vs_florence": {
+     "style": "later_town",
+     "own": "split",
+     "other": "florence",
+     "n": 87,
+     "p": 9.529746261881617e-05,
+     "rank_biserial": 0.482,
+     "mean_diff": 0.158,
+     "median_diff": 0.178,
+     "cohen_dz": 0.381,
+     "better": 64,
+     "worse": 23
+    }
+   }
+  }
+ }
+}
