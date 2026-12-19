@@ -98,8 +98,16 @@ def plan(city, name, seed):
     if path.exists():
         with gzip.open(path, "rb") as f:
             return pickle.load(f)
+    fail = path.with_suffix(".failed")
+    if fail.exists():                            # a plan that failed before fails again (deterministic)
+        raise RuntimeError(fail.read_text())
     import make_city
-    st = make_city.plan_for(city, name, seed, "real", BPM)["state"]
+    try:
+        st = make_city.plan_for(city, name, seed, "real", BPM)["state"]
+    except Exception as e:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        fail.write_text(str(e))
+        raise
     CACHE.mkdir(parents=True, exist_ok=True)
     with gzip.open(path.with_suffix(".tmp"), "wb", compresslevel=1) as f:
         pickle.dump(st, f, protocol=5)
@@ -282,6 +290,7 @@ def report():
         out["cross"][s] = {"own_plots_table": tab, "own_best": {t: max(v, key=v.get) == t for t, v in tab.items() if v},
                            "tests": {k: v for k, v in cross_p.items() if v["style"] == s}}
     (RES / "experiments_2x.json").write_text(json.dumps(out, indent=1))
+    (RES / "experiments_2x.md").write_text(markdown(out))
 
     # figures: flat matplotlib, no textures
     IMG.mkdir(parents=True, exist_ok=True)
@@ -330,6 +339,42 @@ def report():
         fig.savefig(IMG / "cross_city_2x.png", dpi=120)
         plt.close(fig)
     return out
+
+
+def markdown(out):
+    """The tables of experiments_2x.md (the text around them is written by hand after a run)."""
+    f = lambda d: f"{d['p']:.3g}"  # noqa: E731
+    L = ["## E1 and E3: starting against evolved house settings on unseen plots", "",
+         "| City | design set | plots | start mean | evolved mean | better / worse | p (plots) | r | maps | p (maps) "
+         "| r (maps) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for k, d in out["sets"].items():
+        c, s = k.split("_", 1)
+        P, M = d["plots"], d["maps"]
+        L.append(f"| {c} | {s} | {P['n']} | {d['start_mean']} | {d['evolved_mean']} | {P['better']} / {P['worse']} | "
+                 f"{f(P)} | {P['rank_biserial']} | {M['n']} | {f(M)} | {M['rank_biserial']} |")
+    L += ["", "### Per judge (mean start -> evolved; Wilcoxon p; better / worse plots)", ""]
+    judges = [j for j in JUDGES if any(j in d["judges"] for d in out["sets"].values())]
+    L += ["| Set | " + " | ".join(judges) + " |", "|---" * (len(judges) + 1) + "|"]
+    for k, d in out["sets"].items():
+        cells = []
+        for j in judges:
+            v = d["judges"].get(j)
+            cells.append("-" if v is None else f"{v['start_mean']} -> {v['evolved_mean']} (p {f(v)}; "
+                         f"{v['better']}/{v['worse']})")
+        L.append(f"| {k} | " + " | ".join(cells) + " |")
+    L += ["", "## E2: cross-city (each city's own test plots and targets; mean panel v2 score)", ""]
+    for s, d in out["cross"].items():
+        tab = d["own_plots_table"]
+        L += [f"**{s}** (rows: targets and plots of; columns: evolved settings of)", "",
+              "| | " + " | ".join(CITIES) + " | own best |", "|---" * (len(CITIES) + 2) + "|"]
+        L += [f"| {t} | " + " | ".join(f"{tab[t].get(g, float('nan')):.3f}" for g in CITIES) +
+              f" | {'yes' if d['own_best'].get(t) else 'no'} |" for t in CITIES if tab.get(t)]
+        L += ["", "| own against other (own plots, own targets) | n | own better / worse | p | r |",
+              "|---|---|---|---|---|"]
+        L += [f"| {v['own']} vs {v['other']} | {v['n']} | {v['better']} / {v['worse']} | {f(v)} | "
+              f"{v['rank_biserial']} |" for v in d["tests"].values()]
+        L.append("")
+    return "\n".join(L) + "\n"
 
 
 def main(argv=None):
