@@ -337,5 +337,65 @@
    "licence": "CC BY-SA 4.0",
    "source": "https://commons.wikimedia.org/wiki/File:001_Palau_de_la_Generalitat_de_Catalunya_(Barcelona),_guarnit_per_a_la_Diada_Nacional.jpg"
   }
+ ],
+ "old_street": [
+  {
+   "file": "Carrer_del_la_Pietat_El_Barri_G_tic_Barcelona_Catalunya_Spai.jpg",
+   "caption": "Carrer de la Pietat beside the cathedral, with the Casa dels Canonges",
+   "author": "trolvag",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carrer_del_la_Pietat,_El_Barri_G%C3%B2tic,_Barcelona,_Catalunya,_Spain_-_panoramio.jpg"
+  },
+  {
+   "file": "001_Carrer_de_l_Ave_Maria_Barcelona_.jpg",
+   "caption": "Carrer de l'Ave Maria, a narrow lane with wall lanterns",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:001_Carrer_de_l%27Ave_Maria_(Barcelona).jpg"
+  },
+  {
+   "file": "017_Carrer_de_Petritxol_Barcelona_.jpg",
+   "caption": "Carrer de Petritxol, a pedestrian shopping lane",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:017_Carrer_de_Petritxol_(Barcelona).jpg"
+  },
+  {
+   "file": "02006_44570049_Streets_in_El_G_tic_Barcelona_.jpg",
+   "caption": "A narrow lane in the Gòtic with balconies and bicycles",
+   "author": "Silar",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:02006_44570049_Streets_in_El_G%C3%B2tic_(Barcelona).jpg"
+  }
+ ],
+ "later_street": [
+  {
+   "file": "059_Pla_a_de_Sant_Jaume_Barcelona_al_fons_el_carrer_de_la_Ll.jpg",
+   "caption": "Rendered nineteenth-century façades with iron balconies on Plaça de Sant Jaume",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:059_Pla%C3%A7a_de_Sant_Jaume_(Barcelona),_al_fons_el_carrer_de_la_Llibreteria.jpg"
+  },
+  {
+   "file": "018_Estelada_a_la_pla_a_Reial_Barcelona_.jpg",
+   "caption": "Façade on Plaça Reial: pilasters, balconies and balcony plants",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:018_Estelada_a_la_pla%C3%A7a_Reial_(Barcelona).jpg"
+  },
+  {
+   "file": "Ruas_de_Barcelona_-_panoramio.jpg",
+   "caption": "Nineteenth-century apartment façades with iron balconies, Carrer de Ferran",
+   "author": "Rodrigo Pereira da S…",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ruas_de_Barcelona_-_panoramio.jpg"
+  },
+  {
+   "file": "Barcelona-Ciutat_Vella_huizenblok_aan_het_Pla_a_de_91_2026-0.jpg",
+   "caption": "Apartment block on Plaça de Sant Jaume: five storeys of balconies over shops",
+   "author": "Michielverbeek",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Barcelona-Ciutat_Vella,_huizenblok_aan_het_Pla%C3%A7a_de_Sant_Jaume_IMG_3291_2026-08-28_10.26.jpg"
+  }
  ]
 }

@@ -23,6 +23,7 @@ export function places(e) {
     const [x, z, w, d] = p.squares.reduce((a, b) => (b[2] * b[3] > a[2] * a[3] ? b : a));
     out.push({ key: 'square', name: 'Largest square', box: [x, x + w, z, z + d] });
   }
+  for (const o of out) o.core = p.core;          // the Roman wall runs round it: view() keeps the camera on our side
   return out;
 }
 
@@ -40,10 +41,15 @@ export function view(pl, W, D, h, others) {
   const r = (v) => Math.round(v);
   // from the front and a little to one side; another side if that spot is inside another place's box (a camera
   // inside the cathedral sees a wall)
+  // and on the same side of the Roman wall as the place (a church just outside it, facing it, was seen over the wall)
   const blocked = ([x, z]) => (others || []).some(([a0, a1, b0, b1]) => x > a0 - 6 && x < a1 + 6 && z > b0 - 6 && z < b1 + 6);
-  const spots = [[1, 0.45], [1, -0.45], [0.3, 1], [0.3, -1], [-0.3, 1]].map(([a, b]) =>
+  const inside = ([x, z], e = 0) => !!pl.core && x > pl.core[0] - e && x < pl.core[0] + pl.core[2] + e
+    && z > pl.core[1] - e && z < pl.core[1] + pl.core[3] + e;
+  const ours = (c) => (inside([cx, cz]) ? inside(c, -10) : !inside(c, 20));
+  const spots = [[1, 0.45], [1, -0.45], [0.3, 1], [0.3, -1], [-0.3, 1], [-0.3, -1]].map(([a, b]) =>
     [cx + f[0] * R * a + side[0] * R * b, cz + f[1] * R * a + side[1] * R * b]);
-  const [px, pz] = spots.find((c) => !blocked(c)) || spots[0];
+  const [px, pz] = spots.find((c) => !blocked(c) && ours(c)) || spots.find((c) => !blocked(c)) || spots[0];
   return { win: [wx0, wz0, wx1 - wx0, wz1 - wz0],
-    cam: [r(px), r(g + 0.65 * R), r(pz), r(cx), r(g + 0.15 * s), r(cz)] };
+    // high enough to look over the houses and the wall between (ground at the camera may be higher than the place's)
+    cam: [r(px), r(Math.max(g, h(r(px), r(pz))) + 1.1 * R), r(pz), r(cx), r(g + 0.15 * s), r(cz)] };
 }

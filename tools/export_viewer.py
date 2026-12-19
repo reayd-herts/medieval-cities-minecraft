@@ -393,25 +393,27 @@ def one(city, name, bpm=2, seed=0):
 
 
 def eye_views(st, m, q):
-    """MSCAI-33: places for screenshots inside the Roman wall (map cells, world heights): an eye-level camera (1.75 m)
-    along a straight street beside Roman houses and one beside medieval houses ([x, y, z, tx, ty, tz]), and the box
-    of a domus near the forum."""
+    """MSCAI-33: places for screenshots (map cells, world heights): an eye-level camera (1.75 m) along a straight street
+    beside Roman houses, one beside medieval houses inside the Roman wall and one in the later town outside it
+    ([x, y, z, tx, ty, tz]), and the box of the largest domus."""
     from gotic import groups
     hs = m.hs
     style = m.log.get("house_style", {})
     W, D = st.street.shape
     plots = groups(st.plots)
-    kind = np.zeros(st.street.shape, dtype=np.int8)           # 1 Roman, 2 medieval old town
+    kind = np.zeros(st.street.shape, dtype=np.int8)           # 1 Roman, 2 medieval old town, 3 later town
     for pid, cells in plots.items():
         s = style.get(int(pid))
-        if s in ("roman", "old_town"):
-            kind[tuple(cells.T)] = 1 if s == "roman" else 2
+        kind[tuple(cells.T)] = {"roman": 1, "old_town": 2}.get(s, 3 if s else 0)
     fx, fz = st.forum
     out = {}
     run = 40 * q
-    for k, key in ((1, "roman_street"), (2, "old_street")):
+    near = np.zeros(st.street.shape, dtype=bool)               # the later town: within 150 m of the forum
+    near[max(0, int(fx) - 150 * q):int(fx) + 150 * q, max(0, int(fz) - 150 * q):int(fz) + 150 * q] = True
+    for k, key, zone in ((1, "roman_street", st.walled), (2, "old_street", st.walled),
+                         (3, "later_street", near & ~st.walled)):
         best = None
-        for x, z in zip(*np.nonzero(st.street & st.walled & np.isfinite(hs))):
+        for x, z in zip(*np.nonzero(st.street & zone & np.isfinite(hs))):
             for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
                 ex, ez = x + dx * run, z + dz * run
                 if not (0 <= ex < W and 0 <= ez < D) or (x + z) % 3:

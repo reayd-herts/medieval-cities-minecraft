@@ -993,3 +993,28 @@ in a patchy stone mix. Everything below applies at bpm > 1 only; bpm 1 builds an
   square. The gallery's first section shows the current 2x builds (flat-colour thumbnails, links to each place)
   and, where `tools/viewer/textures/shots/` exists, the textured screenshots (`tools/shots.py CITY MAP`; never
   committed: Mojang textures). The export's entry records `old_town` (plots, Roman houses, domus, insulae, share).
+
+## 21. Every map at 2 blocks per metre, screenshots and rating set round4_elements (MSCAI-34)
+
+The student approved the Barcelona `m1024_06` build and asked for the whole city on every map. Barcelona, Florence
+and Split were built at bpm 2 on the seven 1024 maps (`m1024_01`, `06`, `07`, `08`, `10`, `11`, `12`) with the
+MSCAI-33 code and no change to the generator; Split is held out and was built for viewing only. The 1 block = 1 m
+exports are kept; the 2x exports, `index.json` and the thumbnails stay on the machine that built them.
+
+- **Screenshots (tools/shots.py).** A street of the later town at eye level is added (`eye_views` "later_street":
+  the straightest street outside the Roman wall within 150 m of the forum, with later-town houses on both sides).
+  The gate is now seen from the road outside, 18 m out and 3 m up, looking in through the arch (the gate whose
+  road outside is flattest), not from above the roofs. `index.html` groups the pictures by city and map.
+- **Place cameras (poi.js).** The camera stays on the same side of the Roman wall as the place (a parish church just
+  outside the wall and facing it was seen across the wall) and stands 1.1 times its distance above the higher of
+  the two grounds, so the houses between do not hide the building.
+- **Rating set round4_elements (human.py round4-elements).** Read from the 2x exports of Barcelona `m1024_06`,
+  `10` and `12` (no rebuild): two items per map of each kind, bridges (the two largest bridge parts), squares (the
+  two largest besides the forum), the wall at two gates, streets inside the Roman wall (Roman street paving) and
+  outside it (medieval street paving within 160 m of the forum), the raised aqueduct channel (more than 3 m above
+  the ground, away from the source, castellum and fountain), the cathedral and a parish church, Roman buildings
+  (two of temple, forum, largest domus per map) and 100 m city views round two gates. Houses are cut 6 m above the
+  ground for bridges, squares, wall and aqueduct. Cards in flat colours are committed; textured cards are made
+  locally (`python3 tools/block_picture.py cards round4_elements`). Reference photographs for the two street kinds
+  come from the Barri Gòtic assets 08 (inside the wall) and 09, 10 (outside); none shows the Ajuntament or the
+  Generalitat. Saving runs `human.py round4-report-elements` (the round-3 report).

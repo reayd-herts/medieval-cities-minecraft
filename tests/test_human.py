@@ -270,3 +270,23 @@ def test_elements_best_worst(tmp_path):
     assert w["no_ranking"] and w["best"] == 0
     md = (tmp_path / "human_ratings_barcelona_elements.md").read_text()
     assert "| wall | 4 | 0 / 0 |" in md and "no ranking information" in md and "walls need a walkway" in md
+
+
+def test_round4_crop_export_round_trip(tmp_path):
+    """MSCAI-34: a window of a viewer export written by crop_export/write_export reads back with export_viewer.load,
+    blocks shifted into the window, columns sliced, the rest kept out."""
+    from export_viewer import load
+    W, D = 6, 5
+    a = {"x": np.array([0, 2, 4, 5], "<u2"), "z": np.array([0, 1, 3, 4], "<u2"),
+         "y": np.array([10, 11, 12, 13], np.uint8), "c": np.array([0, 1, 0, 1], np.uint8),
+         "h": np.arange(W * D, dtype=np.uint8),
+         "tc": np.zeros(W * D, np.uint8), "cut": np.arange(W * D, dtype=np.uint8), "hw": np.zeros(W * D, np.uint8),
+         "cut_at": np.zeros(W * D, np.uint32)}
+    meta = {"W": W, "D": D, "n": 4, "version": 3, "palette": [["ffffff", 1, 0], ["000000", 1, 0]],
+            "shapes": [[[0, 0, 0, 16, 16, 16]]], "stages": [], "core": [0, 0, W, D]}
+    m2, b = human.crop_export(meta, a, 2, 5, 1, 4, keep=np.array([True, True, False, True]))
+    human.write_export(m2, b, tmp_path / "e.json")
+    m3, a3 = load(tmp_path / "e.json")
+    assert (m3["W"], m3["D"], m3["n"]) == (3, 3, 1)
+    assert (a3["x"].tolist(), a3["z"].tolist(), a3["y"].tolist()) == ([0], [0], [11])
+    assert a3["h"].reshape(3, 3)[0].tolist() == [2 * D + 1, 2 * D + 2, 2 * D + 3]

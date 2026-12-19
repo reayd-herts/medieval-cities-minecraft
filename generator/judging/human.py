@@ -788,7 +788,9 @@ PHOTO_ASSETS = {"house": ("09", "10", "11"), "bridge": ("19",), "square": ("16",
                 "street": ("08",), "aqueduct": ("20a",), "city": ("04", "02"),
                 # MSCAI-29, round 3: each design set with its own photographs, and the landmarks
                 "old_house": ("15", "08", "13"), "later_house": ("09", "10"), "church": ("13", "14"),
-                "roman": ("07",), "palace": ("15",)}
+                "roman": ("07",), "palace": ("15",),
+                # MSCAI-34, round 4: streets inside and outside the Roman wall (no Ajuntament or Generalitat photos)
+                "old_street": ("08",), "later_street": ("09", "10")}
 FREE = ("CC BY ", "CC BY-SA ", "Public domain")   # licences that allow copying with credit; not NC, ND or unknown
 
 
@@ -960,6 +962,160 @@ def round3_elements(res=RES, pages=PAGES, maps=R3_MAPS, per_kind=6, seed=0):
     return rows
 
 
+# ---------------------------------------------------------------- rating round 4, other parts at 2x (MSCAI-34)
+
+R4_KINDS = ("bridge", "square", "wall", "old_street", "later_street", "aqueduct", "church", "roman", "city")
+R4_MAPS = ("m1024_06", "m1024_10", "m1024_12")    # the 2x builds (tools/export_viewer.py --bpm2 barcelona MAP)
+
+
+def crop_export(meta, a, x0, x1, z0, z1, keep=None):
+    """A viewer export (export_viewer.load) cut to [x0, x1) x [z0, z1), as blocks.js crop; keep(i): blocks to keep
+    (indices into the export). Returns (meta, arrays) for write_export."""
+    W, D = meta["W"], meta["D"]
+    x0, z0, x1, z1 = max(int(x0), 0), max(int(z0), 0), min(int(x1), W), min(int(z1), D)
+    sel = (a["x"] >= x0) & (a["x"] < x1) & (a["z"] >= z0) & (a["z"] < z1)
+    if keep is not None:
+        sel &= keep
+    b = {"x": (a["x"][sel] - x0).astype("<u2"), "z": (a["z"][sel] - z0).astype("<u2"), "y": a["y"][sel],
+         "c": a["c"][sel]}
+    for k in ("h", "tc", "cut", "hw", "cut_at"):
+        b[k] = a[k].reshape(W, D)[x0:x1, z0:z1].ravel()
+    b["cut_at"] = np.full_like(b["cut_at"], 2 ** 32 - 1)      # no build animation on the rating page
+    m = {k: v for k, v in meta.items() if k not in ("stages", "ground_clipped")}
+    m.update(W=x1 - x0, D=z1 - z0, n=int(sel.sum()), core=[0, 0, x1 - x0, z1 - z0])
+    return m, b
+
+
+def write_export(meta, b, path):
+    """The .json/.bin.gz of export_viewer.export (format version 3) for a crop_export result."""
+    import gzip
+    raw = b"".join(np.ascontiguousarray(b[k]).tobytes() for k in ("x", "z", "y", "c", "h", "tc", "cut", "hw", "cut_at"))
+    Path(path).with_suffix(".bin.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
+    meta = dict(meta, bytes=len(raw))
+    Path(path).with_suffix(".json").write_text(json.dumps(meta))
+    return meta
+
+
+def r4_candidates(name, rng, data=None):
+    """Items on one 2x build of Barcelona, read from its viewer export and index entry (no rebuild): (kind, x0, x1,
+    z0, z1, what). Streets, bridges, the wall and the aqueduct are found from the export's stages."""
+    from export_viewer import OUT, load
+    from scipy.ndimage import label
+    data = Path(data or OUT)
+    e = next(x for x in json.loads((data / "index.json").read_text())
+             if x["city"] == CITY and x["map"] == name and x.get("label") == "2x")
+    meta, a = load(data / f"{CITY}_{name}_s0.json")
+    q, W, D = e.get("bpm", 2), meta["W"], meta["D"]
+    p = e["poi"]
+    starts = [s["start"] for s in meta["stages"]]
+    stage = np.searchsorted(starts, np.arange(meta["n"]), "right") - 1
+    h = a["h"].reshape(W, D).astype(int)
+
+    def mask(s):
+        m = np.zeros((W, D), dtype=bool)
+        m[a["x"][stage == s], a["z"][stage == s]] = True
+        return m
+
+    def around(x0, x1, z0, z1, margin):           # square box round a part
+        half = max(x1 - x0, z1 - z0) // 2 + margin
+        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+        return cx - half, cx + half, cz - half, cz + half
+
+    out = []
+    lab, n = label(mask(8))                        # bridges: the two largest
+    sizes = np.bincount(lab.ravel())[1:]
+    for i in np.argsort(-sizes)[:2]:
+        if sizes[i] >= 3:
+            xs, zs = np.nonzero(lab == i + 1)
+            out.append(("bridge", *around(xs.min(), xs.max() + 1, zs.min(), zs.max() + 1, 12 * q), "bridge"))
+    fx, fz = p["forum"]
+    sq = [r for r in sorted(p["squares"], key=lambda r: -r[2] * r[3])
+          if not (r[0] <= fx < r[0] + r[2] and r[1] <= fz < r[1] + r[3])]
+    for x, z, w, d in sq[:2]:
+        out.append(("square", *around(x, x + w, z, z + d, 8 * q), "square"))
+    for i in sorted(rng.permutation(len(p["gates"]))[:2]):
+        gx, gz = p["gates"][i]
+        out.append(("wall", gx - 35 * q, gx + 35 * q, gz - 35 * q, gz + 35 * q, f"gate {i + 1}"))
+    cx0, cz0, cw, cd = p["core"]
+    core = np.zeros((W, D), dtype=bool)
+    core[max(0, cx0 - 15 * q):cx0 + cw + 15 * q, max(0, cz0 - 15 * q):cz0 + cd + 15 * q] = True
+    near = np.zeros((W, D), dtype=bool)
+    near[max(0, fx - 160 * q):fx + 160 * q, max(0, fz - 160 * q):fz + 160 * q] = True
+    top = np.zeros((W, D), dtype=int)
+    aq = stage == 10
+    np.maximum.at(top, (a["x"][aq], a["z"][aq]), a["y"][aq].astype(int))
+    channel = mask(10) & (top - h > 3 * q)        # raised channel: arcade, not the buried conduit or a pool
+    info = e.get("aqueduct_info") or {}
+    for k in ("castellum", "fountain", "source"):
+        if info.get(k):
+            x, z = info[k][:2]
+            channel[max(0, x - 12 * q):x + 12 * q, max(0, z - 12 * q):z + 12 * q] = False
+    size = 40 * q
+    for kind, m in (("old_street", mask(1)), ("later_street", mask(4) & near & ~core), ("aqueduct", channel)):
+        for x0, x1, z0, z1, _ in windows(m, rng, 2, size):
+            if kind == "aqueduct" and m[max(0, x0):x1, max(0, z0):z1].sum() < AQ_MIN * q:
+                continue
+            out.append((kind, x0, x1, z0, z1, kind))
+    lms = p["landmarks"]
+    churches = [L for L in lms if L["kind"] == "church"]
+    pick = [L for L in lms if L["kind"] == "cathedral"] + [churches[int(rng.integers(len(churches)))]] * bool(churches)
+    for L in pick:
+        out.append(("church", *around(*L["box"], 10 * q), L["kind"]))
+    roman = {"temple": next((L["box"] for L in lms if L["kind"] == "temple"), None),
+             "forum": [fx - 30 * q, fx + 30 * q, fz - 30 * q, fz + 30 * q], "domus": p.get("domus")}
+    two = {"m1024_06": ("temple", "forum"), "m1024_10": ("temple", "domus"), "m1024_12": ("forum", "domus")}.get(
+        name, ("temple", "forum"))
+    for k in two:
+        if roman[k]:
+            out.append(("roman", *around(*roman[k], 12 * q), k))
+    for i in sorted(rng.permutation(len(p["gates"]))[:2]):      # the old town inside the wall against the later town
+        x, z = p["gates"][i]
+        out.append(("city", x - 50 * q, x + 50 * q, z - 50 * q, z + 50 * q, f"city round gate {i + 1}"))
+    return out, (meta, a, stage, h, q)
+
+
+def round4_elements(res=RES, pages=PAGES, maps=R4_MAPS, data=None):
+    """Blind set "round4_elements" from the 2x builds of Barcelona (their viewer exports): about 6 each of bridges,
+    squares, walls and gates, old-town and later-town streets, the aqueduct (raised channel), the cathedral and
+    churches, Roman buildings (temple, forum, domus) and city views. The card pictures are drawn in flat colours
+    (block_picture.oblique; textured ones locally with block_picture.py cards round4_elements)."""
+    from block_picture import export_items, oblique
+    rng = np.random.default_rng(SEED + 34)
+    cand, built = [], {}
+    for name in maps:
+        c, built[name] = r4_candidates(name, rng, data)
+        cand += [(kind, name, *rest) for kind, *rest in c]
+        print(f"{name}: {len(c)} candidates", flush=True)
+    rows = [{"type": k, "map": n, "seed": 0, "x0": int(x0), "x1": int(x1), "z0": int(z0), "z1": int(z1), "what": w}
+            for k, n, x0, x1, z0, z1, w in cand]
+    rows = shuffle_ids(rows, rng, "e")
+    out = Path(pages) / "round4_elements"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*"):
+        f.unlink()
+    for r in rows:
+        meta, a, stage, h, q = built[r["map"]]
+        keep = None
+        if r["type"] in ("bridge", "square", "wall", "aqueduct"):      # houses cut low: they hide the part rated
+            hh = h[np.minimum(a["x"], meta["W"] - 1), np.minimum(a["z"], meta["D"] - 1)]
+            keep = ~np.isin(stage, (3, 6)) | (a["y"].astype(int) <= hh + HOUSE_CUT * q)
+        m2, b = crop_export(meta, a, r["x0"], r["x1"], r["z0"], r["z1"], keep)
+        ground = int(np.median(b["h"]))
+        m2.update(centre=[m2["W"] / 2, ground, m2["D"] / 2], top=int(b["y"].max()) if m2["n"] else ground + 10,
+                  front=[-0.6, 0.8])
+        write_export(m2, b, out / f"{r['id']}.json")
+        items, _ = export_items(out / f"{r['id']}.json")
+        items = [t for t in items if t[1] >= ground - 4 * q]
+        oblique(items, scale=max(2, 600 // max(1, m2["W"])), yaw=(-1, -1)).save(out / f"{r['id']}.png", optimize=True)
+    (out / "index.json").write_text(json.dumps({"set": "round4_elements", "city": CITY, "version": version(rows),
+                                                "items": [{"id": r["id"], "type": r["type"]} for r in sorted(
+                                                    rows, key=lambda r: R4_KINDS.index(r["type"]))]}))
+    write(Path(res) / sample_name("round4_elements"), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
+                                                              "what"])
+    print(f"{len(rows)} items -> {out}: " + ", ".join(f"{k} {sum(r['type'] == k for r in rows)}" for k in R4_KINDS))
+    return rows
+
+
 def round3_report(res=RES, set_name="round3_houses", ratings=None):
     """The person's round-3 ratings: per type (and for houses per source, start against evolved) the median and
     mean of both questions; houses: Wilcoxon of evolved against start, paired by plot. -> human_round3_*.md/json."""
@@ -986,7 +1142,7 @@ def round3_report(res=RES, set_name="round3_houses", ratings=None):
         out["types"][t]["notes"] = [f"{r['id']}: {r['note']}" for r in rs if r["note"]]
     out["overall_notes"] = overall_notes(res, set_name)
     (res / f"human_{set_name}_{CITY}.json").write_text(json.dumps(out, indent=1))
-    md = [f"# Rating round 3, {set_name} (Barcelona, MSCAI-29)", "", f"{len(rows)} items rated.", "",
+    md = [f"# Rating set {set_name} (Barcelona)", "", f"{len(rows)} items rated.", "",
           "| Type | group | n | likeness median (mean) | quality median (mean) |", "|---|---|---|---|---|"]
     for t, d in out["types"].items():
         for g, v in d.items():
@@ -1002,7 +1158,8 @@ def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
                                        "photos", "reexport", "round3-houses", "round3-elements",
-                                       "round3-report-houses", "round3-report-elements"])
+                                       "round3-report-houses", "round3-report-elements", "round4-elements",
+                                       "round4-report-elements"])
     a.add_argument("--ratings", help="ratings CSV (id,type,likeness,quality[,best_worst],note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -1018,8 +1175,10 @@ def main(argv=None):
         return round3_houses(res, pages)
     if o.cmd == "round3-elements":
         return round3_elements(res, pages)
-    if o.cmd.startswith("round3-report-"):
-        return round3_report(res, "round3_" + o.cmd.split("-")[-1], o.ratings)
+    if o.cmd == "round4-elements":
+        return round4_elements(res, pages)
+    if "-report-" in o.cmd:                         # roundN-report-KIND -> set roundN_KIND
+        return round3_report(res, o.cmd.replace("-report-", "_"), o.ratings)
     if o.cmd == "sample":
         return sample(res, pages, plots(o.maps, train=False)[1])
     if o.cmd == "compare":
