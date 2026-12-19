@@ -1,10 +1,12 @@
 // Build viewer: plays back a city's blocks in build order (data from tools/export_viewer.py).
 // URL: #florence/gdmc23_04 (city/map; #florence alone is gotic256) or ?data=barcelona_gotic256_s0  &t=0.5 (start at this fraction of the build)  &play=0
+//      &go=cathedral (MSCAI-33: a place of the entry's "poi", poi.js: sets &win and &cam; the "Go to" menu)
 //      &win=x0,z0,w,d (MSCAI-32: only this window of the map, in map cells; &cam stays in map cells)
 //      &cubes=1 (every block a full cube, as before MSCAI-27)  &tex=0 (flat colours, not the textures)  &cam=x,y,z,tx,ty,tz (camera and target, map cells: x, height, z)
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { blockMeshes, crop, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
+import { places, view } from './poi.js';
 
 const q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -33,7 +35,28 @@ if (entry?.error) {
   throw new Error(entry.error);
 }
 
-const [whole, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas()]);
+// MSCAI-33: "Go to": a landmark, the forum, a gate, the aqueduct's source or castellum, the largest square
+const spots = places(entry);
+$('goto').replaceChildren(new Option('Go to...', ''), new Option('Whole city', 'city'),
+  ...spots.map((pl) => new Option(pl.name, pl.key, false, pl.key === q.get('go'))));
+$('goto').onchange = () => {
+  const k = $('goto').value;
+  if (!k) return;
+  const u = new URLSearchParams({ ...(q.get('data') ? { data: q.get('data') } : {}), t: 1, play: 0 });
+  if (k !== 'city') u.set('go', k);
+  location.search = u.toString();
+};
+const [whole, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas()]).catch((err) => {
+  $('stage').textContent = `${map}: the export is not here (2x builds are local only: python3 tools/export_viewer.py --bpm2 ${city} ${map})`;
+  throw err;
+});
+const spot = spots.find((pl) => pl.key === q.get('go'));
+if (spot && !q.get('win')) {
+  const { W: W0, D: D0 } = whole.meta;
+  const v = view(spot, W0, D0, (x, z) => whole.a.h[Math.min(W0 - 1, Math.max(0, x)) * D0 + Math.min(D0 - 1, Math.max(0, z))]);
+  q.set('win', v.win.join(','));
+  if (!q.get('cam')) q.set('cam', v.cam.join(','));
+}
 const win = q.get('win') ? q.get('win').split(',').map(Number) : null;
 const { meta, a } = win ? crop(whole.meta, whole.a, ...win) : whole;
 const { W, D, n } = meta;

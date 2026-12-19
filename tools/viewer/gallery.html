@@ -20,19 +20,30 @@
   .thumbs a { font-size: 12px; text-align: center; color: #222; text-decoration: none; }
   .thumbs img { width: 100%; image-rendering: pixelated; display: block; }
   .thumbs .failed { color: #a00; border: 1px dashed #c99; padding: 40px 4px; }
+  #current-builds { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  #current-builds small { display: block; font-size: 12px; margin-top: 4px; }
   .md { max-height: 600px; overflow: auto; border: 1px solid #eee; padding: 0 12px; }
 </style>
 </head>
 <body>
-<nav><a href="index.html">Watch a city being built (3D)</a> <a href="rate.html">Rate the houses and other parts</a> <a href="#every-map">Every map</a> <a href="#results">Experiment results</a></nav>
+<nav><a href="#current">Current builds</a> <a href="index.html">Watch a city being built (3D)</a> <a href="rate.html">Rate the houses and other parts</a> <a href="#every-map">Every map</a> <a href="#results">Experiment results</a></nav>
 <h1>Results gallery</h1>
-<p>Every figure in <code>docs/img/</code>, grouped. Click a picture to enlarge it. Serve the repository root
-(<code>python3 -m http.server</code>) and open <code>/tools/viewer/gallery.html</code>, so the pictures and result files are reachable.</p>
+<p>Serve the repository root (<code>python3 -m http.server 8000</code>) and open
+<code>http://localhost:8000/tools/viewer/gallery.html</code>, so the pictures and result files are reachable.</p>
+<h2 id="current">Current builds (2 blocks per metre)</h2>
+<p>Each city at 2 blocks per metre, seen from above in flat colours (<code>python3 tools/export_viewer.py --bpm2 CITY MAP</code>).
+Click a map to open it in 3D, or a place to go straight to it. The 2x exports are large and are kept on the machine that built
+them, so the 3D links work only there.</p>
+<div id="current-builds" class="thumbs"></div>
+<div id="shots"></div>
+<details><summary>Earlier figures and builds (1 block per metre and before)</summary>
+<p>Every figure in <code>docs/img/</code>, grouped. Click a picture to enlarge it.</p>
 <div id="groups"></div>
 <h2 id="every-map">Every map</h2>
 <p>Each city built on every map (seed 0), seen from above. Click a map to watch that build in 3D.
 Written by <code>python3 tools/export_viewer.py --all</code>.</p>
 <div id="maps"></div>
+</details>
 <h2 id="results">Experiment results (page 5)</h2>
 <details open><summary>Barcelona: evolved against starting house settings (results/README_page5.md)</summary><div class="md" data-src="../../results/README_page5.md"></div></details>
 <details><summary>Florence (results/README_page5_florence.md)</summary><div class="md" data-src="../../results/README_page5_florence.md"></div></details>
@@ -95,6 +106,33 @@ for (const [title, items] of GROUPS) {
   }
   document.getElementById('groups').append(h, grid);
 }
+// MSCAI-33: the current builds (2x) with links to their places, and the textured screenshots when they are here
+// (tools/viewer/textures/shots/ is made locally and never committed: Minecraft textures)
+const cap = (c) => c[0].toUpperCase() + c.slice(1);
+fetch('data/index.json').then((r) => r.json()).then(async (index) => {
+  const { places } = await import('./poi.js');
+  for (const e of index.filter((x) => x.label && !x.error)) {
+    const div = document.createElement('div');
+    const links = places(e).map((pl) => `<a href="index.html?go=${pl.key}&t=1&play=0#${e.city}/${e.map}">${pl.name}</a>`);
+    div.innerHTML = `<a href="index.html#${e.city}/${e.map}"><img loading="lazy" src="data/thumbs/${e.city}_${e.map}.png"
+      alt="${e.city} on ${e.map}">${cap(e.city)}, ${e.map} (${e.label})</a><small>${links.join(' &middot; ')}</small>`;
+    document.getElementById('current-builds').append(div);
+  }
+});
+fetch('textures/shots/shots.json').then((r) => (r.ok ? r.json() : [])).then((shots) => {
+  if (!shots.length) return;
+  const h = document.createElement('h3');
+  h.textContent = 'Textured screenshots (this machine only)';
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  for (const { file, caption } of shots) {
+    const f = document.createElement('figure');
+    f.innerHTML = `<img loading="lazy" src="textures/shots/${file}" alt=""><figcaption>${caption}</figcaption>`;
+    f.querySelector('img').onclick = () => { big.querySelector('img').src = `textures/shots/${file}`; big.style.display = 'flex'; };
+    grid.append(f);
+  }
+  document.getElementById('shots').append(h, grid);
+}).catch(() => {});
 fetch('data/index.json').then((r) => r.json()).then((index) => {
   for (const city of new Set(index.map((e) => e.city))) {
     const h = document.createElement('h3');

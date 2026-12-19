@@ -371,17 +371,70 @@ def one(city, name, bpm=2, seed=0):
                  bridges=len(getattr(P["state"], "bridges", [])), aqueduct_info={
                      k: (m.log.get("aqueduct") or {}).get(k) for k in ("length", "arcade_height_median", "source",
                                                                         "castellum", "fountain")})
+        hstyle, roman = m.log.get("house_style", {}), m.log.get("roman", {})   # MSCAI-33: the town inside the wall
+        inside = [k for k, v in hstyle.items() if v in ("old_town", "roman")]
+        e["old_town"] = {"plots": len(inside), "roman": len(roman),
+                         "roman_share": round(len(roman) / max(1, len(inside)), 2),
+                         "domus": sum(v == "domus" for v in roman.values()),
+                         "insula": sum(v == "insula" for v in roman.values()),
+                         "forum_columns": m.log.get("forum_columns", 0)}
         st = P["state"]                       # places to look at (map cells), for screenshots
         e["poi"] = {"core": list(st.core), "forum": list(st.forum), "gates": [list(g) for g, _ in st.gates],
                     "landmarks": m.log.get("landmarks", []), "squares": getattr(st, "square_rects", []),
                     "bridges": [[list(b["cells"][0]), list(b["cells"][-1]), b["w"]]
-                                for b in getattr(st, "bridges", [])]}
+                                for b in getattr(st, "bridges", [])],
+                    "gate_dirs": [list(d) for _, d in st.gates], **eye_views(st, m, bpm)}
     e = run((city, name, seed), bpm=bpm, extra=extra)
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
     e.update(seconds=round(time.time() - t), max_rss_gb=round(rss, 1))
     ENTRIES.mkdir(parents=True, exist_ok=True)
     (ENTRIES / f"{city}_{name}_s{seed}.json").write_text(json.dumps(e, indent=0, default=int))
     return e
+
+
+def eye_views(st, m, q):
+    """MSCAI-33: places for screenshots inside the Roman wall (map cells, world heights): an eye-level camera (1.75 m)
+    along a straight street beside Roman houses and one beside medieval houses ([x, y, z, tx, ty, tz]), and the box
+    of a domus near the forum."""
+    from gotic import groups
+    hs = m.hs
+    style = m.log.get("house_style", {})
+    W, D = st.street.shape
+    plots = groups(st.plots)
+    kind = np.zeros(st.street.shape, dtype=np.int8)           # 1 Roman, 2 medieval old town
+    for pid, cells in plots.items():
+        s = style.get(int(pid))
+        if s in ("roman", "old_town"):
+            kind[tuple(cells.T)] = 1 if s == "roman" else 2
+    fx, fz = st.forum
+    out = {}
+    run = 40 * q
+    for k, key in ((1, "roman_street"), (2, "old_street")):
+        best = None
+        for x, z in zip(*np.nonzero(st.street & st.walled & np.isfinite(hs))):
+            for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                ex, ez = x + dx * run, z + dz * run
+                if not (0 <= ex < W and 0 <= ez < D) or (x + z) % 3:
+                    continue
+                line = [(x + dx * i, z + dz * i) for i in range(0, run + 1, 2)]
+                if not all(st.street[a, b] for a, b in line):
+                    continue
+                side = sum(kind[a + dz * j, b + dx * j] == k for a, b in line for j in (-3 * q, 3 * q)
+                           if 0 <= a + dz * j < W and 0 <= b + dx * j < D)
+                score = side - abs(x - fx) / 200 - abs(z - fz) / 200
+                if best is None or score > best[0]:
+                    best = (score, x, z, ex, ez)
+        if best:
+            _, x, z, ex, ez = best
+            y = float(hs[x, z])
+            out[key] = [int(x), round(y + 1.75 * q, 1), int(z), int(ex), round(y + 1.75 * q, 1), int(ez)]
+    roman = m.log.get("roman", {})
+    dom = [(float(((plots[p].mean(0) - (fx, fz)) ** 2).sum()), p) for p, v in roman.items()
+           if v == "domus" and p in plots]
+    if dom:
+        c = plots[min(dom)[1]]
+        out["domus"] = [int(c[:, 0].min()), int(c[:, 0].max()) + 1, int(c[:, 1].min()), int(c[:, 1].max()) + 1]
+    return out
 
 
 def merge():
