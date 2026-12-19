@@ -273,7 +273,7 @@ def test_elements_best_worst(tmp_path):
 
 
 def test_round4_report(tmp_path):
-    """Round 4 (houses at bpm 2): start against evolved paired by plot, Mann-Whitney unpaired, Spearman with panel v2."""
+    """Round 4 (houses at bpm 2): start against evolved paired by plot, Mann-Whitney unpaired, Spearman (panel v2)."""
     rows, fake = [], []
     for i in range(12):
         typ, style = ("old_house_2x", "old_town") if i < 6 else ("later_house_2x", "later_town")

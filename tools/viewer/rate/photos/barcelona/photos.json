@@ -337,5 +337,79 @@
    "licence": "CC BY-SA 4.0",
    "source": "https://commons.wikimedia.org/wiki/File:001_Palau_de_la_Generalitat_de_Catalunya_(Barcelona),_guarnit_per_a_la_Diada_Nacional.jpg"
   }
+ ],
+ "old_house_2x": [
+  {
+   "file": "Carrer_del_la_Pietat_El_Barri_G_tic_Barcelona_Catalunya_Spai.jpg",
+   "caption": "Carrer de la Pietat beside the cathedral, with the Casa dels Canonges",
+   "author": "trolvag",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carrer_del_la_Pietat,_El_Barri_G%C3%B2tic,_Barcelona,_Catalunya,_Spain_-_panoramio.jpg"
+  },
+  {
+   "file": "001_Carrer_de_l_Ave_Maria_Barcelona_.jpg",
+   "caption": "Carrer de l'Ave Maria, a narrow lane with wall lanterns",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:001_Carrer_de_l%27Ave_Maria_(Barcelona).jpg"
+  },
+  {
+   "file": "Columnes_del_temple_d_August_I_.jpg",
+   "caption": "Columns of the Roman Temple of Augustus, Carrer del Paradís",
+   "author": "Enfo",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Columnes_del_temple_d%27August_(I).jpg"
+  },
+  {
+   "file": "Gothic_Quarter_Barcelona_Spain_-_panoramio_6_.jpg",
+   "caption": "Side of the cathedral on Carrer del Bisbe, with the Romanesque chapel of Santa Llúcia",
+   "author": "Maxim Karpinskiy",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gothic_Quarter,_Barcelona,_Spain_-_panoramio_(6).jpg"
+  },
+  {
+   "file": "Basilique_Ste_Marie_Pin_Barcelone_6.jpg",
+   "caption": "Santa Maria del Pi: the west front and rose window",
+   "author": "Chabe01",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Basilique_Ste_Marie_Pin_Barcelone_6.jpg"
+  },
+  {
+   "file": "Palau_Reial_Major_2574.jpg",
+   "caption": "Palau Reial Major and the Mirador del Rei Martí tower, Plaça del Rei",
+   "author": "C messier",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palau_Reial_Major_2574.jpg"
+  }
+ ],
+ "later_house_2x": [
+  {
+   "file": "059_Pla_a_de_Sant_Jaume_Barcelona_al_fons_el_carrer_de_la_Ll.jpg",
+   "caption": "Rendered nineteenth-century façades with iron balconies on Plaça de Sant Jaume",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:059_Pla%C3%A7a_de_Sant_Jaume_(Barcelona),_al_fons_el_carrer_de_la_Llibreteria.jpg"
+  },
+  {
+   "file": "018_Estelada_a_la_pla_a_Reial_Barcelona_.jpg",
+   "caption": "Façade on Plaça Reial: pilasters, balconies and balcony plants",
+   "author": "Enric",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:018_Estelada_a_la_pla%C3%A7a_Reial_(Barcelona).jpg"
+  },
+  {
+   "file": "Ruas_de_Barcelona_-_panoramio.jpg",
+   "caption": "Nineteenth-century apartment façades with iron balconies, Carrer de Ferran",
+   "author": "Rodrigo Pereira da S…",
+   "licence": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ruas_de_Barcelona_-_panoramio.jpg"
+  },
+  {
+   "file": "773_Conflu_ncia_dels_carrers_dels_Banys_Nous_i_de_la_Palla_B.jpg",
+   "caption": "Shop fronts where Carrer dels Banys Nous meets Carrer de la Palla, at dusk",
+   "author": "Enric",
+   "licence": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:773_Conflu%C3%A8ncia_dels_carrers_dels_Banys_Nous_i_de_la_Palla_(Barcelona),_il%C2%B7luminaci%C3%B3_nadalenca.jpg"
+  }
  ]
 }

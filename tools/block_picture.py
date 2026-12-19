@@ -124,7 +124,7 @@ def cards(set_name, root=ATLAS.parent / "rate", out=ATLAS / "cards"):
     (out / set_name).mkdir(parents=True, exist_ok=True)
     for it in index["items"]:
         items, meta = export_items(root / set_name / f"{it['id']}.json")
-        if it["type"].endswith("house"):
+        if "house" in it["type"]:              # house, old_house, later_house_2x (MSCAI-35)
             # as human.py's cards: the house's columns (here: those rising 3 above its base) and, above the base,
             # the row in front of them
             base = meta["centre"][1] if "centre" in meta else min(y for _, y, *_ in items)
