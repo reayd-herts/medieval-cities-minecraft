@@ -171,9 +171,13 @@ def views(e, meta, a):
 def shoot(name, params, out):
     q = "&".join([f"data={name}", "t=1", "play=0"] + [f"{k}={','.join(map(str, v)) if isinstance(v, list) else v}"
                                                        for k, v in params.items()])
-    subprocess.run([str(CHROME), "--headless", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-                    "--virtual-time-budget=120000", "--hide-scrollbars", "--window-size=1600,1000",
-                    f"--screenshot={out}", f"{URL}?{q}"], capture_output=True, timeout=600)
+    try:
+        subprocess.run([str(CHROME), "--headless", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                        "--virtual-time-budget=120000", "--hide-scrollbars", "--window-size=1600,1000",
+                        f"--screenshot={out}", f"{URL}?{q}"], capture_output=True, timeout=900)
+    except subprocess.TimeoutExpired:            # a slow software-WebGL render: leave this view out, go on
+        print("timed out:", out, flush=True)
+        return None
     return q
 
 
@@ -190,6 +194,8 @@ def main(city, mp):
     for key, cap, params in views(e, meta, a):
         f = f"{city}_{mp}_{key}.png"
         q = shoot(name, params, SHOTS / f)
+        if q is None:
+            continue
         shots.append({"file": f, "caption": f"{city.title()}, {mp} (2x): {cap}", "city": city, "map": mp,
                       "url": f"tools/viewer/index.html?{q}"})
         print(f, flush=True)
