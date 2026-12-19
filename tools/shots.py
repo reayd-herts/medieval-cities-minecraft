@@ -188,7 +188,7 @@ def main(city, mp):
     meta, a = export_viewer.load(export_viewer.OUT / f"{name}.json")
     SHOTS.mkdir(parents=True, exist_ok=True)
     lst = SHOTS / "shots.json"
-    shots = [s for s in (json.loads(lst.read_text()) if lst.exists() else []) if not s["file"].startswith(name[:-3])]
+    mine = []
     for f in SHOTS.glob(f"{city}_{mp}_*.png"):          # views of an earlier version of this build
         f.unlink()
     for key, cap, params in views(e, meta, a):
@@ -196,9 +196,12 @@ def main(city, mp):
         q = shoot(name, params, SHOTS / f)
         if q is None:
             continue
-        shots.append({"file": f, "caption": f"{city.title()}, {mp} (2x): {cap}", "city": city, "map": mp,
+        mine.append({"file": f, "caption": f"{city.title()}, {mp} (2x): {cap}", "city": city, "map": mp,
                       "url": f"tools/viewer/index.html?{q}"})
         print(f, flush=True)
+    # read the list again at the end: another run (another build) may have written it meanwhile
+    shots = [s for s in (json.loads(lst.read_text()) if lst.exists() else []) if not s["file"].startswith(name[:-3])]
+    shots += mine
     lst.write_text(json.dumps(shots, indent=1))
     write_index(shots)
 
