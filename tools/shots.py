@@ -67,7 +67,7 @@ def views(e, meta, a):
         g = h(cx, cz)
         out.append(("domus", "a domus: rooms round an atrium with columns, red tile roofs, blank street walls",
                     {"win": window(p["domus"], W, D, 50),
-                     "cam": [round(cx - 12), g + 55, round(cz - 16), round(cx), g + 2, round(cz)]}))
+                     "cam": [round(cx - 14), g + 70, round(cz - 20), round(cx), g + 2, round(cz)]}))
     for key, cap in (("roman_street", "a Roman street at eye level: insulae with tabernae, domus walls"),
                      ("old_street", "a medieval street of the old town at eye level")):
         if key in p:

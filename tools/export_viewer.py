@@ -429,8 +429,7 @@ def eye_views(st, m, q):
             y = float(hs[x, z])
             out[key] = [int(x), round(y + 1.75 * q, 1), int(z), int(ex), round(y + 1.75 * q, 1), int(ez)]
     roman = m.log.get("roman", {})
-    dom = [(float(((plots[p].mean(0) - (fx, fz)) ** 2).sum()), p) for p, v in roman.items()
-           if v == "domus" and p in plots]
+    dom = [(-len(plots[p]), p) for p, v in roman.items() if v == "domus" and p in plots]     # the largest domus
     if dom:
         c = plots[min(dom)[1]]
         out["domus"] = [int(c[:, 0].min()), int(c[:, 0].max()) + 1, int(c[:, 1].min()), int(c[:, 1].max()) + 1]

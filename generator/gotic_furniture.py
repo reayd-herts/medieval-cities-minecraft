@@ -802,12 +802,12 @@ def fill(F, target=TARGET, rounds=12, retry=True):
                 near = sorted((abs(a - x) + abs(c - z), a, c) for a in range(x - 2, x + 3) for c in range(z - 2, z + 3)
                               if 0 <= a < W and 0 <= c < D and abs(a - x) + abs(c - z) <= 2)
                 ok = any(put_paving(F, a, c) for _, a, c in near)
-            if not ok:
+            if not ok and F.q == 1:          # MSCAI-33: no lamp posts in the lanes at bpm > 1
                 near = sorted(((a - x) ** 2 + (c - z) ** 2, a, c) for a in range(x - 3, x + 4) for c in range(z - 3, z + 4)
                               if 0 <= a < W and 0 <= c < D and F.walk[a, c])
                 ok = any(put_fanal(F, a, c, "post") for _, a, c in near)
             ring = sorted(((a * a + c * c, a, c) for a in range(-2, 3) for c in range(-2, 3) if a or c))
-            for _, a, c in ring if not ok else ():
+            for _, a, c in ring if not ok and F.q == 1 else ():
                 p = (x + a, z + c)
                 if not (0 <= p[0] < W and 0 <= p[1] < D) or F.net[p]:
                     continue

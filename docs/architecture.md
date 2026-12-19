@@ -984,7 +984,8 @@ in a patchy stone mix. Everything below applies at bpm > 1 only; bpm 1 builds an
   a belfry of pointed openings on eight faces (a second, smaller one on the cathedral's other side). The parish
   churches are the same design with a single nave.
 - **Lanterns.** At bpm > 1 wall lanterns are lantern blocks on an iron bracket (no glowstone) every 14 m; the fill
-  pass may add one no nearer than 6 m to another, and flush paving lights in squares only (not on lanes); houses
+  pass may add one no nearer than 6 m to another and flush paving lights in squares, but no paving lights, lamp
+  posts or verge posts on lanes; houses
   carry no torches; no recycling containers inside the Roman wall. Lanes are therefore darker than light level 8
   between lanterns (a deliberate trade against the student's "far fewer lanterns").
 - **Viewer.** `&go=<place>` and the "Go to" menu (poi.js) set the window and camera for a place of the entry's
