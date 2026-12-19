@@ -1,0 +1,229 @@
+{
+ "city": "split",
+ "style": "later_town",
+ "panel": "v2",
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": {
+  "n": 87,
+  "p": 5.653453145605801e-16,
+  "rank_biserial": 0.999,
+  "mean_diff": 2.626,
+  "median_diff": 2.615,
+  "cohen_dz": 1.936,
+  "better": 86,
+  "worse": 1
+ },
+ "maps": {
+  "n": 29,
+  "p": 3.725290298461914e-09,
+  "rank_biserial": 1.0,
+  "mean_diff": 2.626,
+  "median_diff": 2.429,
+  "cohen_dz": 4.023,
+  "better": 29,
+  "worse": 0
+ },
+ "start_mean": 2.067,
+ "evolved_mean": 4.693,
+ "judges": {
+  "proportion": {
+   "n": 87,
+   "p": 5.355295780741392e-16,
+   "rank_biserial": -1.0,
+   "mean_diff": -0.915,
+   "median_diff": -0.957,
+   "cohen_dz": -4.153,
+   "better": 0,
+   "worse": 87,
+   "start_mean": 6.255,
+   "evolved_mean": 5.341
+  },
+  "rhythm": {
+   "n": 87,
+   "p": 1.2562154789602584e-15,
+   "rank_biserial": 0.993,
+   "mean_diff": 2.991,
+   "median_diff": 3.157,
+   "cohen_dz": 2.005,
+   "better": 83,
+   "worse": 3,
+   "start_mean": 3.443,
+   "evolved_mean": 6.433
+  },
+  "features": {
+   "n": 87,
+   "p": 3.233624528526373e-14,
+   "rank_biserial": 0.947,
+   "mean_diff": 2.077,
+   "median_diff": 2.103,
+   "cohen_dz": 1.275,
+   "better": 73,
+   "worse": 12,
+   "start_mean": 7.192,
+   "evolved_mean": 9.269
+  },
+  "light": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 0.0,
+   "evolved_mean": 0.0
+  },
+  "door": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 10.0,
+   "evolved_mean": 10.0
+  },
+  "walk": {
+   "n": 87,
+   "p": 0.00015485725743722618,
+   "rank_biserial": 0.989,
+   "mean_diff": 0.091,
+   "median_diff": 0.0,
+   "cohen_dz": 0.418,
+   "better": 18,
+   "worse": 1,
+   "start_mean": 9.903,
+   "evolved_mean": 9.993
+  },
+  "earth": {
+   "n": 87,
+   "p": 2.4509670283021392e-12,
+   "rank_biserial": 0.891,
+   "mean_diff": 2.243,
+   "median_diff": 1.98,
+   "cohen_dz": 0.979,
+   "better": 72,
+   "worse": 10,
+   "start_mean": 5.62,
+   "evolved_mean": 7.863
+  },
+  "detail": {
+   "n": 87,
+   "p": 5.853462648440116e-16,
+   "rank_biserial": 0.999,
+   "mean_diff": 7.081,
+   "median_diff": 7.57,
+   "cohen_dz": 3.931,
+   "better": 86,
+   "worse": 1,
+   "start_mean": 1.877,
+   "evolved_mean": 8.958
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.06,
+   "bay": 9,
+   "door_arch": "pointed",
+   "floors": 6,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 9,
+   "lamp_every": 5,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 8,
+   "shop": false,
+   "shutters": true,
+   "storey": 12,
+   "string_course": false,
+   "trim": 0,
+   "window": "tall",
+   "window_skip": 0.0
+  },
+  "1": {
+   "balcony": 0.0,
+   "bay": 10,
+   "door_arch": "pointed",
+   "floors": 1,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 14,
+   "lamp_every": 3,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "varied",
+   "roof_steps": 8,
+   "shop": false,
+   "shutters": true,
+   "storey": 8,
+   "string_course": true,
+   "trim": 0,
+   "window": "tall",
+   "window_skip": 0.0
+  },
+  "2": {
+   "balcony": 0.15,
+   "bay": 8,
+   "door_arch": "pointed",
+   "floors": 6,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 9,
+   "lamp_every": 6,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "varied",
+   "roof_steps": 4,
+   "shop": true,
+   "shutters": true,
+   "storey": 8,
+   "string_course": false,
+   "trim": 1,
+   "window": "small",
+   "window_skip": 0.12
+  }
+ }
+}

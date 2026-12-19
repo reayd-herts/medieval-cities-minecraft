@@ -1,0 +1,241 @@
+{
+ "city": "split",
+ "style": "old_town",
+ "panel": "v2",
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": {
+  "n": 87,
+  "p": 7.208519885748474e-16,
+  "rank_biserial": 0.996,
+  "mean_diff": 2.174,
+  "median_diff": 2.007,
+  "cohen_dz": 1.668,
+  "better": 84,
+  "worse": 3
+ },
+ "maps": {
+  "n": 29,
+  "p": 3.725290298461914e-09,
+  "rank_biserial": 1.0,
+  "mean_diff": 2.174,
+  "median_diff": 2.17,
+  "cohen_dz": 2.463,
+  "better": 29,
+  "worse": 0
+ },
+ "start_mean": 2.899,
+ "evolved_mean": 5.073,
+ "judges": {
+  "proportion": {
+   "n": 87,
+   "p": 3.666996264982539e-16,
+   "rank_biserial": -1.0,
+   "mean_diff": -0.504,
+   "median_diff": -0.56,
+   "cohen_dz": -5.864,
+   "better": 0,
+   "worse": 87,
+   "start_mean": 5.343,
+   "evolved_mean": 4.839
+  },
+  "rhythm": {
+   "n": 87,
+   "p": 2.9816470094839482e-12,
+   "rank_biserial": 0.861,
+   "mean_diff": 1.662,
+   "median_diff": 1.847,
+   "cohen_dz": 1.033,
+   "better": 71,
+   "worse": 16,
+   "start_mean": 4.737,
+   "evolved_mean": 6.398
+  },
+  "features": {
+   "n": 87,
+   "p": 5.0675565195591e-05,
+   "rank_biserial": 0.489,
+   "mean_diff": 0.322,
+   "median_diff": 0.557,
+   "cohen_dz": 0.297,
+   "better": 61,
+   "worse": 26,
+   "start_mean": 8.63,
+   "evolved_mean": 8.952
+  },
+  "light": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 0.0,
+   "evolved_mean": 0.0
+  },
+  "door": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 10.0,
+   "evolved_mean": 10.0
+  },
+  "walk": {
+   "n": 87,
+   "p": 2.9282359691504184e-08,
+   "rank_biserial": 0.867,
+   "mean_diff": 0.214,
+   "median_diff": 0.09,
+   "cohen_dz": 0.711,
+   "better": 46,
+   "worse": 8,
+   "start_mean": 9.754,
+   "evolved_mean": 9.967
+  },
+  "earth": {
+   "n": 87,
+   "p": 2.053561675962768e-13,
+   "rank_biserial": 0.923,
+   "mean_diff": 2.166,
+   "median_diff": 1.873,
+   "cohen_dz": 0.999,
+   "better": 77,
+   "worse": 7,
+   "start_mean": 5.738,
+   "evolved_mean": 7.904
+  },
+  "detail": {
+   "n": 87,
+   "p": 2.4807680765796236e-15,
+   "rank_biserial": 0.977,
+   "mean_diff": 4.077,
+   "median_diff": 4.12,
+   "cohen_dz": 1.535,
+   "better": 81,
+   "worse": 6,
+   "start_mean": 5.353,
+   "evolved_mean": 9.43
+  },
+  "old_town": {
+   "n": 87,
+   "p": 2.941328473406141e-16,
+   "rank_biserial": 0.999,
+   "mean_diff": 2.14,
+   "median_diff": 2.453,
+   "cohen_dz": 4.163,
+   "better": 86,
+   "worse": 1,
+   "start_mean": 6.799,
+   "evolved_mean": 8.94
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.6,
+   "bay": 9,
+   "door_arch": "round",
+   "floors": 4,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 9,
+   "lamp_every": 12,
+   "long_balcony": false,
+   "material": 3,
+   "plot_levels": 2,
+   "roof_edge": "eaves",
+   "roof_steps": 8,
+   "shop": false,
+   "shutters": true,
+   "storey": 12,
+   "string_course": false,
+   "trim": 1,
+   "window": "tall",
+   "window_skip": 0.0
+  },
+  "1": {
+   "balcony": 0.0,
+   "bay": 7,
+   "door_arch": "pointed",
+   "floors": 5,
+   "foundation": "plinth",
+   "frames": true,
+   "ground_floor": 10,
+   "lamp_every": 2,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 2,
+   "roof_edge": "plain",
+   "roof_steps": 6,
+   "shop": true,
+   "shutters": false,
+   "storey": 8,
+   "string_course": true,
+   "trim": 0,
+   "window": "tall",
+   "window_skip": 0.0
+  },
+  "2": {
+   "balcony": 0.12,
+   "bay": 9,
+   "door_arch": "pointed",
+   "floors": 3,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 10,
+   "lamp_every": 11,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 7,
+   "shop": false,
+   "shutters": true,
+   "storey": 8,
+   "string_course": true,
+   "trim": 1,
+   "window": "tall",
+   "window_skip": 0.05
+  }
+ }
+}
