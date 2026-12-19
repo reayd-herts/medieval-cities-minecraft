@@ -998,11 +998,178 @@ def round3_report(res=RES, set_name="round3_houses", ratings=None):
     return out
 
 
+# ---------------------------------------------------------------- rating round 4 (MSCAI-35): houses at bpm 2
+
+R4 = "round4_houses"
+R4_TYPES = {"old_town": "old_house_2x", "later_town": "later_house_2x"}
+# per type (asset, how many) in this order; the Ajuntament and Generalitat fronts are civic palaces, not houses
+R4_PHOTOS = {"old_house_2x": (("08", 2), ("07", 1), ("13", 1), ("14", 1), ("15", 1)),
+             "later_house_2x": (("09", 3), ("10", 1))}
+R4_SKIP = ("Ajuntament", "Generalitat")
+
+
+def round4_photos(pages=PAGES, px=1200, thumb=240):
+    """Add the round-4 photo strips (R4_PHOTOS) to <pages>/photos/barcelona/photos.json; other kinds unchanged."""
+    from PIL import Image
+    C = citypack.load(CITY, for_tuning=True)
+    out = Path(pages) / "photos" / CITY
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "photos.json"
+    index = json.loads(path.read_text()) if path.exists() else {}
+    for kind, assets in R4_PHOTOS.items():
+        index[kind] = []
+        for a, k in assets:
+            for ph in [ph for ph in C["photos"](a) if (ph["licence"] + " ").startswith(FREE)
+                       and not any(w in ph["caption"] for w in R4_SKIP)][:k]:
+                name = Path(ph["path"]).stem[:60] + ".jpg"
+                if not (out / name).exists():
+                    im = Image.open(ph["path"]).convert("RGB")
+                    im.thumbnail((px, px))
+                    im.save(out / name, quality=85, optimize=True)
+                    im.thumbnail((thumb, thumb))
+                    im.save(out / ("thumb_" + name), quality=80, optimize=True)
+                index[kind].append({"file": name, **{k_: ph[k_] for k_ in ("caption", "author", "licence", "source")}})
+    path.write_text(json.dumps(index, indent=1, ensure_ascii=False))
+    return {k: [p["file"] for p in index[k]] for k in R4_PHOTOS}
+
+
+def round4_houses(res=RES, pages=PAGES, per_style=10):
+    """Blind set "round4_houses" (bpm 2): for each design set, per_style unseen test plots of the 2x search
+    (results/unseen_plots_v2_<style>_2x.csv; one plot per map first, maps in a seeded order), each built with the
+    style's starting genome and with one evolved genome (seeds in turn) -> 40 houses, shuffled, ids only on the
+    page; the key (source, plot, panel v2 score) in results/human_sample_barcelona_round4_houses.csv."""
+    from judging.evolve_2x import contexts as c2x
+    from judging.evolve_2x import suffix as sfx2x
+    rng = np.random.default_rng(SEED + 35)
+    rows, ctxs = [], {}
+    for style, typ in R4_TYPES.items():
+        raw = read_csv(Path(res) / f"unseen_plots{sfx2x(style, CITY)}.csv")
+        G = sorted(json.loads((Path(res) / f"unseen_stats{sfx2x(style, CITY)}.json").read_text())["genomes"])
+        keys = sorted({(r["map"], int(r["plot"])) for r in raw})
+        keys = [keys[i] for i in rng.permutation(len(keys))]
+        chosen, used = [], set()
+        for again in (False, True):              # one plot per map, then a second where needed
+            for mp, pid in keys:
+                if len(chosen) < per_style and (mp, pid) not in chosen and (again or mp not in used):
+                    chosen.append((mp, pid))
+                    used.add(mp)
+        for k, (mp, pid) in enumerate(chosen):
+            if (style, mp) not in ctxs:
+                ctxs[(style, mp)] = {c.pid: c for c in c2x(CITY, style, mp, 0, 3, "test", [])}
+            pr = [r for r in raw if r["map"] == mp and int(r["plot"]) == pid]
+            seed = G[k % len(G)]
+            for src, r in (("start", next(r for r in pr if r["setting"] == "start")),
+                           (f"evolved_2x_seed{seed}", next(r for r in pr if r["setting"] == "evolved"
+                                                           and r["search_seed"] == seed))):
+                rows.append({"type": typ, "style": style, "map": mp, "plan_seed": 0, "plot": pid,
+                             "floors": ctxs[(style, mp)][pid].info["floors"], "source": src, "panel_v2": r["panel"],
+                             "genome": r["genome"]})
+    rows = shuffle_ids(rows, rng, "h")
+    out = Path(pages) / R4
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*"):
+        f.unlink()
+    for r in rows:
+        write_house_v2(r, ctxs[(r["style"], r["map"])][r["plot"]], out)
+    (out / "index.json").write_text(json.dumps({"set": R4, "city": CITY, "bpm": 2, "version": version(rows),
+                                                "items": [{"id": r["id"], "type": r["type"]}
+                                                          for r in sorted(rows, key=lambda r: r["type"])]}))
+    write(Path(res) / sample_name(R4), rows, ["id", "type", "style", "map", "plan_seed", "plot", "floors", "source",
+                                              "panel_v2", "genome"])
+    print(f"{len(rows)} houses -> {out}; photos {round4_photos(pages)}")
+    return rows
+
+
+def unpaired(a, b):
+    """Mann-Whitney U of b against a (two-sided), with the rank-biserial r = 2U / (n_a n_b) - 1 (b higher: > 0)."""
+    from scipy.stats import mannwhitneyu
+    if len(set(a) | set(b)) < 2:
+        return {"n": [len(a), len(b)], "p": 1.0, "rank_biserial": 0.0}
+    u = mannwhitneyu(b, a, alternative="two-sided")
+    rb = round(2 * float(u.statistic) / (len(a) * len(b)) - 1, 3)
+    return {"n": [len(a), len(b)], "p": float(u.pvalue), "rank_biserial": rb}
+
+
+def round4_report(res=RES, ratings=None, sample_path=None):
+    """The person's round-4 ratings (houses at bpm 2): per type and over both, start against evolved: likeness,
+    quality and the ranking score (likeness + 1.5 x best/worst) by Wilcoxon signed-rank paired by plot, the same
+    and the best/worst marks by Mann-Whitney U unpaired; best and worst counts; Spearman (95% bootstrap) of the
+    ranking score with the panel v2 score. -> results/human_round4_houses_barcelona.json/.md"""
+    res = Path(res)
+    rows = joined(read_csv(ratings or res / ratings_name(R4)), read_csv(sample_path or res / sample_name(R4)))
+    rng = np.random.default_rng(SEED + 36)
+    for r in rows:
+        r["setting"] = "start" if r["source"] == "start" else "evolved"
+        r["score"] = r["human"] + BW * r["best_worst"]
+    out = {"set": R4, "n": len(rows), "ranking": ranking(rows), "groups": {}}
+    for g in ["all", *R4_TYPES.values()]:
+        rs = [r for r in rows if g == "all" or r["type"] == g]
+        if not rs:
+            continue
+        d = {"n": len(rs)}
+        for st in ("start", "evolved"):
+            v = [r for r in rs if r["setting"] == st]
+            d[st] = {"n": len(v), "likeness_median": float(np.median(num(v, "human"))) if v else None,
+                     "likeness_mean": round(float(np.mean(num(v, "human"))), 2) if v else None,
+                     "quality_median": float(np.median(num(v, "quality"))) if v else None,
+                     "quality_mean": round(float(np.mean(num(v, "quality"))), 2) if v else None,
+                     "best": sum(r["best_worst"] == 1 for r in v), "worst": sum(r["best_worst"] == -1 for r in v)}
+        pairs = {}
+        for r in rs:
+            pairs.setdefault((r["style"], r["map"], r["plot"]), {})[r["setting"]] = r
+        P = [p for p in pairs.values() if len(p) == 2]
+        if P:
+            d["paired"] = {q: paired([float(p["start"][c]) for p in P], [float(p["evolved"][c]) for p in P])
+                           for q, c in (("likeness", "human"), ("quality", "quality"), ("score", "score"))}
+        a, b = ([r for r in rs if r["setting"] == s] for s in ("start", "evolved"))
+        if a and b:
+            d["unpaired"] = {q: unpaired([float(r[c]) for r in a], [float(r[c]) for r in b])
+                             for q, c in (("likeness", "human"), ("quality", "quality"), ("best_worst", "best_worst"))}
+        if len(rs) > 2:
+            d["spearman_score_panel_v2"] = spearman_ci(score(rs), num(rs, "panel_v2"), rng)
+        out["groups"][g] = d
+    out["notes"] = [f"{r['id']} ({r['type']}, {r['setting']}): {r['note']}" for r in rows if r["note"]]
+    out["overall_notes"] = overall_notes(res, R4)
+    (res / f"human_{R4}_{CITY}.json").write_text(json.dumps(out, indent=1))
+    md = ["# Rating round 4, houses at 2 blocks per metre (Barcelona, MSCAI-35)", "", f"{len(rows)} houses rated."
+          + (f" {NO_RANKING}" if out["ranking"]["no_ranking"] else ""), "",
+          "| Group | setting | n | likeness median (mean) | quality median (mean) | best | worst |",
+          "|---|---|---|---|---|---|---|"]
+    for g, d in out["groups"].items():
+        for st in ("start", "evolved"):
+            v = d[st]
+            if v["n"]:
+                md.append(f"| {g} | {st} | {v['n']} | {v['likeness_median']:g} ({v['likeness_mean']}) | "
+                          f"{v['quality_median']:g} ({v['quality_mean']}) | {v['best']} | {v['worst']} |")
+    md += ["", "Evolved against start (Wilcoxon signed-rank paired by plot; Mann-Whitney U unpaired; r rank-biserial, "
+           "> 0: evolved higher).", "", "| Group | measure | paired p | paired r | unpaired p | unpaired r |",
+           "|---|---|---|---|---|---|"]
+    for g, d in out["groups"].items():
+        for q in ("likeness", "quality", "score", "best_worst"):
+            pp, uu = d.get("paired", {}).get(q), d.get("unpaired", {}).get(q)
+            if pp or uu:
+                md.append(f"| {g} | {q} | {fmt_p(pp)} | {pp['rank_biserial'] if pp else '-'} | {fmt_p(uu)} | "
+                          f"{uu['rank_biserial'] if uu else '-'} |")
+    md += ["", "Spearman of the ranking score (likeness + 1.5 x best/worst) with the panel v2 score:", ""]
+    md += [f"- {g}: rho {d['spearman_score_panel_v2'].get('rho')}, 95% CI {d['spearman_score_panel_v2'].get('ci95')}"
+           for g, d in out["groups"].items() if "spearman_score_panel_v2" in d]
+    if out["notes"] or out["overall_notes"]:
+        md += ["", "## Notes", "", *[f"- {n}" for n in out["notes"]], *notes_md(out["overall_notes"])]
+    (res / f"human_{R4}_{CITY}.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+    return out
+
+
+def fmt_p(d):
+    return "-" if not d else f"{d['p']:.3g}"
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
                                        "photos", "reexport", "round3-houses", "round3-elements",
-                                       "round3-report-houses", "round3-report-elements"])
+                                       "round3-report-houses", "round3-report-elements", "round4-houses",
+                                       "round4-report-houses"])
     a.add_argument("--ratings", help="ratings CSV (id,type,likeness,quality[,best_worst],note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -1014,6 +1181,10 @@ def main(argv=None):
     o = a.parse_args(argv)
     res, pages = Path(o.results), Path(o.pages)
     res.mkdir(parents=True, exist_ok=True)
+    if o.cmd == "round4-houses":
+        return round4_houses(res, pages)
+    if o.cmd == "round4-report-houses":
+        return round4_report(res, o.ratings)
     if o.cmd == "round3-houses":
         return round3_houses(res, pages)
     if o.cmd == "round3-elements":

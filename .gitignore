@@ -37,3 +37,7 @@ docs/img/*.full.png
 
 # Minecraft textures (Mojang copyright): made locally by tools/texture_atlas.py, never committed
 tools/viewer/textures/
+
+# MSCAI-35: bpm-2 plan cache and upsampled test maps (rebuilt by judging/evolve_2x.py maps / plans)
+generator/cache/
+generator/layers/x2_*/
