@@ -53,7 +53,8 @@ const [whole, atlas] = await Promise.all([loadExport(`data/${name}`), loadAtlas(
 const spot = spots.find((pl) => pl.key === q.get('go'));
 if (spot && !q.get('win')) {
   const { W: W0, D: D0 } = whole.meta;
-  const v = view(spot, W0, D0, (x, z) => whole.a.h[Math.min(W0 - 1, Math.max(0, x)) * D0 + Math.min(D0 - 1, Math.max(0, z))]);
+  const v = view(spot, W0, D0, (x, z) => whole.a.h[Math.min(W0 - 1, Math.max(0, x)) * D0 + Math.min(D0 - 1, Math.max(0, z))],
+    spots.filter((pl) => pl !== spot && pl.front).map((pl) => pl.box));
   q.set('win', v.win.join(','));
   if (!q.get('cam')) q.set('cam', v.cam.join(','));
 }

@@ -1,6 +1,7 @@
 // MSCAI-33: places to go to in a build, from its index entry's "poi" (map cells), for the viewer's "Go to" menu and
 // the gallery's links. places(entry) -> [{key, name, box: [x0, x1, z0, z1], front}]; view(place, W, D, h) -> the
-// window (&win=x0,z0,w,d) and camera (&cam=x,y,z,tx,ty,tz) for it, h(x, z) the ground height at a map cell.
+// window (&win=x0,z0,w,d) and camera (&cam=x,y,z,tx,ty,tz) for it, h(x, z) the ground height at a map cell, others
+// the boxes of the other places (the camera keeps out of them).
 export function places(e) {
   const p = e?.poi;
   if (!p) return [];
@@ -25,7 +26,7 @@ export function places(e) {
   return out;
 }
 
-export function view(pl, W, D, h) {
+export function view(pl, W, D, h, others) {
   const [x0, x1, z0, z1] = pl.box;
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, s = Math.max(x1 - x0, z1 - z0);
   const m = Math.max(70, s);
@@ -37,7 +38,12 @@ export function view(pl, W, D, h) {
   const side = [-f[1], f[0]], R = 0.9 * s + 40;
   const g = h(Math.round(cx), Math.round(cz));
   const r = (v) => Math.round(v);
+  // from the front and a little to one side; another side if that spot is inside another place's box (a camera
+  // inside the cathedral sees a wall)
+  const blocked = ([x, z]) => (others || []).some(([a0, a1, b0, b1]) => x > a0 - 6 && x < a1 + 6 && z > b0 - 6 && z < b1 + 6);
+  const spots = [[1, 0.45], [1, -0.45], [0.3, 1], [0.3, -1], [-0.3, 1]].map(([a, b]) =>
+    [cx + f[0] * R * a + side[0] * R * b, cz + f[1] * R * a + side[1] * R * b]);
+  const [px, pz] = spots.find((c) => !blocked(c)) || spots[0];
   return { win: [wx0, wz0, wx1 - wx0, wz1 - wz0],
-    cam: [r(cx + f[0] * R + side[0] * 0.45 * R), r(g + 0.45 * R), r(cz + f[1] * R + side[1] * 0.45 * R),
-      r(cx), r(g + 0.15 * s), r(cz)] };
+    cam: [r(px), r(g + 0.65 * R), r(pz), r(cx), r(g + 0.15 * s), r(cz)] };
 }

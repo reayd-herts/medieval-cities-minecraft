@@ -67,7 +67,7 @@ def views(e, meta, a):
         g = h(cx, cz)
         out.append(("domus", "a domus: rooms round an atrium with columns, red tile roofs, blank street walls",
                     {"win": window(p["domus"], W, D, 50),
-                     "cam": [round(cx - 28), g + 34, round(cz - 34), round(cx), g + 4, round(cz)]}))
+                     "cam": [round(cx - 12), g + 55, round(cz - 16), round(cx), g + 2, round(cz)]}))
     for key, cap in (("roman_street", "a Roman street at eye level: insulae with tabernae, domus walls"),
                      ("old_street", "a medieval street of the old town at eye level")):
         if key in p:
@@ -80,7 +80,7 @@ def views(e, meta, a):
     best = None
     for (gx, gz), (dx, dz) in zip(p["gates"], p["gate_dirs"]):
         g = h(gx, gz)
-        cam = [gx + dx * 110 + dz * 50, g + 70, gz + dz * 110 + dx * 50, gx - dx * 60, g + 10, gz - dz * 60]
+        cam = [gx + dx * 150 + dz * 60, g + 110, gz + dz * 150 + dx * 60, gx - dx * 50, g + 10, gz - dz * 50]
         if not (0 <= cam[0] < W and 0 <= cam[2] < D):
             continue
         best = best or cam

@@ -944,3 +944,51 @@ in blocks is now in metres; bpm 1 is unchanged (the compact and real-scale hash 
   `&win=x0,z0,w,d` draws a window of a large export (blocks.js `crop`); `export_viewer.py --bpm2 CITY MAP` builds and
   exports one city at bpm 2 with its index entry in `data/entries/` (time, memory, landmarks, wall walk, places to
   look at), `--merge` adds the entries to `index.json` (labelled "2x").
+
+## 20. The old town inside the Roman wall at 2 blocks per metre (MSCAI-33)
+
+After the first full 2x build the student wrote: inside the wall "we still have the new buildings", no Roman buildings,
+no church that he could find. The cathedral was built, but its windows, portal and rose were drawn at one block per
+metre inside a doubled shell, and the old-town houses were 4–5-storey blocks that differed from the later town only
+in a patchy stone mix. Everything below applies at bpm > 1 only; bpm 1 builds and their hashes are unchanged.
+
+- **Old-town settings (style.OLD_TOWN_BPM2).** At bpm > 1 the `old_town` design set of every pack gets a generic
+  overlay (a style's `build_bpm2` goes over it; none is tuned on any city, Split included): `roman_share` 0.5;
+  medieval houses 2–3 storeys drawn per house (`floors_range` at bpm > 1 is a draw, not a clip), few balconies and
+  shops, 30% of windows left out, sandstone frames in place of grey stone brick, no string courses, pitched roofs
+  0.6, and the wall mix cut sandstone 45, sandstone 35, white terracotta 20.
+- **Calm coursed stone (house_detail.course_stone).** One tone of the mix per house (a stable hash of the plot),
+  and a 1 m course in a second tone one time in four, in place of MSCAI-32's stone-by-stone mix that read as
+  camouflage. The landmarks are relaid the same way (one tone per building). Barcelona's paving inside the wall is
+  smooth stone 70 and polished andesite 30 in 1 m flagstones.
+- **Roman houses (roman.py).** `roman_blocks` picks `roman_share` of the Roman town's blocks by a stable hash (whole
+  blocks, so there are Roman streets); their plots are built by `roman.house` in place of `building()`. A plot with a
+  courtyard 3 m in from every wall (and at most 225 m²) is a *domus*: one storey of 5 m, a red dado and stucco,
+  blank street walls with a few small high barred windows, one doorway with a passage to the courtyard, a portico
+  1 m deep with columns every 2 m (carved base and capital, upside-down stairs round the capital) under an
+  architrave, a garden and an impluvium, low tile roofs (rise 1 in 2) over the rooms. Other plots are *insulae*:
+  2 or 3 storeys of brick (ground floor 4 m, upper 3 m) with stone bands, tabernae every 2.5 m on the street (2 m
+  openings, arched haunches, counters), small upper windows with sills, a low hip roof at most 2 m high. Doors,
+  bases and styles go to the build log as for any house, so `check()` holds.
+- **Forum (roman.forum).** A portico 3 m deep along the forum's sides, columns every 3 m, 5 m high, under an
+  architrave, a lean-to tile roof; open where streets come in and in front of the temple and churches.
+- **Temple (roman.temple).** The Temple of Augustus whole, not the ruin: a 3 m podium with a moulded base course,
+  steps the full width of the front, a peripteral colonnade (six columns on the front, about 3 m apart, 1 m across,
+  9 m high, bases and capitals of stairs), a cella, architrave, frieze and cornice, a low tile roof with a stone
+  pediment at both ends.
+- **Cathedral and churches (cathedral.py).** On the same footprint and site as before (landmarks.church_cells under
+  the scaled dims): nave under a 45° roof, aisles (cathedral) and chapels lower with flat terraces, buttress fins
+  over them at every bay line with pinnacles, three tiers of pointed windows (the clerestory two lights and a
+  mullion), a polygonal apse with lancets, a flat west front with a portal of four archivolts and a tympanum, a rose
+  window of sixteen spokes, two octagonal turrets with spires, pinnacles along the top; an octagonal bell tower with
+  a belfry of pointed openings on eight faces (a second, smaller one on the cathedral's other side). The parish
+  churches are the same design with a single nave.
+- **Lanterns.** At bpm > 1 wall lanterns are lantern blocks on an iron bracket (no glowstone) every 14 m; the fill
+  pass may add one no nearer than 6 m to another, and flush paving lights in squares only (not on lanes); houses
+  carry no torches; no recycling containers inside the Roman wall. Lanes are therefore darker than light level 8
+  between lanterns (a deliberate trade against the student's "far fewer lanterns").
+- **Viewer.** `&go=<place>` and the "Go to" menu (poi.js) set the window and camera for a place of the entry's
+  `poi`: cathedral, temple, palace, churches, forum, each gate, the aqueduct's source and castellum, the largest
+  square. The gallery's first section shows the current 2x builds (flat-colour thumbnails, links to each place)
+  and, where `tools/viewer/textures/shots/` exists, the textured screenshots (`tools/shots.py CITY MAP`; never
+  committed: Mojang textures). The export's entry records `old_town` (plots, Roman houses, domus, insulae, share).

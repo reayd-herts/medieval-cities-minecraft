@@ -630,7 +630,8 @@ def streets(F):
             put(F, "bin", bin_, x, z)
     # 10. recycling containers on wide streets / squares near junctions
     for x, z in edge1:
-        if F.wide[x, z] and F.near_junction[x, z] and spaced(F, x, z, CONTAINER_SPACING * q, {"container"}):
+        if F.wide[x, z] and F.near_junction[x, z] and spaced(F, x, z, CONTAINER_SPACING * q, {"container"}) \
+                and not (q > 1 and st.walled[x, z]):         # MSCAI-33: no recycling containers in the old town
             w = to_wall(F, x, z)
             for along in ((w[1], w[0]), (-w[1], -w[0])):
                 if put(F, "container", container, x, z, along):
@@ -796,7 +797,8 @@ def fill(F, target=TARGET, rounds=12, retry=True):
                           if (a, c) in ms)
             ok = ok or any(put_lantern(F, a, c, ms[(a, c)]) for _, a, c in near
                            if F.q == 1 or spaced(F, a, c, LANTERN_FILL_M * F.q, {"lantern", "fanal"}))
-            if not ok:                       # lanes: a flush paving light on or next to the dark cell
+            if not ok and F.q == 1:          # lanes: a flush paving light on or next to the dark cell (MSCAI-33: not
+                #                              at bpm > 1, where lanes get their light from wall lanterns only)
                 near = sorted((abs(a - x) + abs(c - z), a, c) for a in range(x - 2, x + 3) for c in range(z - 2, z + 3)
                               if 0 <= a < W and 0 <= c < D and abs(a - x) + abs(c - z) <= 2)
                 ok = any(put_paving(F, a, c) for _, a, c in near)
