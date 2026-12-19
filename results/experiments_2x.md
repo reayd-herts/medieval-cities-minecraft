@@ -30,6 +30,19 @@ The method is the v2 search (`evolve_v2.py`, MSCAI-29) moved to bpm 2:
 | split | old_town | 87 | 2.899 | 5.073 | 84 / 3 | 7.21e-16 | 0.996 | 29 | 3.73e-09 | 1.0 |
 | split | later_town | 87 | 2.067 | 4.693 | 86 / 1 | 5.65e-16 | 0.999 | 29 | 3.73e-09 | 1.0 |
 
+#### The panel's two parts and the m1024 maps alone
+
+Panel = gate (door x walk x earth / 1000) x mean of the quality judges that score. Per plot, start -> evolved means, Wilcoxon p, better / worse. m1024 only: the five full-size bpm-2 test maps.
+
+| Set | gate | quality mean | m1024 only: plots, start -> evolved | better / worse | p (plots) | p (maps, n 5) |
+|---|---|---|---|---|---|---|
+| barcelona_old_town | 0.561 -> 0.789 (p 5.11e-14; 79/7) | 6.338 -> 6.478 (p 0.018; 45/42) | 15, 3.93 -> 5.247 | 12 / 3 | 0.000854 | 0.0625 |
+| barcelona_later_town | 0.555 -> 0.746 (p 2.63e-13; 70/2) | 4.876 -> 6.517 (p 5.46e-16; 87/0) | 15, 2.995 -> 4.87 | 15 / 0 | 6.1e-05 | 0.0625 |
+| florence_old_town | 0.574 -> 0.808 (p 3.53e-12; 68/6) | 6.335 -> 6.571 (p 9.31e-07; 55/20) | 15, 3.949 -> 5.276 | 13 / 2 | 0.000854 | 0.0625 |
+| florence_later_town | 0.57 -> 0.793 (p 2.34e-11; 61/13) | 4.566 -> 7.187 (p 5.28e-14; 75/0) | 15, 2.662 -> 5.347 | 15 / 0 | 6.1e-05 | 0.0625 |
+| split_old_town | 0.56 -> 0.787 (p 4.48e-14; 79/7) | 5.144 -> 6.426 (p 5.46e-16; 87/0) | 15, 3.1 -> 5.12 | 15 / 0 | 6.1e-05 | 0.0625 |
+| split_later_town | 0.557 -> 0.786 (p 1.51e-12; 73/10) | 3.753 -> 6.0 (p 6.06e-16; 85/2) | 15, 2.211 -> 4.894 | 15 / 0 | 6.1e-05 | 0.0625 |
+
 #### Per judge (mean start -> evolved; Wilcoxon p; better / worse plots)
 
 | Set | proportion | rhythm | features | light | door | walk | earth | colour | detail | old_town |
@@ -87,10 +100,12 @@ Both are flat matplotlib drawings from the result files (`evolve_2x.py report`);
 
 ## What the numbers say
 
+**Training maps.** "Development maps" was read as the two maps the bpm-2 city was developed on (`m1024_06`, `m1024_08`); in the repository the phrase otherwise only names page 5's training plans (`page5.TRAIN`, 256 maps at 1 block = 1 m). A different choice would need the searches to be run again.
+
 **E1 (Barcelona, Florence).** On unseen plots the evolved settings score higher than the starting settings in all four searches, per plot and per map (all p < 1e-6; rank-biserial r 0.93 to 1.0). The gain is larger at 2 blocks per metre than in the 1 block = 1 m v2 search (Barcelona old town 5.21 to 6.80 on 72 plots, later town 4.03 to 5.97), mostly because the starting settings score lower at bpm 2 (old town 3.57, later town 2.71), not because the evolved houses score higher.
 
 Per judge, the gains come from the same few judges in every search:
-- **Earth** rises in all six searches (about 5.7 to 8.0): every one of the 18 evolved genomes uses the stone plinth foundation in place of cut-and-fill, and most use 2 or 3 terrace levels. Earth, door and walk are gates in the panel (`judges.mean_score`): they multiply the mean of the other judges by score/10, so this change alone raises the panel score by a factor of about 1.4 and is the largest single source of the gain.
+- **Earth** rises in all six searches (about 5.7 to 8.0): every one of the 18 evolved genomes uses the stone plinth foundation in place of cut-and-fill, and most use 2 or 3 terrace levels. Earth, door and walk are gates in the panel (`judges.mean_score`): they multiply the mean of the quality judges by score/10. The table of the panel's two parts shows what this means. In the old towns of Barcelona and Florence the gate rises from about 0.56 to 0.79 (×1.4) while the mean of the quality judges hardly moves (Barcelona 6.34 to 6.48, 45 plots better and 42 worse; Florence 6.34 to 6.57): about nine-tenths of the old-town gain is the change of foundation, not the façade. In the later towns and in Split both parts rise: the quality mean goes from 4.88 to 6.52 (Barcelona), 4.57 to 7.19 (Florence), 3.75 to 6.00 and 5.14 to 6.43 (Split later and old town), mostly through the detail judge below, i.e. plainer façades.
 - **Detail** rises sharply in the later town (Barcelona 1.6 to 9.7; Florence 2.0 to 9.0): the later-town start has about 31–33% of its façade cells in partial blocks against a bpm-2 target of 20%, and the evolved later-town genomes drop the shop fronts (5 of 6 genomes) and the cornice (plain or eaves roof edges) to come down to it. In the old town the rise is smaller (8.4 to 9.5).
 - **Rhythm** rises everywhere (wider bays: 7 to 12 blocks, 3.5 to 6 m, against the start's 6 to 8 blocks).
 - **Proportion falls** in five of six searches (for example Barcelona old town 5.80 to 5.51, worse on all 87 plots): the search trades it for the other judges. **Features** falls in Barcelona's and Florence's old town and rises in the later towns and in Split's old town. The **old-town judge** falls slightly in Barcelona and Florence. Colour changes little.
@@ -114,5 +129,10 @@ Per judge, the gains come from the same few judges in every search:
 - The evolved genomes may use odd numbers of blocks for ground floor, storey and bay (half-metre steps); the start uses whole metres. Both build without failure (before the run, 10 random genomes per design set on two Barcelona plots each, on `m1024_06` and `x2_gdmc22m_02`: no failure, and built floors equal judged floors).
 - The light and door judges are constant at bpm 2 (see above).
 - Split's targets lack the v2 keys, so its colour judge does not score and its detail and old-town judges use defaults.
-- The 24 upsampled maps are 256 m maps with a shrunk Roman town; the five m1024 test maps are the only full-size bpm-2 sites in the test set. Per-map results for the m1024 maps alone are in the raw files (`unseen_plots_*_2x.csv`).
+- The 24 upsampled maps are 256 m maps with a shrunk Roman town; the five m1024 test maps are the only full-size bpm-2 sites in the test set. On them alone (15 plots per set) the evolved settings are better on 12 to 15 of 15 plots in every set (p 0.0009 or less per plot); per map (n 5) p is 0.0625 in every set, the smallest value five maps can give.
+- Old-town houses are built with 2 or 3 floors at bpm 2 (`style.OLD_TOWN_BPM2`) against old-town targets of 3–4 floors, so a 2-floor house scores 0 on the proportion judge's floor part and loses on the old-town judge's storey part. The floors are the same for start and evolved, so this lowers both, not the difference.
+- Built floors equal judged floors was checked on old-town plots of all three cities (Barcelona before the run; Florence and Split afterwards on `m1024_01` and `x2_gdmc22m_02`, start and evolved genomes).
 - Four of Florence's upsampled test maps have no site for its town.
+- In 4 of the 40 round-4 cards (h04, h09, h12, h18) a large part of the picture is a blank side wall: the plot is on a corner and the elevation shows both fronts, as in round 3.
+- Memory: a 1024 plan peaks at about 4 GB, a search at about 2 GB (`/usr/bin/time`), the cross-city check at about 1.5 GB per design set. At most one plan ran at a time; at the busiest point two plans (one 1024, one 512) overlapped one search (about 7 GB), and later three searches ran together (about 6 GB).
+- The 24 upsampled layer folders (`generator/layers/x2_*`) and the plan cache (`generator/cache/plans_2x/`, about 0.45 GB) are left in the worktree, git-ignored; `city_runs.py` and `export_viewer.py` list every folder in `generator/layers`, so remove the `x2_*` folders before using those over all maps.

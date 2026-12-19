@@ -202,6 +202,54 @@
      "start_mean": 8.978,
      "evolved_mean": 8.781
     }
+   },
+   "gate_part": {
+    "n": 87,
+    "p": 5.11164240827626e-14,
+    "rank_biserial": 0.935,
+    "mean_diff": 0.228,
+    "median_diff": 0.178,
+    "cohen_dz": 1.174,
+    "better": 79,
+    "worse": 7,
+    "start_mean": 0.561,
+    "evolved_mean": 0.789
+   },
+   "quality_part": {
+    "n": 87,
+    "p": 0.017985893279048766,
+    "rank_biserial": 0.292,
+    "mean_diff": 0.14,
+    "median_diff": 0.017,
+    "cohen_dz": 0.305,
+    "better": 45,
+    "worse": 42,
+    "start_mean": 6.338,
+    "evolved_mean": 6.478
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 0.0008544921875,
+     "rank_biserial": 0.9,
+     "mean_diff": 1.317,
+     "median_diff": 1.137,
+     "cohen_dz": 1.105,
+     "better": 12,
+     "worse": 3
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 1.317,
+     "median_diff": 1.592,
+     "cohen_dz": 2.504,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 3.93,
+    "evolved_mean": 5.247
    }
   },
   "barcelona_later_town": {
@@ -336,6 +384,54 @@
      "start_mean": 1.567,
      "evolved_mean": 9.739
     }
+   },
+   "gate_part": {
+    "n": 87,
+    "p": 2.629261391303709e-13,
+    "rank_biserial": 0.992,
+    "mean_diff": 0.191,
+    "median_diff": 0.065,
+    "cohen_dz": 0.792,
+    "better": 70,
+    "worse": 2,
+    "start_mean": 0.555,
+    "evolved_mean": 0.746
+   },
+   "quality_part": {
+    "n": 87,
+    "p": 5.460181414946209e-16,
+    "rank_biserial": 1.0,
+    "mean_diff": 1.641,
+    "median_diff": 1.648,
+    "cohen_dz": 6.964,
+    "better": 87,
+    "worse": 0,
+    "start_mean": 4.876,
+    "evolved_mean": 6.517
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 6.103515625e-05,
+     "rank_biserial": 1.0,
+     "mean_diff": 1.875,
+     "median_diff": 1.296,
+     "cohen_dz": 1.341,
+     "better": 15,
+     "worse": 0
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 1.875,
+     "median_diff": 1.367,
+     "cohen_dz": 1.899,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 2.995,
+    "evolved_mean": 4.87
    }
   },
   "florence_old_town": {
@@ -482,6 +578,54 @@
      "start_mean": 9.325,
      "evolved_mean": 9.168
     }
+   },
+   "gate_part": {
+    "n": 75,
+    "p": 3.5272664701130583e-12,
+    "rank_biserial": 0.93,
+    "mean_diff": 0.235,
+    "median_diff": 0.201,
+    "cohen_dz": 1.107,
+    "better": 68,
+    "worse": 6,
+    "start_mean": 0.574,
+    "evolved_mean": 0.808
+   },
+   "quality_part": {
+    "n": 75,
+    "p": 9.312448117556547e-07,
+    "rank_biserial": 0.652,
+    "mean_diff": 0.236,
+    "median_diff": 0.245,
+    "cohen_dz": 0.684,
+    "better": 55,
+    "worse": 20,
+    "start_mean": 6.335,
+    "evolved_mean": 6.571
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 0.0008544921875,
+     "rank_biserial": 0.9,
+     "mean_diff": 1.327,
+     "median_diff": 1.194,
+     "cohen_dz": 0.855,
+     "better": 13,
+     "worse": 2
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 1.327,
+     "median_diff": 1.199,
+     "cohen_dz": 1.861,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 3.949,
+    "evolved_mean": 5.276
    }
   },
   "florence_later_town": {
@@ -616,6 +760,54 @@
      "start_mean": 2.011,
      "evolved_mean": 8.964
     }
+   },
+   "gate_part": {
+    "n": 75,
+    "p": 2.3431355475276205e-11,
+    "rank_biserial": 0.894,
+    "mean_diff": 0.223,
+    "median_diff": 0.219,
+    "cohen_dz": 1.088,
+    "better": 61,
+    "worse": 13,
+    "start_mean": 0.57,
+    "evolved_mean": 0.793
+   },
+   "quality_part": {
+    "n": 75,
+    "p": 5.2803729173201584e-14,
+    "rank_biserial": 1.0,
+    "mean_diff": 2.622,
+    "median_diff": 2.648,
+    "cohen_dz": 9.512,
+    "better": 75,
+    "worse": 0,
+    "start_mean": 4.566,
+    "evolved_mean": 7.187
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 6.103515625e-05,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.685,
+     "median_diff": 2.648,
+     "cohen_dz": 1.945,
+     "better": 15,
+     "worse": 0
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.685,
+     "median_diff": 2.808,
+     "cohen_dz": 4.314,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 2.662,
+    "evolved_mean": 5.347
    }
   },
   "split_old_town": {
@@ -750,6 +942,54 @@
      "start_mean": 6.799,
      "evolved_mean": 8.94
     }
+   },
+   "gate_part": {
+    "n": 87,
+    "p": 4.479365921296884e-14,
+    "rank_biserial": 0.937,
+    "mean_diff": 0.228,
+    "median_diff": 0.205,
+    "cohen_dz": 1.088,
+    "better": 79,
+    "worse": 7,
+    "start_mean": 0.56,
+    "evolved_mean": 0.787
+   },
+   "quality_part": {
+    "n": 87,
+    "p": 5.459774333490905e-16,
+    "rank_biserial": 1.0,
+    "mean_diff": 1.283,
+    "median_diff": 1.258,
+    "cohen_dz": 2.711,
+    "better": 87,
+    "worse": 0,
+    "start_mean": 5.144,
+    "evolved_mean": 6.426
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 6.103515625e-05,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.02,
+     "median_diff": 1.859,
+     "cohen_dz": 1.58,
+     "better": 15,
+     "worse": 0
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.02,
+     "median_diff": 2.17,
+     "cohen_dz": 3.055,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 3.1,
+    "evolved_mean": 5.12
    }
   },
   "split_later_town": {
@@ -872,6 +1112,54 @@
      "start_mean": 1.877,
      "evolved_mean": 8.958
     }
+   },
+   "gate_part": {
+    "n": 87,
+    "p": 1.510421444521647e-12,
+    "rank_biserial": 0.894,
+    "mean_diff": 0.228,
+    "median_diff": 0.215,
+    "cohen_dz": 0.995,
+    "better": 73,
+    "worse": 10,
+    "start_mean": 0.557,
+    "evolved_mean": 0.786
+   },
+   "quality_part": {
+    "n": 87,
+    "p": 6.060441105672324e-16,
+    "rank_biserial": 0.998,
+    "mean_diff": 2.247,
+    "median_diff": 2.441,
+    "cohen_dz": 3.071,
+    "better": 85,
+    "worse": 2,
+    "start_mean": 3.753,
+    "evolved_mean": 6.0
+   },
+   "m1024_only": {
+    "plots": {
+     "n": 15,
+     "p": 6.103515625e-05,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.683,
+     "median_diff": 2.506,
+     "cohen_dz": 1.934,
+     "better": 15,
+     "worse": 0
+    },
+    "maps": {
+     "n": 5,
+     "p": 0.0625,
+     "rank_biserial": 1.0,
+     "mean_diff": 2.683,
+     "median_diff": 2.518,
+     "cohen_dz": 4.913,
+     "better": 5,
+     "worse": 0
+    },
+    "start_mean": 2.211,
+    "evolved_mean": 4.894
    }
   }
  },

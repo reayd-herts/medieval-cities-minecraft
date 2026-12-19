@@ -20,7 +20,9 @@ the v2 genome; panel v2), moved to bpm 2 without changing the generator or the j
   build settings citypack.per_metre scales) multiplied by bpm; lamp_every stays in blocks, as in the generator.
 
 Writes results/{plots,evolution_seeds,evolution,unseen_plots,unseen_stats}_v2_<style>[_<city>]_2x.{csv,json} and,
-for cross, results/cross_city_2x.{csv,json}. Split is read with for_tuning=False only in `evolve split` and `cross`.
+for cross, results/cross_city_2x_<style>.{csv,json} (--one-style) or cross_city_2x.{csv,json}; report: results/
+experiments_2x.{json,md} (the tables between "## Results" and "## Figures" are replaced; the text kept) and figures.
+Split is read with for_tuning=False only in `evolve split` and `cross`.
 """
 
 import argparse
@@ -286,13 +288,19 @@ def report():
     out = {"bpm": BPM, "train": TRAIN, "test_maps": test_maps(), "sets": {}, "cross": {}}
     for k, st in S.items():
         out["sets"][k] = {x: st[x] for x in ("plots", "maps", "start_mean", "evolved_mean", "judges")}
+        c, sty = k.split("_", 1)
+        out["sets"][k].update(decompose(list(csv.DictReader((RES / f"unseen_plots{suffix(sty, c)}.csv").open()))))
     for s in ("old_town", "later_town"):
         rows = [r for r in cross_rows if r["style"] == s and r["plots"] == r["targets"]]
         tab = {t: {r["genomes"]: float(r["mean"]) for r in rows if r["targets"] == t} for t in CITIES}
         out["cross"][s] = {"own_plots_table": tab, "own_best": {t: max(v, key=v.get) == t for t, v in tab.items() if v},
                            "tests": {k: v for k, v in cross_p.items() if v["style"] == s}}
     (RES / "experiments_2x.json").write_text(json.dumps(out, indent=1))
-    (RES / "experiments_2x.md").write_text(markdown(out))
+    md, path = markdown(out), RES / "experiments_2x.md"
+    if path.exists() and "## Results" in path.read_text() and "## Figures" in path.read_text():
+        text = path.read_text()               # keep the hand-written text around the tables
+        md = text[:text.index("## Results")] + "## Results\n\n" + md + "\n" + text[text.index("## Figures"):]
+    path.write_text(md)
 
     # figures: flat matplotlib, no textures
     IMG.mkdir(parents=True, exist_ok=True)
@@ -343,10 +351,38 @@ def report():
     return out
 
 
+def decompose(raw):
+    """From one unseen_plots file: per plot (start; evolved = mean over the search seeds) the panel's two parts,
+    the gate (product of door, walk, earth / 10) and the mean of the quality judges that scored
+    (judges.mean_score), each start against evolved; and the panel on the m1024 test maps only."""
+    from judging.judges import GATES
+
+    def parts(r):
+        q = [float(r[j]) for j in JUDGES if j not in GATES and r[j] not in ("", None)]
+        return float(np.prod([float(r[g]) / 10 for g in GATES])), float(np.mean(q)), float(r["panel"])
+    keys = sorted({(r["map"], r["plot"]) for r in raw})
+    per = {}
+    for key in keys:
+        rs = [r for r in raw if (r["map"], r["plot"]) == key]
+        st = parts(next(r for r in rs if r["setting"] == "start"))
+        ev = np.mean([parts(r) for r in rs if r["setting"] == "evolved"], axis=0)
+        per[key] = (st, ev)
+    col = lambda i, w, ks=keys: [per[k][w][i] for k in ks]  # noqa: E731
+    mean = lambda v: round(float(np.mean(v)), 3)  # noqa: E731
+    out = {f"{n}_part": {**paired(col(i, 0), col(i, 1)), "start_mean": mean(col(i, 0)), "evolved_mean": mean(col(i, 1))}
+           for i, n in ((0, "gate"), (1, "quality"))}
+    mk = [k for k in keys if k[0].startswith("m1024")]
+    maps = sorted({k[0] for k in mk})
+    by_map = lambda w: [float(np.mean([per[k][w][2] for k in mk if k[0] == m])) for m in maps]  # noqa: E731
+    out["m1024_only"] = {"plots": paired(col(2, 0, mk), col(2, 1, mk)), "maps": paired(by_map(0), by_map(1)),
+                         "start_mean": mean(col(2, 0, mk)), "evolved_mean": mean(col(2, 1, mk))}
+    return out
+
+
 def markdown(out):
     """The tables of experiments_2x.md (the text around them is written by hand after a run)."""
     f = lambda d: f"{d['p']:.3g}"  # noqa: E731
-    L = ["## E1 and E3: starting against evolved house settings on unseen plots", "",
+    L = ["### E1 and E3: starting against evolved house settings on unseen plots", "",
          "| City | design set | plots | start mean | evolved mean | better / worse | p (plots) | r | maps | p (maps) "
          "| r (maps) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, d in out["sets"].items():
@@ -354,7 +390,19 @@ def markdown(out):
         P, M = d["plots"], d["maps"]
         L.append(f"| {c} | {s} | {P['n']} | {d['start_mean']} | {d['evolved_mean']} | {P['better']} / {P['worse']} | "
                  f"{f(P)} | {P['rank_biserial']} | {M['n']} | {f(M)} | {M['rank_biserial']} |")
-    L += ["", "### Per judge (mean start -> evolved; Wilcoxon p; better / worse plots)", ""]
+    L += ["", "#### The panel's two parts and the m1024 maps alone", "",
+          "Panel = gate (door x walk x earth / 1000) x mean of the quality judges that score. Per plot, start -> "
+          "evolved means, Wilcoxon p, better / worse. m1024 only: the five full-size bpm-2 test maps.", "",
+          "| Set | gate | quality mean | m1024 only: plots, start -> evolved | better / worse | p (plots) "
+          "| p (maps, n 5) |",
+          "|---|---|---|---|---|---|---|"]
+    for k, d in out["sets"].items():
+        g, q, m = d["gate_part"], d["quality_part"], d["m1024_only"]
+        L.append(f"| {k} | {g['start_mean']} -> {g['evolved_mean']} (p {f(g)}; {g['better']}/{g['worse']}) | "
+                 f"{q['start_mean']} -> {q['evolved_mean']} (p {f(q)}; {q['better']}/{q['worse']}) | "
+                 f"{m['plots']['n']}, {m['start_mean']} -> {m['evolved_mean']} | {m['plots']['better']} / "
+                 f"{m['plots']['worse']} | {f(m['plots'])} | {f(m['maps'])} |")
+    L += ["", "#### Per judge (mean start -> evolved; Wilcoxon p; better / worse plots)", ""]
     judges = [j for j in JUDGES if any(j in d["judges"] for d in out["sets"].values())]
     L += ["| Set | " + " | ".join(judges) + " |", "|---" * (len(judges) + 1) + "|"]
     for k, d in out["sets"].items():
@@ -364,7 +412,7 @@ def markdown(out):
             cells.append("-" if v is None else f"{v['start_mean']} -> {v['evolved_mean']} (p {f(v)}; "
                          f"{v['better']}/{v['worse']})")
         L.append(f"| {k} | " + " | ".join(cells) + " |")
-    L += ["", "## E2: cross-city (each city's own test plots and targets; mean panel v2 score)", ""]
+    L += ["", "### E2: cross-city (each city's own test plots and targets; mean panel v2 score)", ""]
     for s, d in out["cross"].items():
         tab = d["own_plots_table"]
         L += [f"**{s}** (rows: targets and plots of; columns: evolved settings of)", "",
