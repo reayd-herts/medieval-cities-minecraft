@@ -183,7 +183,7 @@ def place(P, seed=0, bpm=1):
     return P
 
 
-def build(m, st, hs, seed, log, mix=None):
+def build(m, st, hs, seed, log, mix=None, bpm=1):
     """Build every landmark of st.landmarks; their boxes go to log["landmarks"] (for the rating sets).
     mix (MSCAI-32, bpm > 1): the old town's wall mix; the stone-brick walls of the cathedral, churches and palace
     are relaid with it stone by stone (the same warm ashlar as the houses; carved and chiselled blocks kept)."""
@@ -193,23 +193,32 @@ def build(m, st, hs, seed, log, mix=None):
         if L["kind"] in ("cathedral", "church"):
             st.church_spec = L["spec"]
             with dims(**L["dims"]):
-                LM.build_church(m, st, hs, rng, log)
+                if bpm > 1:                           # MSCAI-33: detail drawn at bpm (cathedral.py)
+                    import cathedral
+                    cathedral.build(m, st, hs, bpm, aisles=L["kind"] == "cathedral")
+                else:
+                    LM.build_church(m, st, hs, rng, log)
         elif L["kind"] == "temple":
             temple(m, st, hs, L, rng)
         else:
             palace(m, st, hs, L, rng)
         xs, zs = np.nonzero(L["mask"])
         if mix and L["kind"] != "temple":
-            from house_detail import ashlar
+            from house_detail import course_stone
             for x, z in zip(xs.tolist(), zs.tolist()):
                 g = int(st.L["h"][x, z])
                 for y in range(g - 10, g + 140):
                     b = m.blocks.get((x, y, z))
                     if b is not None and b[0] == "stonebrick" and b[1] in (0, 1, 2):
-                        m.blocks[(x, y, z)] = ashlar(x, y, z, mix, 5)
+                        m.blocks[(x, y, z)] = course_stone(y, mix, 5 + i)
         log["landmarks"].append({"kind": L["kind"], "box": [int(xs.min()), int(xs.max()) + 1, int(zs.min()),
                                                             int(zs.max()) + 1]})
+        if bpm > 1:                                   # MSCAI-33: which way the front faces (viewer "go to")
+            log["landmarks"][-1]["front"] = [-L["spec"]["d"][0], -L["spec"]["d"][1]] if "spec" in L else L["front"]
         m.cleared |= L["mask"]
+    if bpm > 1:                                       # MSCAI-33: porticoes round the forum
+        import roman
+        log["forum_columns"] = roman.forum(m, st, hs, bpm, st.church)
 
 
 def front_level(st, hs, x0, z0, sx, sz, d):
@@ -236,6 +245,10 @@ def temple(m, st, hs, L, rng):
     x0, z0, sx, sz = L["rect"]
     d = tuple(L["front"])
     y = front_level(st, hs, x0, z0, sx, sz, d)
+    if L.get("bpm", 1) > 1:                           # MSCAI-33: the whole temple, not the ruin (roman.temple)
+        import roman
+        ground(m, st, x0, z0, sx, sz, y, ("double_stone_slab", 0))
+        return roman.temple(m, st, hs, L, y)
     ground(m, st, x0, z0, sx, sz, y, ("grass", 0))
     q = L.get("bpm", 1)
     PH, CH, E = TEMPLE[2] * q, TEMPLE[3] * q, 3 * q          # podium and column height, column spacing

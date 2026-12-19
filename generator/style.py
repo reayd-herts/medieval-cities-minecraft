@@ -49,6 +49,9 @@ DEFAULT_BUILD = {
     # MSCAI-32 (bpm > 1 only, so the 1 block = 1 m builds keep their blocks): [[name, data, weight], ...] or None
     "wall_mix": None,             # wall blocks drawn per stone (ashlar courses, house_detail.ashlar) in place of one. Likeness
     "paving_mix": None,           # paving of the streets and squares inside the Roman wall, per stone. Likeness
+    # MSCAI-33 (bpm > 1 only): share of the Roman town's blocks (insulae) built as Roman houses (roman.py: domus with
+    # an atrium, insulae with tabernae); the rest keep the old-town medieval houses. Likeness, Narrative
+    "roman_share": 0.0,
     # houses on slopes (MSCAI-22)
     "plot_levels": 1,             # 1 = level the plot to one height; 2-3 = terraces along the slope. Adaptability
     "foundation": "cut_fill",     # "cut_fill" = dirt fill under the floor; "plinth" = stone walls, no fill. Adaptability
@@ -73,6 +76,15 @@ def build_settings(profile=None):
 
 STYLES = ("old_town", "later_town")
 
+# MSCAI-33: the town inside the Roman wall at bpm > 1, for every pack (the generic Roman set, not tuned on any city):
+# half its blocks Roman houses, the medieval houses 2-3 storeys (drawn per house) with few windows, balconies and
+# shops, sandstone frames in place of grey stone-brick ones, no string courses, calm coursed sandstone
+# (house_detail.course_stone: one tone per house, a second tone by 1 m course). A style's "build_bpm2" goes over it.
+OLD_TOWN_BPM2 = {"roman_share": 0.5, "floors_range": [2, 3], "balcony_chance": 0.05, "long_balcony": 0.0,
+                 "shop": 0.1, "pitched": 0.6, "door_arch": "round", "window": "small", "frames": True,
+                 "string_course": False, "window_skip": 0.3, "trim": ["sandstone", 2, "sandstone_stairs", 9],
+                 "wall_mix": [["sandstone", 2, 45], ["sandstone", 0, 35], ["stained_hardened_clay", 0, 20]]}
+
 
 def palette_blocks(sty, min_share=0.1, max_dist=20.0):
     """The wall blocks of a style's photo palette (block_colours.py): clusters of at least min_share of the façade
@@ -93,6 +105,8 @@ def style_builds(C):
         if not isinstance(sty, dict):
             continue
         b = {**(C.get("build") or {}), **(sty.get("build") or {})}
+        if name == "old_town" and b.get("bpm", 1) > 1:          # MSCAI-33: the old town at bpm > 1
+            b.update({**OLD_TOWN_BPM2, **(sty.get("build_bpm2") or {})})
         if "materials" not in b and palette_blocks(sty):
             b["materials"] = palette_blocks(sty)
         out[name] = build_settings({"build": b})

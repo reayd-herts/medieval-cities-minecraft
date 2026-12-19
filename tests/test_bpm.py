@@ -30,6 +30,7 @@ def test_bpm2_house_detail_and_judges_in_metres(style):
 
     st = toy_state(size=64, front=24, depth=24, street=12)
     S = style_builds(citypack.load("barcelona", scale="real", bpm=2))[style]
+    S = {**S, "window_skip": 0.0}         # MSCAI-33: the old town leaves out 30% of its windows; spacing is the bay's
     ctx = plot_context(st, 1, prof=citypack.profile("barcelona", scale="real", bpm=2),
                        build=S,
                        targets={"ground_floor": 5, "storey": 4, "bay": S["bay"] / 2, "distinct_floors": 0.5})
@@ -74,3 +75,30 @@ def test_bpm2_prefabs_and_ashlar():
     picks = [ashlar(x, y, 7, mix) for x in range(60) for y in range(60)]
     assert picks == [ashlar(x, y, 7, mix) for x in range(60) for y in range(60)]
     assert 0.8 < sum(p[0] == "a" for p in picks) / len(picks) < 0.97
+
+
+@pytest.mark.parametrize("front,depth,kind", [(24, 24, "domus"), (24, 10, "insula")])
+def test_bpm2_roman_houses(front, depth, kind):
+    """MSCAI-33: a Roman house (domus with a courtyard where it fits, else an insula) records its door at street level
+    and is low (domus 1 storey, insula at most 3), with a tile roof; the old-town stone is laid per course."""
+    import numpy as np
+    import roman
+    from build import Model
+    from gotic_build import street_heights
+    from house_detail import course_stone
+    from judging.elements import toy_state
+
+    st = toy_state(size=64, front=front, depth=depth, street=12)
+    S = style_builds(citypack.load("barcelona", scale="real", bpm=2))["old_town"]
+    assert S["roman_share"] == 0.5 and S["floors_range"] == [2, 3]
+    m = Model(st.L)
+    hs = street_heights(st, (), S)
+    log = {"doors": [], "style": {}}
+    base = roman.house(m, st, 1, np.argwhere(st.plots == 1), st.placed[0], hs, log, S)
+    assert log["roman"][1] == kind and len(log["doors"]) == 1 and abs(log["doors"][0][4] - 1 - log["doors"][0][5]) <= 1
+    top = max(y for (x, y, z), b in m.blocks.items() if b[0] != "air")
+    assert top - base <= (14 if kind == "domus" else 30)       # blocks: domus 5 m and a roof, insula 10 m and a roof
+    assert "brick_stairs" in {b[0] for b in m.blocks.values()}
+    mix = S["wall_mix"]
+    assert len({course_stone(y, mix, 7) for y in (10, 11)}) == 1            # one course is one tone
+    assert len({course_stone(y, mix, h) for h in range(40) for y in (10,)}) > 1   # houses differ

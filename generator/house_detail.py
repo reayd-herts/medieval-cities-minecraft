@@ -88,11 +88,11 @@ def facade(H):
                 b = H.at(x, z)[0]
                 if old and mix:                            # MSCAI-32: a stone plinth 1 m high, then large ashlar
                     for y in range(b + 1, b + GF + 1):
-                        m.set(x, y, z, *(H.trim if y <= b + k else ashlar(x, y, z, mix, 3, k=4)))
+                        m.set(x, y, z, *(H.trim if y <= b + k else course_stone(y, mix, H.pid)))
                 elif old:                                  # rusticated courses, 2 blocks high
                     for y in range(b + 1, b + GF + 1):
                         m.set(x, y, z, *(("stonebrick", 0) if ((y - b - 1) // 2) % 2 else ("stone", 6)))
-                if j % S["lamp_every"] == S["lamp_every"] // 2 and j not in centres:      # as judges.torch_spots
+                if k == 1 and j % S["lamp_every"] == S["lamp_every"] // 2 and j not in centres:  # MSCAI-33: none at bpm > 1
                     out(x, b + GF - 1, z, d, ("torch", TORCH[n]))
             if door_span:
                 doorway(H, run, d, door_span, old, put, out)
@@ -325,6 +325,13 @@ def ashlar(x, y, z, mix, seed=0, k=2):
     return pick(mix, mixhash(u // length, y, seed, 7))
 
 
+def course_stone(y, mix, seed=0):
+    """MSCAI-33: calm coursed stone in place of ashlar's stone-by-stone mix: one tone per house or building (seed),
+    and a 1 m course (2 blocks at bpm 2) in another tone of the mix one time in four."""
+    own = pick(mix, mixhash(seed, 3))
+    return pick(mix, mixhash(y // 2, seed, 5)) if mixhash(y // 2, seed, 9) % 4 == 0 else own
+
+
 def retexture(m, cols, wall, trim, mix, seed=0):
     """Every `wall` block in the columns cols [(x, z, y0, y1, floor lines)], and the `trim` of the floor lines,
     drawn from the mix stone by stone (old-town façades at bpm > 1)."""
@@ -333,4 +340,4 @@ def retexture(m, cols, wall, trim, mix, seed=0):
         for y in range(y0, y1):
             b = m.blocks.get((x, y, z))
             if b is not None and (tuple(b) == wall or (y in fls and tuple(b) == trim)):
-                m.set(x, y, z, *ashlar(x, y, z, mix, seed))
+                m.set(x, y, z, *course_stone(y, mix, seed))

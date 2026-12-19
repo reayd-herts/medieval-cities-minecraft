@@ -99,6 +99,7 @@ import numpy as np
 TARGET = 8                 # block light at feet level; 7 or less lets hostile mobs spawn (1.12)
 LANTERN_SPACING = 7        # chosen with --sweep (LOG D66)
 CONTAINER_SPACING = 45
+LANTERN_M, LANTERN_FILL_M = 14, 6   # MSCAI-33, bpm > 1: wall lanterns every 14 m, the fill pass's at least 6 m apart
 
 EMIT = {"glowstone": 15, "sea_lantern": 15, "lit_pumpkin": 15, "torch": 14, "lantern": 15}
 # transparent to light (cost 1 per step); water costs 3; everything else is treated as opaque,
@@ -200,16 +201,20 @@ def container(x, z, y, along):
 POST = "polished_blackstone_wall"        # dark cast-iron post: a wall block is a slender column in 1.20
 
 
-def lantern2(x, z, y, d, chain=True):
+def lantern2(x, z, y, d, chain=True, up=0):
     """Wall lantern (fanal de braç): an iron-bar bracket from the wall at paving + 5, a chain,
     and a lantern hanging at paving + 3; all in the street cell in front of the wall. Where a
     balcony or cornice takes paving + 5, the short form: the bracket at paving + 4, no chain."""
+    y += up                                  # MSCAI-33: raised at bpm > 1 (as lantern's up)
     if not chain:
         return [(x, y + 2, z, "lantern", 1), (x, y + 3, z, "iron_bars", 0)], []
     return [(x, y + 2, z, "lantern", 1), (x, y + 3, z, "chain", 0), (x, y + 4, z, "iron_bars", 0)], []
 
 
 def put_lantern(F, x, z, d):
+    if F.q > 1 and not F.v2:                 # MSCAI-33: at bpm > 1 a lantern on a bracket, not a glowstone block
+        up = 2 * (F.q - 1)
+        return put(F, "lantern", lantern2, x, z, d, True, up) or put(F, "lantern", lantern2, x, z, d, False, up)
     if not F.v2:
         return put(F, "lantern", lantern, x, z, d, *((2 * (F.q - 1),) if F.q > 1 else ()))
     return put(F, "lantern", lantern2, x, z, d) or put(F, "lantern", lantern2, x, z, d, False)
@@ -789,7 +794,8 @@ def fill(F, target=TARGET, rounds=12, retry=True):
                 ok = any(put_paving(F, a, c) for *_, a, c in sq)
             near = sorted(((a - x) ** 2 + (c - z) ** 2, a, c) for a in range(x - 3, x + 4) for c in range(z - 3, z + 4)
                           if (a, c) in ms)
-            ok = ok or any(put_lantern(F, a, c, ms[(a, c)]) for _, a, c in near)
+            ok = ok or any(put_lantern(F, a, c, ms[(a, c)]) for _, a, c in near
+                           if F.q == 1 or spaced(F, a, c, LANTERN_FILL_M * F.q, {"lantern", "fanal"}))
             if not ok:                       # lanes: a flush paving light on or next to the dark cell
                 near = sorted((abs(a - x) + abs(c - z), a, c) for a in range(x - 2, x + 3) for c in range(z - 2, z + 3)
                               if 0 <= a < W and 0 <= c < D and abs(a - x) + abs(c - z) <= 2)
@@ -847,7 +853,7 @@ def remove(F, i):
 def put_post(F, p, y, posts, kind):
     """A glowstone lamp on `posts` fence blocks from height y, on a cell off the walkway."""
     blocks = [(p[0], y + k, p[1], POST if F.v2 else "nether_brick_fence", 0) for k in range(posts)] + \
-        [(p[0], y + posts, p[1], *(("lantern", 0) if F.v2 else ("glowstone", 0)))]
+        [(p[0], y + posts, p[1], *(("lantern", 0) if F.v2 or F.q > 1 else ("glowstone", 0)))]
     if not all(free(F, a, b, c) for a, b, c, _, _ in blocks) or in_portal(F, [p]):
         return False
     F.undo.append(([((a, b, c), F.m.blocks.get((a, b, c))) for a, b, c, _, _ in blocks], []))
@@ -862,7 +868,7 @@ def put_post(F, p, y, posts, kind):
 def furnish(m, st, hs, area, seed, spacing=LANTERN_SPACING, rest=True, do_fill=True):
     """Place everything; returns the context (placed list, written cells, fill count)."""
     F = context(m, st, hs, area, seed)
-    lanterns(F, spacing)
+    lanterns(F, spacing if F.q == 1 else LANTERN_M * F.q)
     if rest:
         if F.v2:
             plaza(F)

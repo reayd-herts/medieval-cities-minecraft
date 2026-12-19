@@ -271,9 +271,11 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
     if flat_fronts and min(abs(h - base) for h in fh) > 1:
         base = int(min(fh, key=lambda h: abs(h - base)))     # v2: flattened plaza/park fronts can leave the median between levels
     F = info["floors"]
-    if S.get("floors_range"):
-        F = int(min(max(F, S["floors_range"][0]), S["floors_range"][1]))
     xr = np.random.default_rng([int(pid), 29])      # MSCAI-29 draws: never the build's stream (hashes)
+    if S.get("floors_range") and S.get("bpm", 1) > 1:     # MSCAI-33: drawn in the range (old town 2-3 storeys)
+        F = int(xr.integers(S["floors_range"][0], S["floors_range"][1] + 1))
+    elif S.get("floors_range"):
+        F = int(min(max(F, S["floors_range"][0]), S["floors_range"][1]))
     floors = [base] + [base + GF + STOREY * k for k in range(F - 1)]
     yr = base + GF + STOREY * (F - 1)
     wall = WALLS[info["material"]]
@@ -355,7 +357,7 @@ def building(m, st, pid, cells, info, hs, rng, log, settings=None):
                 m.set(x, at(x, z)[2] + 2, z, *wall)
         if S.get("wall_mix"):         # MSCAI-32: mixed ashlar in place of the one wall block
             house_detail.retexture(m, [(x, z, at(x, z)[0] - 8, at(x, z)[2] + 4, set(at(x, z)[1][1:])) for x, z in faces],
-                                   wall, trim, S["wall_mix"])
+                                   wall, trim, S["wall_mix"], int(pid))
         return base
     (x, z), d = door
     opening(x, z, d, range(base + 1, base + 4), [("dark_oak_door", DOOR[DIR[d]]), ("dark_oak_door", 8), ("glass_pane", 0)])
@@ -660,6 +662,11 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
     info = {p["id"]: p for p in st.placed if p["type"] == "plot"}
     core = getattr(st, "walled", None)                  # the Roman zone: city.plan's walled mask, else the core
     core = rect(st.plots.shape, *st.core) if core is None else core
+    old = (styles or {}).get("old_town") or {}
+    romans = set()
+    if old.get("roman_share") and old["bpm"] > 1 and getattr(st, "walled", None) is not None:
+        import roman                                  # MSCAI-33: Roman houses on part of the Roman town's blocks
+        romans = roman.roman_blocks(st, old["roman_share"])
     for pid, cells in groups(st.plots).items():
         if block is not None and st.block[tuple(cells[0])] != block:
             continue
@@ -668,6 +675,11 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
         SP = S if not styles else styles["old_town" if inside else "later_town"]
         if styles:
             log.setdefault("house_style", {})[pid] = "old_town" if inside else "later_town"
+        if inside and int(st.block[tuple(cells[0])]) in romans:
+            m.stage = "roman houses"
+            log["house_style"][pid] = "roman"
+            log["base"][pid] = roman.house(m, st, pid, cells, info[pid], hs, log, SP)
+            continue
         log["base"][pid] = building(m, st, pid, cells, info[pid], hs, rng, log, SP)
     m.stage = "street stairs and courtyards"
     if S["street_stairs"]:
@@ -681,7 +693,7 @@ def build(P, seed=0, block=None, furnish=False, settings=None, wall=None, aquedu
         import old_town
         m.stage = "arcade and church"
         old_town.build(m, st, hs, seed, log, mix=(styles or {}).get("old_town", {}).get("wall_mix")
-                       if S["bpm"] > 1 else None)
+                       if S["bpm"] > 1 else None, bpm=S["bpm"])
     m.stage = "roman wall"
     m.log = log
     if block is None and S["wall_style"] == "real":
