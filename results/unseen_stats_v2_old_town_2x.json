@@ -1,0 +1,253 @@
+{
+ "city": "barcelona",
+ "style": "old_town",
+ "panel": "v2",
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": {
+  "n": 87,
+  "p": 5.264426543315852e-14,
+  "rank_biserial": 0.929,
+  "mean_diff": 1.551,
+  "median_diff": 1.271,
+  "cohen_dz": 1.182,
+  "better": 76,
+  "worse": 11
+ },
+ "maps": {
+  "n": 29,
+  "p": 7.450580596923828e-09,
+  "rank_biserial": 0.995,
+  "mean_diff": 1.551,
+  "median_diff": 1.659,
+  "cohen_dz": 1.969,
+  "better": 28,
+  "worse": 1
+ },
+ "start_mean": 3.572,
+ "evolved_mean": 5.123,
+ "judges": {
+  "proportion": {
+   "n": 87,
+   "p": 1.4141380012597766e-16,
+   "rank_biserial": -1.0,
+   "mean_diff": -0.29,
+   "median_diff": -0.3,
+   "cohen_dz": -14.593,
+   "better": 0,
+   "worse": 87,
+   "start_mean": 5.803,
+   "evolved_mean": 5.513
+  },
+  "rhythm": {
+   "n": 87,
+   "p": 0.012227514710590704,
+   "rank_biserial": 0.312,
+   "mean_diff": 1.102,
+   "median_diff": -0.13,
+   "cohen_dz": 0.525,
+   "better": 40,
+   "worse": 45,
+   "start_mean": 5.608,
+   "evolved_mean": 6.711
+  },
+  "features": {
+   "n": 87,
+   "p": 3.866773083361068e-15,
+   "rank_biserial": -0.955,
+   "mean_diff": -0.75,
+   "median_diff": -0.593,
+   "cohen_dz": -0.633,
+   "better": 1,
+   "worse": 86,
+   "start_mean": 9.42,
+   "evolved_mean": 8.67
+  },
+  "light": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 0.0,
+   "evolved_mean": 0.0
+  },
+  "door": {
+   "n": 87,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 10.0,
+   "evolved_mean": 10.0
+  },
+  "walk": {
+   "n": 87,
+   "p": 0.0027916450089097203,
+   "rank_biserial": 0.459,
+   "mean_diff": 0.04,
+   "median_diff": 0.0,
+   "cohen_dz": 0.265,
+   "better": 41,
+   "worse": 15,
+   "start_mean": 9.789,
+   "evolved_mean": 9.829
+  },
+  "earth": {
+   "n": 87,
+   "p": 6.646323690208593e-14,
+   "rank_biserial": 0.941,
+   "mean_diff": 2.283,
+   "median_diff": 1.82,
+   "cohen_dz": 1.173,
+   "better": 78,
+   "worse": 6,
+   "start_mean": 5.731,
+   "evolved_mean": 8.014
+  },
+  "colour": {
+   "n": 87,
+   "p": 0.011357705821683365,
+   "rank_biserial": -0.312,
+   "mean_diff": 0.001,
+   "median_diff": -0.017,
+   "cohen_dz": 0.017,
+   "better": 25,
+   "worse": 62,
+   "start_mean": 6.172,
+   "evolved_mean": 6.173
+  },
+  "detail": {
+   "n": 87,
+   "p": 4.635281664443677e-09,
+   "rank_biserial": 0.723,
+   "mean_diff": 1.113,
+   "median_diff": 0.28,
+   "cohen_dz": 0.653,
+   "better": 66,
+   "worse": 21,
+   "start_mean": 8.386,
+   "evolved_mean": 9.498
+  },
+  "old_town": {
+   "n": 87,
+   "p": 8.369775125151768e-05,
+   "rank_biserial": -0.659,
+   "mean_diff": -0.197,
+   "median_diff": 0.0,
+   "cohen_dz": -0.476,
+   "better": 14,
+   "worse": 33,
+   "start_mean": 8.978,
+   "evolved_mean": 8.781
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.0,
+   "bay": 8,
+   "door_arch": "round",
+   "floors": 4,
+   "foundation": "plinth",
+   "frames": true,
+   "ground_floor": 10,
+   "lamp_every": 5,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "eaves",
+   "roof_steps": 3,
+   "shop": true,
+   "shutters": false,
+   "storey": 9,
+   "string_course": false,
+   "trim": 1,
+   "window": "small",
+   "window_skip": 0.15
+  },
+  "1": {
+   "balcony": 0.45,
+   "bay": 8,
+   "door_arch": "round",
+   "floors": 4,
+   "foundation": "plinth",
+   "frames": true,
+   "ground_floor": 11,
+   "lamp_every": 4,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 3,
+   "shop": false,
+   "shutters": false,
+   "storey": 8,
+   "string_course": true,
+   "trim": 0,
+   "window": "small",
+   "window_skip": 0.13
+  },
+  "2": {
+   "balcony": 0.44,
+   "bay": 9,
+   "door_arch": "pointed",
+   "floors": 3,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 9,
+   "lamp_every": 12,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "eaves",
+   "roof_steps": 5,
+   "shop": true,
+   "shutters": true,
+   "storey": 8,
+   "string_course": false,
+   "trim": 0,
+   "window": "small",
+   "window_skip": 0.11
+  }
+ }
+}
