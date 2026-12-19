@@ -1001,10 +1001,13 @@ and Split were built at bpm 2 on the seven 1024 maps (`m1024_01`, `06`, `07`, `0
 MSCAI-33 code and no change to the generator; Split is held out and was built for viewing only. The 1 block = 1 m
 exports are kept; the 2x exports, `index.json` and the thumbnails stay on the machine that built them.
 
-- **Screenshots (tools/shots.py).** A street of the later town at eye level is added (`eye_views` "later_street":
-  the straightest street outside the Roman wall within 150 m of the forum, with later-town houses on both sides).
-  The gate is now seen from the road outside, 18 m out and 3 m up, looking in through the arch (the gate whose
-  road outside is flattest), not from above the roofs. `index.html` groups the pictures by city and map.
+- **Screenshots (tools/shots.py).** Two views are now found from the export's stages, with no rebuild: street paving
+  (Roman and medieval streets) per column, open where no block but street furniture stands from the paving to 4 m
+  up. A street of the later town at eye level: the straight open run of 40 m, 25 to 125 m outside the Roman wall,
+  with the most house fronts on both sides (the build's own `eye_views` pick, kept as a fallback, often ran along
+  the outside of the wall). A gate from the road outside: up to 18 m out on open road, 2 m up, looking in through
+  the arch (the gate with the longest open road; before, the camera stood above the roofs or inside a house).
+  `index.html` groups the pictures by city and map.
 - **Place cameras (poi.js).** The camera stays on the same side of the Roman wall as the place (a parish church just
   outside the wall and facing it was seen across the wall) and stands 1.1 times its distance above the higher of
   the two grounds, so the houses between do not hide the building.
