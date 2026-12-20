@@ -1,0 +1,241 @@
+{
+ "city": "london",
+ "style": "later_town",
+ "panel": "v2",
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": {
+  "n": 78,
+  "p": 2.1227659050061804e-14,
+  "rank_biserial": 0.996,
+  "mean_diff": 1.771,
+  "median_diff": 1.391,
+  "cohen_dz": 1.252,
+  "better": 77,
+  "worse": 1
+ },
+ "maps": {
+  "n": 28,
+  "p": 7.450580596923828e-09,
+  "rank_biserial": 1.0,
+  "mean_diff": 1.798,
+  "median_diff": 1.758,
+  "cohen_dz": 1.899,
+  "better": 28,
+  "worse": 0
+ },
+ "start_mean": 2.95,
+ "evolved_mean": 4.721,
+ "judges": {
+  "proportion": {
+   "n": 78,
+   "p": 1.4629493953421458e-14,
+   "rank_biserial": -1.0,
+   "mean_diff": -0.132,
+   "median_diff": -0.13,
+   "cohen_dz": -23.223,
+   "better": 0,
+   "worse": 78,
+   "start_mean": 6.926,
+   "evolved_mean": 6.794
+  },
+  "rhythm": {
+   "n": 78,
+   "p": 3.7503719761772752e-06,
+   "rank_biserial": 0.791,
+   "mean_diff": 0.851,
+   "median_diff": 0.02,
+   "cohen_dz": 0.58,
+   "better": 41,
+   "worse": 4,
+   "start_mean": 5.929,
+   "evolved_mean": 6.78
+  },
+  "features": {
+   "n": 78,
+   "p": 2.2094094575344264e-14,
+   "rank_biserial": 0.999,
+   "mean_diff": 1.981,
+   "median_diff": 2.307,
+   "cohen_dz": 2.541,
+   "better": 76,
+   "worse": 1,
+   "start_mean": 4.569,
+   "evolved_mean": 6.55
+  },
+  "light": {
+   "n": 78,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 0.0,
+   "evolved_mean": 0.0
+  },
+  "door": {
+   "n": 78,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 10.0,
+   "evolved_mean": 10.0
+  },
+  "walk": {
+   "n": 78,
+   "p": 8.924489468473888e-05,
+   "rank_biserial": -0.794,
+   "mean_diff": -0.056,
+   "median_diff": 0.0,
+   "cohen_dz": -0.434,
+   "better": 3,
+   "worse": 29,
+   "start_mean": 9.986,
+   "evolved_mean": 9.929
+  },
+  "earth": {
+   "n": 78,
+   "p": 6.373519762460132e-13,
+   "rank_biserial": 0.943,
+   "mean_diff": 2.377,
+   "median_diff": 1.75,
+   "cohen_dz": 1.002,
+   "better": 70,
+   "worse": 7,
+   "start_mean": 5.375,
+   "evolved_mean": 7.752
+  },
+  "colour": {
+   "n": 78,
+   "p": 1.6812388206721233e-14,
+   "rank_biserial": 1.0,
+   "mean_diff": 1.367,
+   "median_diff": 1.248,
+   "cohen_dz": 2.765,
+   "better": 78,
+   "worse": 0,
+   "start_mean": 6.32,
+   "evolved_mean": 7.687
+  },
+  "detail": {
+   "n": 78,
+   "p": 2.65382318526722e-05,
+   "rank_biserial": -0.548,
+   "mean_diff": -0.227,
+   "median_diff": -0.242,
+   "cohen_dz": -0.264,
+   "better": 19,
+   "worse": 59,
+   "start_mean": 9.03,
+   "evolved_mean": 8.803
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.22,
+   "bay": 6,
+   "door_arch": "none",
+   "floors": 4,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 11,
+   "lamp_every": 11,
+   "long_balcony": false,
+   "material": 1,
+   "plot_levels": 3,
+   "roof_edge": "eaves",
+   "roof_steps": 5,
+   "shop": false,
+   "shutters": true,
+   "storey": 8,
+   "string_course": true,
+   "trim": 1,
+   "window": "small",
+   "window_skip": 0.0
+  },
+  "1": {
+   "balcony": 0.26,
+   "bay": 6,
+   "door_arch": "round",
+   "floors": 2,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 9,
+   "lamp_every": 3,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 2,
+   "roof_edge": "cornice",
+   "roof_steps": 8,
+   "shop": true,
+   "shutters": true,
+   "storey": 8,
+   "string_course": true,
+   "trim": 0,
+   "window": "small",
+   "window_skip": 0.0
+  },
+  "2": {
+   "balcony": 0.77,
+   "bay": 6,
+   "door_arch": "pointed",
+   "floors": 1,
+   "foundation": "plinth",
+   "frames": true,
+   "ground_floor": 10,
+   "lamp_every": 10,
+   "long_balcony": true,
+   "material": 0,
+   "plot_levels": 2,
+   "roof_edge": "eaves",
+   "roof_steps": 7,
+   "shop": true,
+   "shutters": false,
+   "storey": 8,
+   "string_course": true,
+   "trim": 0,
+   "window": "small",
+   "window_skip": 0.0
+  }
+ }
+}
