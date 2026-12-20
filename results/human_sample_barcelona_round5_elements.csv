@@ -1,0 +1,55 @@
+id,type,map,seed,x0,x1,z0,z1,what
+e01,later_street,m1024_06,0,979,1059,434,514,later_street
+e02,church,m1024_10,0,787,891,569,673,church
+e03,roman,m1024_10,0,625,731,847,953,domus
+e04,city,m1024_06,0,382,582,427,627,city round gate 3
+e05,church,m1024_10,0,409,513,555,659,cathedral
+e06,wall,m1024_10,0,28,168,605,745,gate 3
+e07,city,m1024_12,0,262,462,284,484,city round gate 3
+e08,roman,m1024_12,0,563,731,300,468,forum
+e09,city,m1024_10,0,327,527,298,498,city round gate 1
+e10,aqueduct,m1024_06,0,326,406,69,149,aqueduct
+e11,bridge,m1024_10,0,671,819,754,902,bridge
+e12,square,m1024_10,0,553,729,3,179,square
+e13,city,m1024_12,0,819,1019,284,484,city round gate 4
+e14,old_street,m1024_12,0,334,414,649,729,old_street
+e15,aqueduct,m1024_12,0,187,267,196,276,aqueduct
+e16,square,m1024_10,0,270,426,202,358,square
+e17,aqueduct,m1024_10,0,747,827,976,1056,aqueduct
+e18,old_street,m1024_06,0,913,993,315,395,old_street
+e19,bridge,m1024_12,0,760,870,646,756,bridge
+e20,later_street,m1024_10,0,390,470,937,1017,later_street
+e21,wall,m1024_06,0,660,800,160,300,gate 1
+e22,roman,m1024_10,0,277,391,680,794,temple
+e23,old_street,m1024_12,0,662,742,421,501,old_street
+e24,later_street,m1024_12,0,918,998,567,647,later_street
+e25,square,m1024_12,0,176,338,785,947,square
+e26,aqueduct,m1024_12,0,502,582,1,81,aqueduct
+e27,bridge,m1024_06,0,452,548,276,372,bridge
+e28,wall,m1024_06,0,909,1049,457,597,gate 4
+e29,bridge,m1024_10,0,620,740,356,476,bridge
+e30,bridge,m1024_06,0,451,555,390,494,bridge
+e31,wall,m1024_10,0,357,497,885,1025,gate 2
+e32,later_street,m1024_06,0,395,475,487,567,later_street
+e33,roman,m1024_06,0,646,814,443,611,forum
+e34,later_street,m1024_10,0,511,591,316,396,later_street
+e35,old_street,m1024_06,0,801,881,200,280,old_street
+e36,church,m1024_06,0,672,850,539,717,cathedral
+e37,aqueduct,m1024_10,0,853,933,970,1050,aqueduct
+e38,church,m1024_12,0,149,253,458,562,church
+e39,wall,m1024_12,0,577,717,649,789,gate 2
+e40,old_street,m1024_10,0,469,549,792,872,old_street
+e41,square,m1024_06,0,-5,217,252,474,square
+e42,square,m1024_12,0,48,196,95,243,square
+e43,city,m1024_06,0,630,830,130,330,city round gate 1
+e44,church,m1024_12,0,560,664,400,504,cathedral
+e45,bridge,m1024_12,0,339,421,168,250,bridge
+e46,old_street,m1024_10,0,179,259,470,550,old_street
+e47,church,m1024_06,0,667,771,895,999,church
+e48,roman,m1024_06,0,595,709,492,606,temple
+e49,wall,m1024_12,0,292,432,314,454,gate 3
+e50,roman,m1024_12,0,798,882,127,211,domus
+e51,aqueduct,m1024_06,0,409,489,158,238,aqueduct
+e52,city,m1024_10,0,327,527,855,1055,city round gate 2
+e53,later_street,m1024_12,0,926,1006,166,246,later_street
+e54,square,m1024_06,0,475,635,873,1033,square
