@@ -1021,3 +1021,44 @@ exports are kept; the 2x exports, `index.json` and the thumbnails stay on the ma
   locally (`python3 tools/block_picture.py cards round4_elements`). Reference photographs for the two street kinds
   come from the Barri Gòtic assets 08 (inside the wall) and 09, 10 (outside); none shows the Ajuntament or the
   Generalitat. Saving runs `human.py round4-report-elements` (the round-3 report).
+
+## 22. Aqueduct arcade, open space round churches and along the Roman wall (MSCAI-36)
+
+Round 4 (Barcelona, 2x, 7-point medians): square 6, Roman 6, streets 6, wall 4.5, church 4, city 4, bridge 2.5,
+aqueduct 2. The student's notes: the aqueduct needs more arches; churches need flat open land round them ("planning
+would never allow buildings right up against them"); buildings should not stand against the city walls. Everything
+below applies at bpm > 1 only; bpm 1 and compact builds and their hashes are unchanged.
+
+- **Aqueduct arcade (aqueduct.arcade_layout, build_arcade).** Before, the raised channel was 0.5 m wide on piers
+  0.5–1 m thick under a flat lintel with one stair bracket, so nothing read as an arch. Now the route is split into
+  straight runs; piers 1.5 m thick stand every 5.5 m along each run and at every bend and end; between them a round
+  arch (each column's opening top taken at its outer edge, so an 8-block span drops 1, 1, 2, 4 blocks from the
+  crown) with a ring of smooth-stone voussoirs 1 m deep and upside-down stairs where the curve steps. The structure
+  is 3.5 m across; on top the specus, water 1.5 m wide between walls, covered with slabs. Where the channel stands
+  more than 15 m over the ground there are two tiers (Segovia, Pont du Gard): the upper tier 6.5 m high, the lower
+  tier 1 m wider each side with piers 1 m thicker and a string course along its top. A street under the arcade gets a
+  flat-topped opening up to the deck (no pier on it). At or below the ground the channel stays a covered conduit.
+- **Clear strip.** Plots are kept 6 m clear of the raised arcade's faces (aqueduct.strip), so the arches are seen
+  from the streets.
+- **Church precincts (old_town.precinct).** Every cell within 10 m of the cathedral or a parish church, and a parvis
+  25 m deep in front of the west front as wide as the church and its margins, on the church's side of the Roman wall.
+  The precinct is paved as a square (so `flat_squares` levels it) and is kept out of `square_rects`, so the squares
+  sampled for rating are unchanged. The temple and palace are placed off the cathedral's precinct; the second parish
+  church off the first's; the aqueduct's route avoids precincts (`st.church`).
+- **Open strips along the wall (city.roman_core).** Inside, the intervallum: a paved ring street 9 m wide along the
+  wall's inner face (the via sagularis), joined to the network by the cardo and decumanus; the cathedral's relaxed
+  site search may not build over it. Outside, the pomerium: no block, plot or square within 16 m of the towers'
+  outer face (the ring lane, then open ground); gate lanes and links may cross it.
+- **Reserved before plots are cut (make_city.layout).** The plan is laid out once (plan, landmarks, aqueduct route),
+  the precincts, landmark sites, the lanes the churches added and the aqueduct's strip are reserved, and the plan is
+  made again with the same seed and `reserved` (read only by `city.plots`): streets and squares are the same, and
+  plots are cut round the reserved land instead of being removed after.
+- **Measures** (`generator/space_measures.py`, plan level; the 2x export entry's `space`): least gap from each church
+  to a plot; gap from the wall and tower cells to the nearest plot inside and outside (median over wall and tower
+  cells, and least); plots; Roman share inside the wall (`roman.roman_blocks`, share 0.5); aqueduct arches and pier
+  spacing (before: MSCAI-34's pier rule on the MSCAI-34 route).
+- **Screenshots.** `tools/shots.py` adds the arcade square on from the ground (`aqueduct_info.view`, the straight run
+  with most arches, drawn as a window round the run so houses beyond the strip do not hide it) and two eye-level
+  views along the west side of the wall, inside (via sagularis) and outside (ring lane and open ground).
+- **Rating set round5_elements** (`human.py round5-elements`, report `round5-report-elements`): round 4's kinds and
+  sampler on the rebuilt Barcelona `m1024_06`, `10` and `12`. Round 4's files and ratings are unchanged.
