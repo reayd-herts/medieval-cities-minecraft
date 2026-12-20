@@ -170,8 +170,10 @@ def views(e, meta, a):
         c = list(aq["view"])
         c[1] -= yo
         c[4] -= yo
-        out.append(("aqueduct", "the aqueduct's arcade from the ground, square on",
-                    {"win": window(aq["view_box"], W, D, 20), "cam": c}))
+        x0, x1, z0, z1 = aq["view_box"]                # the run and its clear strip only: the camera stands outside
+        m = 12 * q
+        win = [max(0, x0 - m), max(0, z0 - m), min(W, x1 + m) - max(0, x0 - m), min(D, z1 + m) - max(0, z0 - m)]
+        out.append(("aqueduct", "the aqueduct's arcade from the ground, square on", {"win": win, "cam": c}))
     # MSCAI-36: the open strip along the Roman wall, at eye level along the west side, inside (the via sagularis)
     # and outside (the ring lane before the open ground), between the gates; the first paved column from the wall
     x0, z0, cw, cd = p["core"]
