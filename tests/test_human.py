@@ -290,3 +290,25 @@ def test_round4_crop_export_round_trip(tmp_path):
     assert (m3["W"], m3["D"], m3["n"]) == (3, 3, 1)
     assert (a3["x"].tolist(), a3["z"].tolist(), a3["y"].tolist()) == ([0], [0], [11])
     assert a3["h"].reshape(3, 3)[0].tolist() == [2 * D + 1, 2 * D + 2, 2 * D + 3]
+
+
+def test_round4_report(tmp_path):
+    """Round 4 (houses at bpm 2): start against evolved paired by plot, Mann-Whitney unpaired, Spearman (panel v2)."""
+    rows, fake = [], []
+    for i in range(12):
+        typ, style = ("old_house_2x", "old_town") if i < 6 else ("later_house_2x", "later_town")
+        for k, src in enumerate(("start", "evolved_2x_seed0")):
+            rid = f"h{2 * i + k + 1:02d}"
+            rows.append({"id": rid, "type": typ, "style": style, "map": "toy", "plan_seed": 0, "plot": i, "floors": 3,
+                         "source": src, "panel_v2": 4 + k + i / 100, "genome": "{}"})
+            fake.append({"id": rid, "type": typ, "likeness": 3 + 2 * k, "quality": 4,
+                         "best_worst": 1 if k and i < 3 else 0, "note": "better" if rid == "h02" else ""})
+    write_csv(tmp_path / "sample.csv", rows)
+    write_csv(tmp_path / "ratings.csv", fake)
+    out = human.round4_report(tmp_path, tmp_path / "ratings.csv", tmp_path / "sample.csv")
+    a = out["groups"]["all"]
+    assert a["start"]["likeness_median"] == 3 and a["evolved"]["likeness_median"] == 5 and a["evolved"]["best"] == 3
+    assert a["paired"]["likeness"]["better"] == 12 and a["paired"]["likeness"]["p"] < 0.01
+    assert a["unpaired"]["likeness"]["rank_biserial"] == 1.0 and a["spearman_score_panel_v2"]["rho"] > 0.7
+    assert out["groups"]["old_house_2x"]["paired"]["quality"]["p"] == 1.0
+    assert "h02 (old_house_2x, evolved): better" in (tmp_path / "human_round4_houses_barcelona.md").read_text()

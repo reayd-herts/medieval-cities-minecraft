@@ -1,0 +1,80 @@
+{
+ "later_town_plots_barcelona_targets_barcelona_vs_florence": {
+  "style": "later_town",
+  "own": "barcelona",
+  "other": "florence",
+  "n": 87,
+  "p": 0.004542273673625465,
+  "rank_biserial": 0.35,
+  "mean_diff": 0.28,
+  "median_diff": 0.623,
+  "cohen_dz": 0.268,
+  "better": 62,
+  "worse": 25
+ },
+ "later_town_plots_barcelona_targets_barcelona_vs_split": {
+  "style": "later_town",
+  "own": "barcelona",
+  "other": "split",
+  "n": 87,
+  "p": 6.447878293953062e-07,
+  "rank_biserial": 0.614,
+  "mean_diff": 0.626,
+  "median_diff": 0.967,
+  "cohen_dz": 0.605,
+  "better": 67,
+  "worse": 20
+ },
+ "later_town_plots_florence_targets_florence_vs_barcelona": {
+  "style": "later_town",
+  "own": "florence",
+  "other": "barcelona",
+  "n": 75,
+  "p": 8.594793108021836e-11,
+  "rank_biserial": 0.862,
+  "mean_diff": 1.151,
+  "median_diff": 1.096,
+  "cohen_dz": 1.003,
+  "better": 63,
+  "worse": 12
+ },
+ "later_town_plots_florence_targets_florence_vs_split": {
+  "style": "later_town",
+  "own": "florence",
+  "other": "split",
+  "n": 75,
+  "p": 7.588330913048525e-14,
+  "rank_biserial": 0.994,
+  "mean_diff": 0.65,
+  "median_diff": 0.67,
+  "cohen_dz": 1.938,
+  "better": 73,
+  "worse": 2
+ },
+ "later_town_plots_split_targets_split_vs_barcelona": {
+  "style": "later_town",
+  "own": "split",
+  "other": "barcelona",
+  "n": 87,
+  "p": 1.774310479658164e-12,
+  "rank_biserial": 0.87,
+  "mean_diff": 0.822,
+  "median_diff": 0.718,
+  "cohen_dz": 1.018,
+  "better": 73,
+  "worse": 14
+ },
+ "later_town_plots_split_targets_split_vs_florence": {
+  "style": "later_town",
+  "own": "split",
+  "other": "florence",
+  "n": 87,
+  "p": 9.529746261881617e-05,
+  "rank_biserial": 0.482,
+  "mean_diff": 0.158,
+  "median_diff": 0.178,
+  "cohen_dz": 0.381,
+  "better": 64,
+  "worse": 23
+ }
+}

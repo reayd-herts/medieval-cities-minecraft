@@ -1,0 +1,241 @@
+{
+ "city": "florence",
+ "style": "later_town",
+ "panel": "v2",
+ "bpm": 2,
+ "train": [
+  [
+   "m1024_06",
+   0
+  ],
+  [
+   "m1024_06",
+   1
+  ],
+  [
+   "m1024_06",
+   2
+  ],
+  [
+   "m1024_08",
+   0
+  ],
+  [
+   "m1024_08",
+   1
+  ],
+  [
+   "m1024_08",
+   2
+  ]
+ ],
+ "search": {
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "generations": 20,
+  "pop": 12
+ },
+ "plots": {
+  "n": 75,
+  "p": 5.2803729173201584e-14,
+  "rank_biserial": 1.0,
+  "mean_diff": 3.094,
+  "median_diff": 3.137,
+  "cohen_dz": 2.318,
+  "better": 75,
+  "worse": 0
+ },
+ "maps": {
+  "n": 25,
+  "p": 5.960464477539063e-08,
+  "rank_biserial": 1.0,
+  "mean_diff": 3.094,
+  "median_diff": 3.437,
+  "cohen_dz": 3.637,
+  "better": 25,
+  "worse": 0
+ },
+ "start_mean": 2.606,
+ "evolved_mean": 5.7,
+ "judges": {
+  "proportion": {
+   "n": 75,
+   "p": 5.210846787586046e-14,
+   "rank_biserial": 1.0,
+   "mean_diff": 0.739,
+   "median_diff": 0.763,
+   "cohen_dz": 5.299,
+   "better": 75,
+   "worse": 0,
+   "start_mean": 6.7,
+   "evolved_mean": 7.438
+  },
+  "rhythm": {
+   "n": 75,
+   "p": 5.129262895858561e-14,
+   "rank_biserial": 1.0,
+   "mean_diff": 5.044,
+   "median_diff": 5.097,
+   "cohen_dz": 6.086,
+   "better": 75,
+   "worse": 0,
+   "start_mean": 3.949,
+   "evolved_mean": 8.993
+  },
+  "features": {
+   "n": 75,
+   "p": 5.257102141472106e-14,
+   "rank_biserial": 1.0,
+   "mean_diff": 2.424,
+   "median_diff": 2.437,
+   "cohen_dz": 2.532,
+   "better": 75,
+   "worse": 0,
+   "start_mean": 6.886,
+   "evolved_mean": 9.31
+  },
+  "light": {
+   "n": 75,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 0.0,
+   "evolved_mean": 0.0
+  },
+  "door": {
+   "n": 75,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "mean_diff": 0.0,
+   "median_diff": 0.0,
+   "cohen_dz": null,
+   "better": 0,
+   "worse": 0,
+   "start_mean": 10.0,
+   "evolved_mean": 10.0
+  },
+  "walk": {
+   "n": 75,
+   "p": 0.046982670148165255,
+   "rank_biserial": -0.348,
+   "mean_diff": -0.027,
+   "median_diff": 0.0,
+   "cohen_dz": -0.151,
+   "better": 10,
+   "worse": 33,
+   "start_mean": 9.942,
+   "evolved_mean": 9.915
+  },
+  "earth": {
+   "n": 75,
+   "p": 1.469505486238067e-11,
+   "rank_biserial": 0.916,
+   "mean_diff": 2.262,
+   "median_diff": 2.19,
+   "cohen_dz": 1.108,
+   "better": 62,
+   "worse": 10,
+   "start_mean": 5.732,
+   "evolved_mean": 7.994
+  },
+  "colour": {
+   "n": 75,
+   "p": 5.252881364423256e-14,
+   "rank_biserial": 1.0,
+   "mean_diff": 0.571,
+   "median_diff": 0.57,
+   "cohen_dz": 19.595,
+   "better": 75,
+   "worse": 0,
+   "start_mean": 7.847,
+   "evolved_mean": 8.418
+  },
+  "detail": {
+   "n": 75,
+   "p": 5.497518379504084e-14,
+   "rank_biserial": 0.999,
+   "mean_diff": 6.952,
+   "median_diff": 7.19,
+   "cohen_dz": 6.244,
+   "better": 74,
+   "worse": 1,
+   "start_mean": 2.011,
+   "evolved_mean": 8.964
+  }
+ },
+ "genomes": {
+  "0": {
+   "balcony": 0.0,
+   "bay": 7,
+   "door_arch": "round",
+   "floors": 5,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 13,
+   "lamp_every": 5,
+   "long_balcony": false,
+   "material": 0,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 6,
+   "shop": false,
+   "shutters": true,
+   "storey": 8,
+   "string_course": false,
+   "trim": 1,
+   "window": "tall",
+   "window_skip": 0.0
+  },
+  "1": {
+   "balcony": 0.0,
+   "bay": 7,
+   "door_arch": "none",
+   "floors": 3,
+   "foundation": "plinth",
+   "frames": false,
+   "ground_floor": 13,
+   "lamp_every": 12,
+   "long_balcony": false,
+   "material": 2,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 8,
+   "shop": true,
+   "shutters": true,
+   "storey": 8,
+   "string_course": true,
+   "trim": 1,
+   "window": "tall",
+   "window_skip": 0.01
+  },
+  "2": {
+   "balcony": 0.0,
+   "bay": 8,
+   "door_arch": "round",
+   "floors": 4,
+   "foundation": "plinth",
+   "frames": true,
+   "ground_floor": 11,
+   "lamp_every": 12,
+   "long_balcony": false,
+   "material": 2,
+   "plot_levels": 3,
+   "roof_edge": "plain",
+   "roof_steps": 5,
+   "shop": false,
+   "shutters": true,
+   "storey": 9,
+   "string_course": false,
+   "trim": 0,
+   "window": "small",
+   "window_skip": 0.0
+  }
+ }
+}

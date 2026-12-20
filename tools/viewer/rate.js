@@ -61,7 +61,9 @@ const types = [...new Set(items.map((it) => it.type))];
 const plural = (t) => ({ house: 'Houses', city: 'City centres', wall: 'Walls and gates', street: 'Streets',
   church: 'Churches', square: 'Squares', bridge: 'Bridges', aqueduct: 'Aqueduct',
   old_house: 'Houses inside the Roman wall', later_house: 'Houses outside the Roman wall', roman: 'Roman remains',
-  palace: 'Palaces', old_street: 'Streets inside the Roman wall', later_street: 'Streets outside the Roman wall' }[t] || t);
+  palace: 'Palaces', old_street: 'Streets inside the Roman wall', later_street: 'Streets outside the Roman wall',
+  old_house_2x: 'Houses inside the Roman wall (2 blocks per metre)',
+  later_house_2x: 'Houses outside the Roman wall (2 blocks per metre)' }[t] || t);
 const QS = {
   likeness: ['L', 'Likeness: how much does this look like the Barcelona in the photographs?',
     ['Not at all', 'Very little', 'A little', 'Somewhat', 'Quite a lot', 'Very much', 'Exactly like it']],
