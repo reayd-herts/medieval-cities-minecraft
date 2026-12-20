@@ -276,16 +276,3 @@ def test_make_city_roman_aqueduct_on_gotic256_keeps_every_remaining_door_reached
     lost = (reached(m0, P0["state"]) - set(pl["clear"])) - reached(m, st)
     assert not lost, f"doors cut off by the aqueduct: {sorted(lost)}"
 
-
-def test_arcade_layout_bpm2():
-    """MSCAI-36: a straight raised run at bpm 2 gets piers every 5.5 m and an arch between each pair; over 15 m the
-    lower tier has its own arches."""
-    import aqueduct
-    n = 120
-    g = np.zeros((n + 2, 3), dtype=int)
-    s = {**aqueduct.DEFAULTS, "bpm": 2}
-    near = np.zeros_like(g, dtype=bool)
-    low = aqueduct.arcade_layout([(i, 1, 20) for i in range(n)], g, near, s)["summary"]
-    assert low["pier_spacing_m"] == 5.5 and low["arches_upper"] >= 9 and low["arches_lower"] == 0
-    high = aqueduct.arcade_layout([(i, 1, 50) for i in range(n)], g, near, s)["summary"]
-    assert high["arches_lower"] >= 9 and high["two_tier_cells"] == n

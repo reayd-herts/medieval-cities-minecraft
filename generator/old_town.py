@@ -233,10 +233,11 @@ def replay(P2, P0, P1, pre):
     for k in ("sites", "plaza", "v2_fix", "landmarks", "church", "church_spec"):
         if hasattr(s1, k):
             setattr(st, k, getattr(s1, k))
-    st.precinct = pre & ~st.church & ~st.street
+    masks = np.logical_or.reduce([L["mask"] for L in st.landmarks]) if st.landmarks else np.zeros_like(pre)
+    st.precinct = pre & ~masks & ~st.street        # (st.church holds the precincts too: the aqueduct keeps off them)
     st.square |= st.precinct
-    st.plots[st.church | pre] = 0
-    st.courtyard &= ~(st.church | pre)
+    st.plots[masks | pre] = 0
+    st.courtyard &= ~(masks | pre)
     return P2
 
 
