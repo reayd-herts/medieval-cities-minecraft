@@ -1062,3 +1062,24 @@ below applies at bpm > 1 only; bpm 1 and compact builds and their hashes are unc
   views along the west side of the wall, inside (via sagularis) and outside (ring lane and open ground).
 - **Rating set round5_elements** (`human.py round5-elements`, report `round5-report-elements`): round 4's kinds and
   sampler on the rebuilt Barcelona `m1024_06`, `10` and `12`. Round 4's files and ratings are unchanged.
+- **Before and after** (Barcelona, the maps of round 5; all maps in `results/space_measures_mscai36.md`):
+
+  | map | church gaps, m | wall inside med / min, m | wall outside med / min, m | arches | pier spacing, m | plots | Roman share |
+  |---|---|---|---|---|---|---|---|
+  | m1024_06 before | 0 / 3 / 3 | 18.2 / 0 | 8.6 / 4 | 23 | 6.0 | 1184 | 0.544 |
+  | m1024_06 after | 9.5 / 9.5 / 9.5 | 11.5 / 9 | 22.8 / 16 | 35 (18 + 17) | 5.5 | 1127 | 0.524 |
+  | m1024_10 before | 3 / 3 / 3 | 7.3 / 0 | 8.5 / 4 | 31 | 6.0 | 1085 | 0.615 |
+  | m1024_10 after | 9.5 / 9.5 | 11.5 / 9 | 22.5 / 16 | 36 (23 + 13) | 5.5 | 1058 | 0.514 |
+  | m1024_12 before | 1.1 / 3 | 19.3 / 0 | 8.5 / 4 | 43 | 6.0 | 1170 | 0.566 |
+  | m1024_12 after | 9.5 / 9.5 | 11.5 / 9 | 22.5 / 16 | 118 (65 + 53) | 4.5 | 1061 | 0.517 |
+
+  The "before" arches are MSCAI-34's: piers every 6 m but 0.5 m wide under a flat lintel. Pier spacing is the median
+  distance between consecutive piers, bends included (m1024_12's route has many bends). Plots inside the wall rose
+  (the plots are re-cut round the reserved land instead of removed after), the Roman share is still about one half.
+- **Tests** (`tests/test_open_space.py`): fast, the arcade layout (piers at most 6 m apart, arches, two tiers above
+  15 m) and the round arch profile; slow, Barcelona `m1024_06` laid out at bpm 2: pier spacing, arches, two tiers
+  wherever the channel is over 15 m, no plot in the aqueduct's strip; each church's gap to the nearest plot at least
+  the margin; every precinct level (largest step 1 block); no plot within the intervallum or the pomerium.
+- **Limits.** Plans are checked at plot level (plots are where houses are built); in the built 06 the nearest house
+  block is 8.0–8.7 m from a church (cornices and balconies). The bridges (rated 2.5) are unchanged. The wall-outside
+  view on hilly maps can stand in a cutting beside a tower.
