@@ -1,0 +1,753 @@
+{
+ "note": "MSCAI-36 plan-level measures at bpm 2; before = MSCAI-34 code (81a00b0), after = the rebuilt exports",
+ "before": [
+  {
+   "city": "split",
+   "map": "m1024_01",
+   "plots": 1617,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 15.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 129,
+   "roman_share": 0.55,
+   "aqueduct": {
+    "arches": 35,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 10
+   }
+  },
+  {
+   "city": "split",
+   "map": "m1024_06",
+   "plots": 1784,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 13.5,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 115,
+   "roman_share": 0.435,
+   "aqueduct": {
+    "arches": 20,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 16
+   }
+  },
+  {
+   "city": "split",
+   "map": "m1024_07",
+   "plots": 1736,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 19.3,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 99,
+   "roman_share": 0.505,
+   "aqueduct": {
+    "arches": 27,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 2
+   }
+  },
+  {
+   "city": "split",
+   "map": "m1024_10",
+   "plots": 1621,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 28.2,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 80,
+   "roman_share": 0.362,
+   "aqueduct": {
+    "arches": 24,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 11
+   }
+  },
+  {
+   "city": "split",
+   "map": "m1024_11",
+   "plots": 1853,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 24.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 113,
+   "roman_share": 0.602,
+   "aqueduct": {
+    "arches": 20,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 6
+   }
+  },
+  {
+   "city": "split",
+   "map": "m1024_12",
+   "plots": 1889,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 0.0
+    }
+   ],
+   "wall_inside_median_m": 3.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.0,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 155,
+   "roman_share": 0.639,
+   "aqueduct": {
+    "arches": 26,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 12
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_01",
+   "plots": 1206,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 26.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 54,
+   "roman_share": 0.5,
+   "aqueduct": {
+    "arches": 27,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 13
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_06",
+   "plots": 1250,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 13.6,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 138,
+   "roman_share": 0.435,
+   "aqueduct": {
+    "arches": 21,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 7
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_07",
+   "plots": 1210,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 24.5,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 51,
+   "roman_share": 0.588,
+   "aqueduct": {
+    "arches": 19,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 11
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_10",
+   "plots": 974,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 25.1,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 208,
+   "roman_share": 0.452,
+   "aqueduct": {
+    "arches": 12,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 4
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_11",
+   "plots": 1050,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 0.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 8.1,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 400,
+   "roman_share": 0.502,
+   "aqueduct": {
+    "arches": 44,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 19
+   }
+  },
+  {
+   "city": "florence",
+   "map": "m1024_12",
+   "plots": 1196,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 25.7,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 7.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 135,
+   "roman_share": 0.659,
+   "aqueduct": {
+    "arches": 42,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 20
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_08",
+   "plots": 1007,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 0.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 16.5,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 9.2,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 435,
+   "roman_share": 0.607,
+   "aqueduct": {
+    "arches": 49,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 5
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_06",
+   "plots": 1184,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 0.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 18.2,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.6,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 270,
+   "roman_share": 0.544,
+   "aqueduct": {
+    "arches": 23,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 4
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_10",
+   "plots": 1085,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 7.3,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 343,
+   "roman_share": 0.615,
+   "aqueduct": {
+    "arches": 31,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 6
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_12",
+   "plots": 1170,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 1.1
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 19.3,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 320,
+   "roman_share": 0.566,
+   "aqueduct": {
+    "arches": 43,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 7
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_01",
+   "plots": 1120,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 5.6,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 166,
+   "roman_share": 0.645,
+   "aqueduct": {
+    "arches": 23,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 2
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_07",
+   "plots": 1146,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 0.0
+    }
+   ],
+   "wall_inside_median_m": 4.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 263,
+   "roman_share": 0.521,
+   "aqueduct": {
+    "arches": 13,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 10
+   }
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_11",
+   "plots": 1230,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 3.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 0.0
+    },
+    {
+     "kind": "church",
+     "gap_m": 3.0
+    }
+   ],
+   "wall_inside_median_m": 12.0,
+   "wall_inside_min_m": 0.0,
+   "wall_outside_median_m": 8.5,
+   "wall_outside_min_m": 4.0,
+   "plots_inside": 468,
+   "roman_share": 0.487,
+   "aqueduct": {
+    "arches": 24,
+    "pier_spacing_m": 6.0,
+    "plots_removed": 4
+   }
+  }
+ ],
+ "after": [
+  {
+   "city": "florence",
+   "map": "m1024_10",
+   "plots": 924,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 10.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 20.7,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 296,
+   "roman_share": 0.551,
+   "aqueduct": {
+    "arches": 16,
+    "arches_upper": 16,
+    "arches_lower": 0,
+    "pier_spacing_m": 4.5,
+    "two_tier_cells": 0,
+    "plots_removed": 38
+   },
+   "forum_columns": 22,
+   "walk": 0.711,
+   "seconds": 2577
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_06",
+   "plots": 1131,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 11.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 22.7,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 382,
+   "roman_share": 0.529,
+   "aqueduct": {
+    "arches": 41,
+    "arches_upper": 23,
+    "arches_lower": 18,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 226,
+    "plots_removed": 81
+   },
+   "forum_columns": 9,
+   "walk": 0.892,
+   "seconds": 2634
+  },
+  {
+   "city": "florence",
+   "map": "m1024_06",
+   "plots": 1186,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 10.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 19.5,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 178,
+   "roman_share": 0.466,
+   "aqueduct": {
+    "arches": 28,
+    "arches_upper": 19,
+    "arches_lower": 9,
+    "pier_spacing_m": 1.5,
+    "two_tier_cells": 184,
+    "plots_removed": 28
+   },
+   "forum_columns": 0,
+   "walk": 0.72,
+   "seconds": 2070
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_01",
+   "plots": 1035,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 11.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 22.0,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 193,
+   "roman_share": 0.617,
+   "aqueduct": {
+    "arches": 15,
+    "arches_upper": 15,
+    "arches_lower": 0,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 0,
+    "plots_removed": 66
+   },
+   "forum_columns": 3,
+   "walk": 0.88,
+   "seconds": 1621
+  },
+  {
+   "city": "florence",
+   "map": "m1024_01",
+   "plots": 1132,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 11.0
+    }
+   ],
+   "wall_inside_median_m": 10.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 20.2,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 89,
+   "roman_share": 0.539,
+   "aqueduct": {
+    "arches": 23,
+    "arches_upper": 23,
+    "arches_lower": 0,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 0,
+    "plots_removed": 40
+   },
+   "forum_columns": 0,
+   "walk": 0.712,
+   "seconds": 1978
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_12",
+   "plots": 1058,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 11.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 22.6,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 418,
+   "roman_share": 0.524,
+   "aqueduct": {
+    "arches": 132,
+    "arches_upper": 73,
+    "arches_lower": 59,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 656,
+    "plots_removed": 70
+   },
+   "forum_columns": 14,
+   "walk": 0.899,
+   "seconds": 2091
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_10",
+   "plots": 1058,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 11.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 22.5,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 459,
+   "roman_share": 0.514,
+   "aqueduct": {
+    "arches": 36,
+    "arches_upper": 23,
+    "arches_lower": 13,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 126,
+    "plots_removed": 34
+   },
+   "forum_columns": 17,
+   "walk": 0.891,
+   "seconds": 1593
+  },
+  {
+   "city": "barcelona",
+   "map": "m1024_07",
+   "plots": 1070,
+   "churches": [
+    {
+     "kind": "cathedral",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    },
+    {
+     "kind": "church",
+     "gap_m": 9.5
+    }
+   ],
+   "wall_inside_median_m": 11.5,
+   "wall_inside_min_m": 9.0,
+   "wall_outside_median_m": 27.0,
+   "wall_outside_min_m": 16.0,
+   "plots_inside": 318,
+   "roman_share": 0.415,
+   "aqueduct": {
+    "arches": 53,
+    "arches_upper": 37,
+    "arches_lower": 16,
+    "pier_spacing_m": 5.5,
+    "two_tier_cells": 175,
+    "plots_removed": 100
+   },
+   "forum_columns": 4,
+   "walk": 0.894,
+   "seconds": 2586
+  }
+ ]
+}
