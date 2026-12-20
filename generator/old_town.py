@@ -275,7 +275,9 @@ def build(m, st, hs, seed, log, mix=None, bpm=1):
         m.cleared |= L["mask"]
     if bpm > 1:                                       # MSCAI-33: porticoes round the forum
         import roman
-        log["forum_columns"] = roman.forum(m, st, hs, bpm, st.church)
+        pre = getattr(st, "precinct", None)           # MSCAI-36: open where a church precinct meets the forum
+        log["forum_columns"] = roman.forum(m, st, hs, bpm, st.church if pre is None else
+                                           pre | np.logical_or.reduce([L["mask"] for L in st.landmarks]))
 
 
 def front_level(st, hs, x0, z0, sx, sz, d):

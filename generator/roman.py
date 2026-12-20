@@ -339,7 +339,8 @@ def forum(m, st, hs, q, avoid=None):
     every 3 m on its inner edge (5 m high) under an architrave, a lean-to tile roof; open where streets come in."""
     from scipy.ndimage import distance_transform_edt
     from gotic_stats import label
-    lab = label(st.square)[0]
+    pre = getattr(st, "precinct", None)                       # MSCAI-36: a church precinct is not the forum
+    lab = label(st.square if pre is None else st.square & ~pre)[0]
     if not lab[st.forum]:
         return 0
     fm = lab == lab[st.forum]
