@@ -5,22 +5,27 @@ import pytest
 
 
 def test_packs_load():
-    assert citypack.cities() == ["barcelona", "florence", "split"]
+    assert citypack.cities() == ["barcelona", "florence", "london", "split"]     # MSCAI-37: London, held out
+    held = set()
     for c in citypack.cities():
         C = citypack.load(c)
         assert C["name"] == c and len(C["centre"]) == 2 and isinstance(C["build"], dict)
         assert C["outer_wall"] == {"enabled": False}                           # MSCAI-11: Roman first, no outer wall
         # MSCAI-20: the aqueduct serves the Roman town (split's pack is being filled in by another branch)
         assert C["aqueduct"].get("town", "roman") == "roman" and C["aqueduct"].get("source_distance") == 60
-        assert C["held_out"] == (c == "split")
+        if C.get("held_out"):
+            held.add(c)
+    assert held == {"london", "split"}
 
 
-def test_held_out_guard():
-    citypack.load("split")                                  # the final test may read it
+@pytest.mark.parametrize("city", ["split", "london"])
+def test_held_out_guard(city):
+    citypack.load(city)                                     # the final test may read it
+    citypack.load(city, scale="real", bpm=2)
     with pytest.raises(PermissionError):
-        citypack.load("split", for_tuning=True)
+        citypack.load(city, for_tuning=True)
     with pytest.raises(PermissionError):
-        citypack.profile("split", for_tuning=True)
+        citypack.profile(city, for_tuning=True)
     citypack.load("barcelona", for_tuning=True)
 
 

@@ -1,0 +1,405 @@
+{
+ "name": "london",
+ "title": "London: Londinium inside its wall, Kensington outside",
+ "centre": [
+  51.5129,
+  -0.0841
+ ],
+ "centre_source": "site of the Roman forum-basilica (Gracechurch Street / Leadenhall Market), entered by hand; the City window of style_reference/london/scripts/london_measures.py",
+ "roman": true,
+ "layout": {
+  "core": [
+   96,
+   80
+  ],
+  "core_min": 0.5,
+  "forum": [
+   24,
+   18
+  ],
+  "drop": 0.5,
+  "block_t": [
+   3344,
+   8027
+  ],
+  "depth": [
+   14,
+   21
+  ],
+  "frontage": [
+   5,
+   8
+  ],
+  "square_area": [
+   150,
+   700
+  ],
+  "floors": {
+   "1": 0.035,
+   "2": 0.276,
+   "3": 0.377,
+   "4": 0.208,
+   "5": 0.076
+  },
+  "materials": [
+   "clay_white",
+   "clay_white",
+   "clay_orange",
+   "clay_orange",
+   "clay_grey"
+  ],
+  "pitched": 0.3,
+  "derived": "Barcelona constants x ratio of real medians (city_stats.derive, LOG.md D72); not fitted",
+  "targets": {
+   "block_area_median": 2317.0,
+   "footprint_short_median": 9.8,
+   "footprint_long_median": 17.0,
+   "floors_median": 3.0,
+   "square_area_median": 168.0,
+   "street_share": 0.117,
+   "direction_entropy": 3.67
+  },
+  "targets_n": {
+   "buildings": 859,
+   "floors": 793,
+   "blocks": 40,
+   "squares": 3
+  }
+ },
+ "layout_source": "style_reference/london/osm_data/london_profiles.json: city_stats.derive (unchanged) on the Kensington window (600 m round Kensington Square), run by style_reference/london/scripts/london_measures.py with the city_stats TOWNS and STYLE entries added at run time (no generator code changed). The City window inside the Roman wall (600 m round the forum site) was measured as well but measures the modern office City (footprints 19.9 x 31.2 m median, building:levels median 6.0, up to 61), so it is not used for the layout; its derived profile is kept in london_profiles.json (block_t [641, 1538], floors ['3', '4', '5', '6', '7', '8', '9', '10', '11']). Final test only.",
+ "photos": "london/assets",
+ "build": {
+  "wall_h": 6,
+  "tower_h": 8,
+  "tower_round": false,
+  "gate_towers": true,
+  "wall_walk": true
+ },
+ "streets": {
+  "lane_w": [
+   4,
+   5
+  ],
+  "main_w": 7,
+  "grid_w": 5,
+  "gate_w": 5,
+  "ring_w": 4,
+  "link_w": 4,
+  "block_scale": 2.0
+ },
+ "outer_wall": {
+  "enabled": false
+ },
+ "aqueduct": {
+  "source_distance": 60
+ },
+ "_aqueduct": "No Roman aqueduct is attested in the sources read for Londinium (the Londinium article says only that the town had piped water; https://en.wikipedia.org/wiki/Londinium). The block is kept as in every other pack so the held-out test is like for like. To switch it off: set the top-level aqueduct to null and delete real_scale.aqueduct (a null inside real_scale breaks citypack.load).",
+ "held_out": true,
+ "build_source": "Londinium's landward wall, about AD 190-220: Kentish ragstone with bonding courses of red tile, 2.5-3 m thick, up to 6 m high, with a ditch 2 m deep and up to 5 m wide; 21 known bastions, added after the wall was built; towers about 64 m apart on the eastern stretch; gates Ludgate, Newgate, Aldersgate (about AD 350), Cripplegate, Bishopsgate, Aldgate; riverside wall from about AD 280 (London Wall, https://en.wikipedia.org/wiki/London_Wall). Bastion height not found: tower_h 8 is an estimate. 1 block = 1 m",
+ "house_targets": {
+  "source": "by eye from the Kensington photographs: asset 09_facades (44 Kensington Park Gardens, 16 Pembridge Square, 127-134 Queen's Gate, 10-25 Ennismore Gardens, Kensington Court, 3-57 Cadogan Square, 1-8 Collingham Gardens, Edwardes Square), 10_ground_floors and 08_streets; 1 block = 1 m; final test only, not used for tuning",
+  "ground_floor": 4.5,
+  "storey": 3.5,
+  "bay": 3,
+  "balcony_share": 0.25,
+  "long_balcony_share": 0.6,
+  "shop_share": 0.15,
+  "shutter_share": 0.0,
+  "distinct_floors": 0.6,
+  "lit_level": 8,
+  "lamp_spacing_min": 4,
+  "detail_share": 0.6,
+  "arch_share": 0.25,
+  "notes": {
+   "ground_floor": "raised ground floor over a basement area, about 4 to 4.5 m to the first-floor balcony, entered by steps under a columned portico (44 Kensington Park Gardens, 127-134 Queen's Gate, 41-75 Onslow Square, 16 Pembridge Square)",
+   "storey": "first floor (piano nobile) about 4 m with tall French windows; second and third floors about 3.5 m; a slate mansard with dormers or an attic above the cornice (44 Kensington Park Gardens, 3-57 Cadogan Square)",
+   "bay": "windows in strict vertical columns about every 2.5 to 3 m; 44 Kensington Park Gardens: three windows to a house about 7.5 m wide; Cadogan Square and Kensington Court the same rhythm in brick",
+   "balcony_share": "on the stucco terraces the first floor carries a balcony along the whole front (iron at 44 Kensington Park Gardens, balustraded over the porticoes at Queen's Gate and Onslow Square); upper floors rarely; Cadogan Square: iron balconies on some first- and third-floor windows; about 1 window in 4",
+   "long_balcony_share": "a balcony along the whole first floor on most terraces seen (Kensington Park Gardens, Queen's Gate, Onslow Square, Ennismore Gardens, Kensington Court); not on the Pembridge Square villa (balustraded balconies on the bays only), Collingham Gardens, or Edwardes Square (small iron balconies to single first-floor windows)",
+   "shop_share": "the squares and terraces are wholly residential; shopfronts only on Kensington High Street and Kensington Church Street (10_ground_floors 129 and 185-187 Kensington High Street, 08_streets Kensington Church Street); estimate",
+   "shutter_share": "no external shutters on any façade photographed (sash windows)",
+   "distinct_floors": "windows line up in columns, but each floor differs in height and surround: tall first-floor windows with cornices, smaller second floor, segmental top floor, dormers (44 Kensington Park Gardens, Kensington Court)",
+   "detail_share": "heavy stucco mouldings, window surrounds, cornices, porticoes and balustrades on the stucco houses; moulded brick and terracotta (Dutch gables, friezes) on the red-brick blocks (Collingham Gardens, Kensington Court, 12_materials terracotta panel); estimate",
+   "arch_share": "square-headed doors under flat porticoes at Kensington Park Gardens, Queen's Gate and Onslow Square; round-arched porches at Ennismore Gardens and Cadogan Square, arched hoods at Kensington Court; estimate",
+   "floors": "OpenStreetMap building:levels in the Kensington window: median 3 (n = 793; shares {'1': 0.035, '2': 0.276, '3': 0.377, '4': 0.208, '5': 0.076}); the photographed terraces have 4 to 5 storeys above a basement plus a mansard (44 Kensington Park Gardens, Queen's Gate, Cadogan Square). Both kept; the pack's floor shares are the measured ones",
+   "lit_level": "iron lamp posts at the kerb and lanterns over the porches (44 Kensington Park Gardens, Kensington Court); no measurement, kept equal to Barcelona",
+   "lamp_spacing_min": "kept equal to Barcelona"
+  }
+ },
+ "real_scale": {
+  "bpm": 1,
+  "layout": {
+   "core": [
+    360,
+    300
+   ],
+   "core_min": 0.2,
+   "forum": [
+    56,
+    40
+   ],
+   "site_buildable": 0.85,
+   "square_quantiles": [
+    177.9,
+    235.2,
+    296.9,
+    572.5,
+    685.9
+   ],
+   "site_water": 0.02
+  },
+  "streets": {
+   "block_scale": 1.0,
+   "wall_t": 4,
+   "tower_w": 6,
+   "tower_out": 3,
+   "tower_every": 17,
+   "square_rect": true,
+   "straight_bridges": true,
+   "insula": 40
+  },
+  "build": {
+   "wall_h": 10,
+   "tower_h": 18,
+   "wall_style": "real",
+   "gate_towers": true,
+   "wall_walk": true,
+   "flat_squares": true,
+   "bridge_style": "arch"
+  },
+  "aqueduct": {
+   "source_distance": 150,
+   "profile": "grand",
+   "reservoir": true,
+   "arch_spacing": 6
+  },
+  "_source_londinium": "1 block = 1 m. Londinium's wall enclosed about 130 ha (330 acres) and ran about 3.2 km on the landward side, about 5 km with the riverside wall (London Wall, https://en.wikipedia.org/wiki/London_Wall; Londinium, https://en.wikipedia.org/wiki/Londinium; the London Wall article's infobox gives 4.0 km, which disagrees). The surviving fragments named London Wall in OpenStreetMap (barrier/historic=city_wall, style_reference/london/osm_data/city_wall.json; the Tower of London's curtain wall, also tagged, left out) run 1.81 km east-west, from Tower Hill to near Ludgate; the core is the rectangle of that length with the same area: 1810 x 720 (130 ha, 5.1 km round). It is far larger than Barcino (10-12.5 ha) and is shrunk by core_min as for every pack. Forum: the second forum-basilica, 168 x 167 m, about AD 90-120 (Londinium article), so no 2% rule. No insula setting (no source found for a regular Roman street grid in London). Wall 3 m thick, 6 m high, towers every 64 m (London Wall article); tower width and projection as the other packs (estimate). Amphitheatre at Guildhall about 100 x 85 m (not a pack setting). Square areas: the measured quantiles of the City window (highway=pedestrian areas, n = 20); the Kensington window has only 3 such areas (its garden squares are leisure=garden, see the report).",
+  "_source": "MSCAI-37: standard Roman core (Barcelona's), not Londinium's real size, by the student's decision 20 Dec: core, forum, insula, wall (thickness, height), towers (width, projection, spacing, height, square) and gate towers are Barcelona's real_scale values (Barcino; see cities/barcelona/city.json real_scale._source), also the top-level build tower_round (false: square towers as Barcino's; the real_scale section has no tower_round, so the top-level value is the one built). Not copied: Barcelona's paving_mix (paving inside the wall, a style setting, not part of the core). London is a city with a Roman centre and buildings in the style of Kensington, not a replica of London. Replaced values (Londinium, kept in _source_londinium): {\"core\": [1810, 720], \"forum\": [168, 167], \"wall_t\": 3, \"tower_w\": 6, \"tower_out\": 3, \"tower_every\": 64, \"insula\": null, \"wall_h\": 6, \"tower_h\": 8, \"tower_round\": true}. Square areas: as before (the City window's measured quantiles). The rest of the pack (Kensington layout, styles, targets, palettes, aqueduct) is unchanged."
+ },
+ "styles": {
+  "_source": "Held-out city (final test only). old_town = inside the Roman wall: the few pre-1700 London street fronts that survive (Staple Inn, Cloth Fair); later_town = outside the wall: Kensington's 19th-century stucco terraces and red-brick mansion blocks. Targets by eye from the photographs named in each notes entry; palettes by generator/block_colours.py palette london.",
+  "old_town": {
+   "zone": "inside the Roman wall",
+   "photos": "09_facades (Staple Inn, 41-42 Cloth Fair)",
+   "palette_photos": [
+    "09_facades/At_London_2025_936.jpg",
+    "09_facades/1064703_II_Star_41_AND_42_CLOTH_FAIR_EC1_London_20250615_0001.jpg",
+    "09_facades/41_and_42_Cloth_Fair_Farringdon_April_2023.jpg"
+   ],
+   "build": {},
+   "house_targets": {
+    "ground_floor": 3.5,
+    "storey": 3,
+    "bay": 3,
+    "balcony_share": 0.0,
+    "long_balcony_share": 0.0,
+    "shop_share": 0.5,
+    "shutter_share": 0.0,
+    "distinct_floors": 0.4,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.3,
+    "arch_share": 0.4,
+    "floors": [
+     3,
+     4
+    ]
+   },
+   "notes": {
+    "few_survive": "almost nothing built inside the wall before the Great Fire of 1666 survives; the two pre-1700 street fronts used are Staple Inn, High Holborn (timber-framed, 1586; outside the Roman wall) and 41-42 Cloth Fair, Smithfield (1597-1614, the one City house that survived the Great Fire, Grade II*; https://historicengland.org.uk/listing/the-list/list-entry/1064703; just outside the wall by Aldersgate). Roman houses are left to the code as for every city",
+    "ground_floor": "ground floors about 3.5 m: shops at Staple Inn, two round-arched doors at 41-42 Cloth Fair",
+    "storey": "upper storeys about 3 m, each jettied a little over the one below at Staple Inn; about 3 m between the timber oriels at 41-42 Cloth Fair",
+    "bay": "Staple Inn: bands of leaded mullioned windows, a window group about every 3 m; 41-42 Cloth Fair: two oriel bays to a front of about 7 m",
+    "balcony_share": "no balconies on either building",
+    "shop_share": "shops along the whole ground floor of Staple Inn; none at 41-42 Cloth Fair (doors only)",
+    "shutter_share": "no shutters",
+    "distinct_floors": "jettied floors repeat the same window bands; the gabled attic storey differs (Staple Inn)",
+    "detail_share": "close-studded timber framing at Staple Inn; brick with timber oriels and leaded lights at 41-42 Cloth Fair; estimate",
+    "arch_share": "one round-arched gateway at Staple Inn, two round-arched doors at 41-42 Cloth Fair; square shop openings otherwise",
+    "floors": "three storeys and a gabled attic (Staple Inn), three storeys and a slate mansard (41-42 Cloth Fair); estimate",
+    "lit_level": "iron lamp posts at the kerb and lanterns over the porches (44 Kensington Park Gardens, Kensington Court); no measurement, kept equal to Barcelona",
+    "lamp_spacing_min": "kept equal to Barcelona"
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 3 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       39.8,
+       0.0,
+       -7.3
+      ],
+      "share": 0.261,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 7.1
+     },
+     {
+      "lab": [
+       62.0,
+       -0.2,
+       -2.4
+      ],
+      "share": 0.228,
+      "block": [
+       "stone",
+       5
+      ],
+      "lab_distance": 5.6
+     },
+     {
+      "lab": [
+       85.1,
+       -1.1,
+       0.5
+      ],
+      "share": 0.211,
+      "block": [
+       "stone",
+       3
+      ],
+      "lab_distance": 8.9
+     },
+     {
+      "lab": [
+       40.3,
+       5.0,
+       5.2
+      ],
+      "share": 0.201,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 9.0
+     },
+     {
+      "lab": [
+       74.1,
+       2.9,
+       13.5
+      ],
+      "share": 0.099,
+      "block": [
+       "stained_hardened_clay",
+       0
+      ],
+      "lab_distance": 6.2
+     }
+    ]
+   }
+  },
+  "later_town": {
+   "zone": "outside the Roman wall",
+   "photos": "09_facades (Kensington Park Gardens, Pembridge Square, Queen's Gate, Ennismore Gardens, Kensington Court, Cadogan Square, Collingham Gardens, Edwardes Square), 10_ground_floors, 08_streets",
+   "palette_photos": [
+    "09_facades/Joan_Robinson_-_44_Kensington_Park_Gardens_London_W11_2QT_2_.jpg",
+    "10_ground_floors/41_75_Onslow_Square_South_Kensington_London_SW7_3LS.jpg",
+    "12_materials/Decorative_panel_South_Kensington_-_geograph.org.uk_-_4979909.jpg",
+    "09_facades/Embassies_of_Mongolia_Belarus_and_Azerbaijan_Kensington_Court_London_2.jpg"
+   ],
+   "build": {},
+   "house_targets": {
+    "ground_floor": 4.5,
+    "storey": 3.5,
+    "bay": 3,
+    "balcony_share": 0.25,
+    "long_balcony_share": 0.6,
+    "shop_share": 0.15,
+    "shutter_share": 0.0,
+    "distinct_floors": 0.6,
+    "lit_level": 8,
+    "lamp_spacing_min": 4,
+    "detail_share": 0.6,
+    "arch_share": 0.25
+   },
+   "notes": {
+    "ground_floor": "raised ground floor over a basement area, about 4 to 4.5 m to the first-floor balcony, entered by steps under a columned portico (44 Kensington Park Gardens, 127-134 Queen's Gate, 41-75 Onslow Square, 16 Pembridge Square)",
+    "storey": "first floor (piano nobile) about 4 m with tall French windows; second and third floors about 3.5 m; a slate mansard with dormers or an attic above the cornice (44 Kensington Park Gardens, 3-57 Cadogan Square)",
+    "bay": "windows in strict vertical columns about every 2.5 to 3 m; 44 Kensington Park Gardens: three windows to a house about 7.5 m wide; Cadogan Square and Kensington Court the same rhythm in brick",
+    "balcony_share": "on the stucco terraces the first floor carries a balcony along the whole front (iron at 44 Kensington Park Gardens, balustraded over the porticoes at Queen's Gate and Onslow Square); upper floors rarely; Cadogan Square: iron balconies on some first- and third-floor windows; about 1 window in 4",
+    "long_balcony_share": "a balcony along the whole first floor on most terraces seen (Kensington Park Gardens, Queen's Gate, Onslow Square, Ennismore Gardens, Kensington Court); not on the Pembridge Square villa (balustraded balconies on the bays only), Collingham Gardens, or Edwardes Square (small iron balconies to single first-floor windows)",
+    "shop_share": "the squares and terraces are wholly residential; shopfronts only on Kensington High Street and Kensington Church Street (10_ground_floors 129 and 185-187 Kensington High Street, 08_streets Kensington Church Street); estimate",
+    "shutter_share": "no external shutters on any façade photographed (sash windows)",
+    "distinct_floors": "windows line up in columns, but each floor differs in height and surround: tall first-floor windows with cornices, smaller second floor, segmental top floor, dormers (44 Kensington Park Gardens, Kensington Court)",
+    "detail_share": "heavy stucco mouldings, window surrounds, cornices, porticoes and balustrades on the stucco houses; moulded brick and terracotta (Dutch gables, friezes) on the red-brick blocks (Collingham Gardens, Kensington Court, 12_materials terracotta panel); estimate",
+    "arch_share": "square-headed doors under flat porticoes at Kensington Park Gardens, Queen's Gate and Onslow Square; round-arched porches at Ennismore Gardens and Cadogan Square, arched hoods at Kensington Court; estimate",
+    "floors": "OpenStreetMap building:levels in the Kensington window: median 3 (n = 793; shares {'1': 0.035, '2': 0.276, '3': 0.377, '4': 0.208, '5': 0.076}); the photographed terraces have 4 to 5 storeys above a basement plus a mansard (44 Kensington Park Gardens, Queen's Gate, Cadogan Square). Both kept; the pack's floor shares are the measured ones",
+    "lit_level": "iron lamp posts at the kerb and lanterns over the porches (44 Kensington Park Gardens, Kensington Court); no measurement, kept equal to Barcelona",
+    "lamp_spacing_min": "kept equal to Barcelona"
+   },
+   "palette": {
+    "source": "k-means (k = 5) in CIELAB of the façade pixels of 4 photographs (generator/block_colours.py); block = nearest wall block by texture-average Lab",
+    "colours": [
+     {
+      "lab": [
+       42.7,
+       -2.3,
+       -6.6
+      ],
+      "share": 0.217,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 7.5
+     },
+     {
+      "lab": [
+       84.3,
+       -1.2,
+       3.2
+      ],
+      "share": 0.201,
+      "block": [
+       "stone",
+       3
+      ],
+      "lab_distance": 8.9
+     },
+     {
+      "lab": [
+       60.2,
+       -0.3,
+       7.1
+      ],
+      "share": 0.199,
+      "block": [
+       "stone",
+       6
+      ],
+      "lab_distance": 8.2
+     },
+     {
+      "lab": [
+       39.6,
+       0.7,
+       7.6
+      ],
+      "share": 0.197,
+      "block": [
+       "stained_hardened_clay",
+       9
+      ],
+      "lab_distance": 8.6
+     },
+     {
+      "lab": [
+       43.5,
+       18.8,
+       21.6
+      ],
+      "share": 0.187,
+      "block": [
+       "hardened_clay",
+       0
+      ],
+      "lab_distance": 4.4
+     }
+    ]
+   }
+  }
+ }
+}

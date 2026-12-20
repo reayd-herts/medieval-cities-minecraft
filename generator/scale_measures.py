@@ -20,7 +20,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "results" / "real_scale_measures.json"
-CITIES = ("barcelona", "florence", "split")
+CITIES = tuple(sorted(p.parent.name for p in (HERE.parent / "cities").glob("*/city.json")))   # MSCAI-37: every pack
 
 
 def maps():

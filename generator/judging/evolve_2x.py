@@ -22,7 +22,7 @@ the v2 genome; panel v2), moved to bpm 2 without changing the generator or the j
 Writes results/{plots,evolution_seeds,evolution,unseen_plots,unseen_stats}_v2_<style>[_<city>]_2x.{csv,json} and,
 for cross, results/cross_city_2x_<style>.{csv,json} (--one-style) or cross_city_2x.{csv,json}; report: results/
 experiments_2x.{json,md} (the tables between "## Results" and "## Figures" are replaced; the text kept) and figures.
-Split is read with for_tuning=False only in `evolve split` and `cross`.
+Held-out cities (held_out in the pack: Split, London) are read with for_tuning=False (MSCAI-37: from the pack).
 """
 
 import argparse
@@ -55,8 +55,12 @@ CACHE = ROOT / "generator" / "cache" / "plans_2x"
 TRAIN = [(m, s) for m in ("m1024_06", "m1024_08") for s in (0, 1, 2)]
 M1024_TEST = ["m1024_01", "m1024_07", "m1024_10", "m1024_11", "m1024_12"]
 LENGTH_GENES = ("ground_floor", "storey", "bay", "roof_steps")
-CITIES = ("barcelona", "florence", "split")
-HELD_OUT = "split"
+CITIES = tuple(citypack.cities())            # MSCAI-37: every pack (London added), not a fixed list
+
+
+def held_out(city):
+    """MSCAI-37: the pack's held_out flag (Split, London), read from city.json, not a fixed name."""
+    return bool(json.loads((citypack.ROOT / city / "city.json").read_text()).get("held_out"))
 
 
 def test_maps():
@@ -87,7 +91,7 @@ def make_maps():
 
 
 def tune(city):
-    return city != HELD_OUT
+    return not held_out(city)
 
 
 def pack(city):
