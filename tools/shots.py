@@ -174,20 +174,49 @@ def views(e, meta, a):
         m = 3 * q                                      # the arcade is 2.5 m either side of its line; houses 6 m off
         win = [max(0, x0 - m), max(0, z0 - m), min(W, x1 + m) - max(0, x0 - m), min(D, z1 + m) - max(0, z0 - m)]
         out.append(("aqueduct", "the aqueduct's arcade from the ground, square on", {"win": win, "cam": c}))
-    # MSCAI-36: the open strip along the Roman wall, at eye level along the west side, inside (the via sagularis)
-    # and outside (the ring lane before the open ground), between the gates; the first paved column from the wall
+    # MSCAI-36: the open strip along the Roman wall, west side between the gates. Inside: eye level along the via
+    # sagularis (the first paved column from the wall). Outside: 28 m out from the wall's inner face (on the open
+    # strip, about 20 m beyond the wall), 3 m up, looking back along the wall, so the wall, the strip and the first
+    # houses beyond it are in view
     x0, z0, cw, cd = p["core"]
     za, zb = z0 + cd // 8, z0 + 3 * cd // 8
-    for key, cap, xs in (("wall_inside", "the street along the inside of the Roman wall (via sagularis), eye level",
-                          range(x0, x0 + 30 * q)),
-                         ("wall_outside", "the open strip outside the Roman wall, eye level",
-                          range(x0 - 1, max(x0 - 40 * q, 0), -1))):
-        x = next((x for x in xs if pave[x, za] >= 0), None)
-        if x is None:
+    x = next((x for x in range(x0, x0 + 30 * q) if pave[x, za] >= 0), None)
+    if x is not None:
+        x += 2 * q
+        y = int(pave[x, za]) + 1 + int(1.75 * q)
+        out.append(("wall_inside", "the street along the inside of the Roman wall (via sagularis), eye level",
+                    {"win": window([x, x + 1, za, zb], W, D, 60), "cam": [x, y, za, x, y, zb]}))
+    top = S[2]                      # along the open strip outside the wall, 5 m up, 8 m out from the towers' foot,
+    best = None                     # looking along the wall: the wall on one side, the strip, the first houses on the
+    for side in range(4):           # other; the side with the clearest line of sight
+        def at(u, v, side=side):    # u: cells out from the inner face, v: share along the side
+            if side == 0:
+                return int(x0 - u), int(z0 + v * cd)
+            if side == 1:
+                return int(x0 + cw + u), int(z0 + v * cd)
+            if side == 2:
+                return int(x0 + v * cw), int(z0 - u)
+            return int(x0 + v * cw), int(z0 + cd + u)
+        c0 = at(0, 0.15)
+        if not (0 <= c0[0] < W and 0 <= c0[1] < D):
             continue
-        x += 2 * q if key == "wall_inside" else -2 * q
-        y = int(pave[x, za]) + 1 + int(1.75 * q) if pave[x, za] >= 0 else h(x, za) + 1 + int(1.75 * q)
-        out.append((key, cap, {"win": window([x, x + 1, za, zb], W, D, 60), "cam": [x, y, za, x, y, zb]}))
+        u = next((u for u in range(q, 30 * q) if 0 <= at(u, 0.15)[0] < W and 0 <= at(u, 0.15)[1] < D
+                  and top[at(u, 0.15)] <= h(*at(u, 0.15)) + q), None)       # first column clear of wall and towers
+        if u is None:
+            continue
+        cam_xz, tgt_xz = at(u + 8 * q, 0.15), at(u + 3 * q, 0.45)
+        if not all(0 <= c < n for c, n in zip(cam_xz + tgt_xz, (W, D, W, D))):
+            continue
+        y = max(int(top[cam_xz]), h(*cam_xz)) + 1 + 5 * q
+        line = [at(u + (8 - 5 * k / 20) * q, 0.15 + 0.3 * k / 20) for k in range(1, 20)]
+        block = sum(int(top[c]) >= y for c in line)
+        if best is None or block < best[0]:
+            best = (block, [cam_xz[0], y, cam_xz[1], tgt_xz[0], h(*tgt_xz) + 3 * q, tgt_xz[1]])
+    if best:
+        cam = best[1]
+        box = [min(cam[0], cam[3]), max(cam[0], cam[3]), min(cam[2], cam[5]), max(cam[2], cam[5])]
+        out.append(("wall_outside", "along the open strip outside the Roman wall, 5 m up: the wall, the strip, the "
+                    "first houses", {"win": window(box, W, D, 60), "cam": cam}))
     return out
 
 
