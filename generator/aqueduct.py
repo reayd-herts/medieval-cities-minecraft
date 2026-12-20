@@ -285,6 +285,10 @@ def plan(P, settings=None, hs=None, surf=None, busy=None):
         if s["profile"] == "grand":
             path, cost, k = route2d(g, block, soft, street, L["water"], gl_, starts, extra)
             if path is not None:
+                if q > 1:                          # MSCAI-36: staircases into straight runs, so arches can stand
+                    on = np.zeros_like(block)
+                    on[tuple(np.array([c[:2] for c in path]).T)] = True
+                    path = straighten(path, block | (street & ~on))     # cross streets where the route did
                 path = grand_profile(path, g, grow4(st.street), need, s)
         else:
             path, cost, k = search(g, block, soft, street, L["water"], gl_, starts, s, st.street & ~plots, need, extra)
@@ -364,6 +368,46 @@ def route2d(g, block, soft, street, water, goal, starts, extra=None):
                     par[a, b] = (x, z)
                     heapq.heappush(heap, (nc, a, b))
     return None, np.inf, n
+
+
+def ell(a, b, xfirst):
+    """The cells of an L from a to b (exclusive of a): along x then z, or z then x."""
+    (x0, z0), (x1, z1) = a, b
+    sx, sz = (1 if x1 >= x0 else -1), (1 if z1 >= z0 else -1)
+    xs = [(x, z0 if xfirst else z1) for x in range(x0 + sx, x1 + sx, sx)] if x1 != x0 else []
+    zs = [(x1 if xfirst else x0, z) for z in range(z0 + sz, z1 + sz, sz)] if z1 != z0 else []
+    return xs + zs if xfirst else zs + xs
+
+
+def straighten(path, block, most=60):
+    """MSCAI-36: a 4-connected route with staircase stretches (a diagonal on the grid) re-drawn as long straight runs:
+    from each cell the farthest later cell (at most `most` cells on) that an L of unblocked cells reaches, greedily.
+    Keeps the first cell's channel height (grand_profile sets the rest)."""
+    pts = [(x, z) for x, z, _ in path]
+    out, i = [pts[0]], 0
+    while i < len(pts) - 1:
+        best, cells = i + 1, [pts[i + 1]]
+        for j in range(min(len(pts) - 1, i + most), i + 1, -1):
+            for xf in (True, False):
+                c = ell(pts[i], pts[j], xf)
+                if not any(block[p] for p in c):
+                    best, cells = j, c
+                    break
+            if best == j:
+                break
+        out += cells
+        i = best
+    seen, res = set(), []
+    for c in out:                                     # an L may cross the route already drawn: cut the loop
+        if c in seen:
+            k = res.index(c)
+            for d in res[k + 1:]:
+                seen.discard(d)
+            res = res[:k + 1]
+            continue
+        seen.add(c)
+        res.append(c)
+    return [(x, z, path[0][2]) for x, z in res]
 
 
 def grand_profile(path, g, near_street, need, s):

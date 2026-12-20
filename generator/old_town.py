@@ -237,6 +237,10 @@ def replay(P2, P0, P1, pre):
     st.precinct = pre & ~masks & ~st.street & ~st.square   # existing squares (the forum) keep their own label
     # (st.church holds the precincts too: the aqueduct keeps off them)
     st.square |= st.precinct
+    lab, sizes, _ = label(st.street | st.square)    # a precinct piece cut off from the network (by water, the wall
+    keep = lab == int(sizes.argmax()) + 1            # or a landmark) is left as open ground, as plots() does
+    st.precinct &= keep
+    st.square &= keep | ~pre
     st.plots[masks | pre] = 0
     st.courtyard &= ~(masks | pre)
     return P2

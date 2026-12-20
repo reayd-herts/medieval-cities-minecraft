@@ -91,3 +91,22 @@ def test_no_plots_along_the_wall(laid_out):
     assert not (plots & inner & (d_in <= city.INTERVALLUM * Q)).any()
     d_out = distance_transform_edt(~st.walled)              # from the towers' outer face, outside
     assert not (plots & ~st.walled & (d_out <= city.POMERIUM * Q)).any()
+
+
+def test_staircase_route_straightened():
+    """A diagonal route on the grid (a staircase) becomes a few straight runs with the same ends and no repeats; a
+    blocked cell is never used."""
+    p, x, z = [(0, 0, 5)], 0, 0
+    for _ in range(40):
+        x += 1
+        p.append((x, z, 5))
+        z += 1
+        p.append((x, z, 5))
+    block = np.zeros((50, 50), dtype=bool)
+    block[20, 0:15] = True
+    r = aqueduct.straighten(p, block)
+    cells = [(a, b) for a, b, _ in r]
+    assert cells[0] == (0, 0) and cells[-1] == (40, 40) and len(set(cells)) == len(cells)
+    assert all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(cells, cells[1:]))
+    assert not any(block[c] for c in cells)
+    assert len(set(aqueduct.legs(r)[1].tolist())) <= 8
