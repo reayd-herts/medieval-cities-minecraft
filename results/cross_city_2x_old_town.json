@@ -12,6 +12,19 @@
   "better": 57,
   "worse": 30
  },
+ "old_town_plots_barcelona_targets_barcelona_vs_london": {
+  "style": "old_town",
+  "own": "barcelona",
+  "other": "london",
+  "n": 87,
+  "p": 9.839618698814367e-16,
+  "rank_biserial": 0.991,
+  "mean_diff": 0.742,
+  "median_diff": 0.751,
+  "cohen_dz": 1.984,
+  "better": 85,
+  "worse": 2
+ },
  "old_town_plots_barcelona_targets_barcelona_vs_split": {
   "style": "old_town",
   "own": "barcelona",
@@ -38,6 +51,19 @@
   "better": 66,
   "worse": 9
  },
+ "old_town_plots_florence_targets_florence_vs_london": {
+  "style": "old_town",
+  "own": "florence",
+  "other": "london",
+  "n": 75,
+  "p": 7.00218753247165e-14,
+  "rank_biserial": 0.995,
+  "mean_diff": 0.897,
+  "median_diff": 0.881,
+  "cohen_dz": 2.27,
+  "better": 74,
+  "worse": 1
+ },
  "old_town_plots_florence_targets_florence_vs_split": {
   "style": "old_town",
   "own": "florence",
@@ -50,6 +76,45 @@
   "cohen_dz": 1.743,
   "better": 73,
   "worse": 2
+ },
+ "old_town_plots_london_targets_london_vs_barcelona": {
+  "style": "old_town",
+  "own": "london",
+  "other": "barcelona",
+  "n": 87,
+  "p": 6.060441105672324e-16,
+  "rank_biserial": 0.998,
+  "mean_diff": 1.217,
+  "median_diff": 1.119,
+  "cohen_dz": 1.944,
+  "better": 85,
+  "worse": 2
+ },
+ "old_town_plots_london_targets_london_vs_florence": {
+  "style": "old_town",
+  "own": "london",
+  "other": "florence",
+  "n": 87,
+  "p": 6.725620602826001e-16,
+  "rank_biserial": 0.997,
+  "mean_diff": 1.13,
+  "median_diff": 1.128,
+  "cohen_dz": 2.27,
+  "better": 85,
+  "worse": 2
+ },
+ "old_town_plots_london_targets_london_vs_split": {
+  "style": "old_town",
+  "own": "london",
+  "other": "split",
+  "n": 87,
+  "p": 3.855238952125459e-15,
+  "rank_biserial": 0.97,
+  "mean_diff": 0.908,
+  "median_diff": 0.821,
+  "cohen_dz": 1.805,
+  "better": 86,
+  "worse": 1
  },
  "old_town_plots_split_targets_split_vs_barcelona": {
   "style": "old_town",
@@ -76,5 +141,18 @@
   "cohen_dz": 0.742,
   "better": 70,
   "worse": 17
+ },
+ "old_town_plots_split_targets_split_vs_london": {
+  "style": "old_town",
+  "own": "split",
+  "other": "london",
+  "n": 87,
+  "p": 8.541137847069989e-14,
+  "rank_biserial": 0.921,
+  "mean_diff": 0.402,
+  "median_diff": 0.389,
+  "cohen_dz": 1.253,
+  "better": 75,
+  "worse": 12
  }
 }
