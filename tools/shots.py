@@ -165,6 +165,27 @@ def views(e, meta, a):
         box = [min(cam[0], cam[3]), max(cam[0], cam[3]), min(cam[2], cam[5]), max(cam[2], cam[5])]
         out.append(("gate", "a gate of the Roman wall from the road outside, looking in through the arch",
                     {"win": window(box, W, D, 60), "cam": [round(v) for v in cam]}))
+    aq = e.get("aqueduct_info") or {}
+    if aq.get("view"):                           # MSCAI-36: the arcade square on, from the ground
+        c = list(aq["view"])
+        c[1] -= yo
+        c[4] -= yo
+        out.append(("aqueduct", "the aqueduct's arcade from the ground, square on",
+                    {"win": window(aq["view_box"], W, D, 20), "cam": c}))
+    # MSCAI-36: the open strip along the Roman wall, at eye level along the west side, inside (the via sagularis)
+    # and outside (the ring lane before the open ground), between the gates; the first paved column from the wall
+    x0, z0, cw, cd = p["core"]
+    za, zb = z0 + cd // 8, z0 + 3 * cd // 8
+    for key, cap, xs in (("wall_inside", "the street along the inside of the Roman wall (via sagularis), eye level",
+                          range(x0, x0 + 30 * q)),
+                         ("wall_outside", "the open strip outside the Roman wall, eye level",
+                          range(x0 - 1, max(x0 - 40 * q, 0), -1))):
+        x = next((x for x in xs if pave[x, za] >= 0), None)
+        if x is None:
+            continue
+        x += 2 * q if key == "wall_inside" else -2 * q
+        y = int(pave[x, za]) + 1 + int(1.75 * q) if pave[x, za] >= 0 else h(x, za) + 1 + int(1.75 * q)
+        out.append((key, cap, {"win": window([x, x + 1, za, zb], W, D, 60), "cam": [x, y, za, x, y, zb]}))
     return out
 
 

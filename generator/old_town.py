@@ -93,7 +93,9 @@ def church_site(st, kw, inside, limit=CANDIDATES, bpm=1):
     st.church = np.zeros_like(st.street)
     walled = st.walled
     if inside:          # the relaxed tiers may build over lanes inside the wall too (a 40 m insula holds no cathedral)
-        st.walled = np.zeros_like(walled)
+        # MSCAI-36: but not over the via sagularis (landmarks.church crosses only street cells outside st.walled)
+        iv = getattr(st, "intervallum", None)
+        st.walled = np.zeros_like(walled) if iv is None else iv.copy()
     try:
         with dims(**kw):
             LM.church(st, limit=limit)
@@ -150,7 +152,7 @@ def place(P, seed=0, bpm=1):
             break
     taken = np.zeros_like(st.street)
     for o in out:
-        taken |= o["mask"]
+        taken |= o["mask"] | (precinct(st, o, bpm) if bpm > 1 else False)   # MSCAI-36: the temple and palace stand off it
     forum = label(st.square)[0]
     forum = forum == forum[st.forum]
     t = None
@@ -176,11 +178,66 @@ def place(P, seed=0, bpm=1):
         c = church_site(st, {"CHURCH_TIERS": []}, False, limit=4 * CANDIDATES * bpm, bpm=bpm)
         if c is None:
             break
-        taken |= c["mask"]
+        taken |= c["mask"] | (precinct(st, c, bpm) if bpm > 1 else False)
         out.append(c)
     st.landmarks = out
     st.church = taken
     return P
+
+
+MARGIN = 10             # MSCAI-36 (bpm > 1): open ground round a church, m, on every side
+PARVIS = 25             # the paved square in front of its west front, m deep
+
+
+def precinct(st, L, bpm):
+    """MSCAI-36: the open precinct of one church (a landmark of kind cathedral or church): every cell within MARGIN of
+    it and a parvis PARVIS deep in front of it, as wide as the church and its margins, on its side of the Roman wall."""
+    from scipy.ndimage import distance_transform_edt
+    mk = L["mask"]
+    pre = distance_transform_edt(~mk) <= MARGIN * bpm
+    f = (-L["spec"]["d"][0], -L["spec"]["d"][1])                # which way the front faces
+    xs, zs = np.nonzero(mk)
+    m, k = MARGIN * bpm, PARVIS * bpm
+    if f[0]:
+        x0 = xs.min() - k if f[0] < 0 else xs.max() + 1
+        box = (slice(max(x0, 0), max(x0 + k, 0)), slice(max(zs.min() - m, 0), zs.max() + 1 + m))
+    else:
+        z0 = zs.min() - k if f[1] < 0 else zs.max() + 1
+        box = (slice(max(xs.min() - m, 0), xs.max() + 1 + m), slice(max(z0, 0), max(z0 + k, 0)))
+    pre[box] = True
+    return pre & (st.walled if L["kind"] == "cathedral" else ~st.walled) & ~st.L["water"] & ~st.wall & ~st.tower \
+        & ~st.outside
+
+
+def precincts(P, bpm):
+    """MSCAI-36: the precincts of every church of st.landmarks, off the temple and the palace."""
+    st = P["state"]
+    out = np.zeros_like(st.street)
+    other = np.zeros_like(st.street)
+    for L in st.landmarks:
+        if L["kind"] in ("cathedral", "church"):
+            out |= precinct(st, L, bpm)
+        else:
+            other |= L["mask"]
+    return out & ~other
+
+
+def replay(P2, P0, P1, pre):
+    """MSCAI-36: the landmarks of P1 (old_town.place on the plan P0) on P2, the same plan re-cut with the precincts
+    and landmark sites reserved (streets and squares are P0's): the lanes the churches added and the streets they
+    covered are carried over, and the precinct cells not on a street or a landmark become square (paved, level)."""
+    s0, s1, st = P0["state"], P1["state"], P2["state"]
+    for k in ("street", "square"):
+        a, b = getattr(s0, k), getattr(s1, k)
+        setattr(st, k, (getattr(st, k) | (b & ~a)) & ~(a & ~b))
+    for k in ("sites", "plaza", "v2_fix", "landmarks", "church", "church_spec"):
+        if hasattr(s1, k):
+            setattr(st, k, getattr(s1, k))
+    st.precinct = pre & ~st.church & ~st.street
+    st.square |= st.precinct
+    st.plots[st.church | pre] = 0
+    st.courtyard &= ~(st.church | pre)
+    return P2
 
 
 def build(m, st, hs, seed, log, mix=None, bpm=1):

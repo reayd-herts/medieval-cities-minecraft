@@ -39,32 +39,62 @@ from style import build_settings, style_builds
 HERE = Path(__file__).resolve().parent
 
 
-def plan_for(city, name, seed, scale="real", bpm=None):
+def plan_for(city, name, seed, scale="real", bpm=None, reserved=None):
     """city.plan with the pack's layout and street settings, as make_city builds it."""
     return plan(name, seed, citypack.profile(city, scale=scale, bpm=bpm),
-                streets=citypack.load(city, scale=scale, bpm=bpm).get("streets"))
+                streets=citypack.load(city, scale=scale, bpm=bpm).get("streets"), reserved=reserved)
+
+
+def layout(city, name, seed, scale="real", bpm=None):
+    """The plan as built: city.plan, the landmarks (old_town.place) and the aqueduct's route (aqueduct.prepare).
+    MSCAI-36 (bpm > 1, with landmarks): the churches' precincts, the landmark sites and a clear strip along the raised
+    aqueduct are reserved and the plots cut again round them (the same seed: streets and squares are unchanged), so
+    plots move rather than being removed. Returns (P, profile, pack)."""
+    C = citypack.load(city, scale=scale, bpm=bpm)
+    bpm = C["build"].get("bpm", 1)
+    p = citypack.profile(city, scale=scale, bpm=bpm)
+    P = plan_for(city, name, seed, scale, bpm)
+    check_plan(P, p)
+    landmarks = scale == "real" and p.roman and C.get("styles")
+    if landmarks:                                       # MSCAI-29: cathedral, temple, palace, parish churches
+        import old_town
+        P0, P = P, old_town.place(P, seed, bpm)
+    aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
+    hs = None
+    if aqs is not None and aqs["town"] == "roman":
+        from gotic_build import street_heights
+        hs = street_heights(P["state"], (), build_settings({"build": C.get("build")}))
+    if landmarks and bpm > 1:
+        import aqueduct
+        pl = aqueduct.plan(P, aqs, hs) if hs is not None else None
+        st1 = P["state"]
+        pre = old_town.precincts(P, bpm)
+        res = pre | (st1.street & ~P0["state"].street)         # and the lanes the churches added round them
+        for L in st1.landmarks:
+            res |= L["mask"]
+        if pl is not None and pl["route"] is not None:
+            res |= aqueduct.strip(pl, bpm) | pl.get("foot", False)
+            pl["summary"]["plots_removed"] = int(len(np.unique(st1.plots[res & (st1.plots > 0)])))
+        P = old_town.replay(plan_for(city, name, seed, scale, bpm, reserved=res), P0, P, pre)
+        check_plan(P, p)
+        if pl is not None:
+            P["aqueduct_plan"] = pl
+    elif hs is not None:                                # the aqueduct first, then the medieval plots it crosses go
+        import aqueduct
+        P = aqueduct.prepare(P, aqs, hs)
+    return P, p, C
 
 
 def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real", bpm=None):
     """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings.
     bpm (MSCAI-31): blocks per metre at real scale (None: the pack's real_scale "bpm", 1)."""
-    C = citypack.load(city, scale=scale, bpm=bpm)
+    P, p, C = layout(city, name, seed, scale, bpm)
     bpm = C["build"].get("bpm", 1)
     C["build"] = {**(C.get("build") or {}), **{k: v for k, v in (("wall_h", wall_h), ("tower_h", tower_h))
                                                 if v is not None}}
-    p = citypack.profile(city, scale=scale, bpm=bpm)
-    P = plan_for(city, name, seed, scale, bpm)
-    check_plan(P, p)
-    if scale == "real" and p.roman and C.get("styles"):     # MSCAI-29: cathedral, temple, palace, parish churches
-        import old_town
-        P = old_town.place(P, seed, bpm)
     ow = dict(C.get("outer_wall") or {})
     wall = ow if ow.pop("enabled", False) else None
     aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
-    if aqs is not None and aqs["town"] == "roman":      # the aqueduct first, then the medieval plots it crosses go
-        import aqueduct
-        from gotic_build import street_heights
-        P = aqueduct.prepare(P, aqs, street_heights(P["state"], (), build_settings({"build": C.get("build")})))
     styles = style_builds(C) if scale == "real" else None      # MSCAI-29: two design sets, real scale only
     m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs, styles=styles)
     st = P["state"]

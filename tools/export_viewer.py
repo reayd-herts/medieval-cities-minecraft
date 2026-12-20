@@ -364,13 +364,16 @@ def one(city, name, bpm=2, seed=0):
     def extra(P, m, summary, e):
         import citypack
         import real_scale
+        import space_measures
         from style import build_settings
         S = build_settings({"build": citypack.load(city, scale="real", bpm=bpm)["build"]})
         e.update(bpm=bpm, label=f"{bpm}x", core=summary["core"], plots=summary["plots"],
                  landmarks=summary["landmarks"], walk=real_scale.wall_measures(P, m, S),
                  bridges=len(getattr(P["state"], "bridges", [])), aqueduct_info={
                      k: (m.log.get("aqueduct") or {}).get(k) for k in ("length", "arcade_height_median", "source",
-                                                                        "castellum", "fountain")})
+                                                                        "castellum", "fountain", "arcade", "view",
+                                                                        "view_box")})
+        e["space"] = space_measures.of_plan(P, city, name, bpm)   # MSCAI-36: open space, aqueduct arches
         hstyle, roman = m.log.get("house_style", {}), m.log.get("roman", {})   # MSCAI-33: the town inside the wall
         inside = [k for k, v in hstyle.items() if v in ("old_town", "roman")]
         e["old_town"] = {"plots": len(inside), "roman": len(roman),

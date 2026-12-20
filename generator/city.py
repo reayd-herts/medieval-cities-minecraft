@@ -38,6 +38,11 @@ from village import border, dijkstra, path_to_source
 HERE = Path(__file__).resolve().parent
 STEPS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2)   # down to the profile's core_min (compact 0.5, real 0.2)
 GROWTH_EDGE = 12            # with a growth radius, the town keeps this many blocks from the map edge
+# MSCAI-36 (bpm > 1): open space along the Roman wall, in metres. Inside, the intervallum: a paved ring street
+# (the via sagularis) along the inner face; outside, the pomerium: no blocks or plots within POMERIUM of the towers'
+# outer face (the ring lane, then open ground). Reserved before blocks and plots are cut.
+INTERVALLUM = 9
+POMERIUM = 16
 # MSCAI-25: street widths and block size (pack "streets", make_city only). The defaults are gotic's constants,
 # so plan(..., streets=None) is the plan as before, byte for byte (page 5 and the frozen experiment use that).
 STREETS = {"lane_w": LANE_W, "main_w": MAIN_W, "grid_w": GRID_W, "gate_w": GATE_W, "ring_w": RING_W,
@@ -182,6 +187,11 @@ def roman_core(st, rng, p, forum):
                 st.street |= rect(shape, a, z - GRID_W // 2, b - a, GRID_W)
                 st.segs.append(((a, z), (b, z)))
     st.square |= rect(shape, cx - forum[0] // 2, cz - forum[1] // 2, *forum)
+    st.intervallum = np.zeros(shape, dtype=bool)
+    if w.bpm > 1:           # MSCAI-36: the via sagularis round the inside of the wall (joined by cardo and decumanus)
+        v = INTERVALLUM * w.bpm
+        st.intervallum = rect(shape, x0, z0, cw, cd) & ~rect(shape, x0 + v, z0 + v, cw - 2 * v, cd - 2 * v)
+        st.street |= st.intervallum
     lab, _, _ = label(st.street | st.square)
     st.street &= lab == lab[cx, cz]
     st.segs = [sg for sg in st.segs if st.street[(sg[0][0] + sg[1][0]) // 2, (sg[0][1] + sg[1][1]) // 2]]
@@ -206,6 +216,9 @@ def roman_core(st, rng, p, forum):
     r = t + RING_W
     lane = rect(shape, x0 - r, z0 - r, cw + 2 * r, cd + 2 * r) & ~st.walled
     st.street |= lane & ~st.L["water"]
+    if w.bpm > 1:           # MSCAI-36: the pomerium beyond the ring lane stays open ground (no blocks, plots, squares)
+        o = t + POMERIUM * w.bpm
+        st.outside = st.outside | (rect(shape, x0 - o, z0 - o, cw + 2 * o, cd + 2 * o) & ~st.walled & ~st.street)
     for g, _ in st.gates:
         st.street |= stamp(shape, [g], GATE_W) & ~st.wall & ~st.tower
 
@@ -494,6 +507,8 @@ def plots(st, rng, p):
     shape = st.street.shape
     inner = rect(shape, *st.core)
     free = ~st.street & ~st.square & ~st.L["water"] & (~st.walled | inner) & ~st.wall & ~st.tower & ~st.outside
+    if getattr(st, "reserved", None) is not None:      # MSCAI-36: church precincts, landmarks, the aqueduct's strip
+        free &= ~st.reserved
     a2 = st.w.bpm ** 2
     blab, bsizes, _ = label(free)
     reach = np.unique(blab[touching(st.street | st.square) & free])
@@ -553,8 +568,9 @@ def heights(st, rng, p):
     return np.clip(np.rint(f), min(keys), max(keys)).astype(int)
 
 
-def plan(name, seed=0, prof=None, L=None, streets=None):
-    """streets: a pack's "streets" dict over STREETS (make_city); None gives the plan as before."""
+def plan(name, seed=0, prof=None, L=None, streets=None, reserved=None):
+    """streets: a pack's "streets" dict over STREETS (make_city); None gives the plan as before.
+    reserved (MSCAI-36): cells no plot may take (read by plots() only, so streets and squares are the same plan's)."""
     p = prof if prof is not None else profile("barcelona")
     L = L if L is not None else load(name)
     rng = np.random.default_rng(seed)
@@ -562,6 +578,7 @@ def plan(name, seed=0, prof=None, L=None, streets=None):
     st = SimpleNamespace(L=L, street=np.zeros(shape, dtype=bool), square=np.zeros(shape, dtype=bool), segs=[])
     st.w = street_settings(streets)
     st.bridges = []
+    st.reserved = reserved
     st.core, scale = place_core(L, rng, p, st.w.ring_w, st.w.gate_w, st.w)
     forum = tuple(p.forum) if scale == 1 else tuple(max(6, int(round(v * scale))) for v in p.forum)
     st.outside = outside(shape, (st.core[0] + st.core[2] / 2, st.core[1] + st.core[3] / 2), p, seed)
@@ -603,6 +620,8 @@ def check(P, p):
     assert (st.street | st.square)[st.forum], "forum not on the street network"
     if getattr(st, "outside", None) is not None:
         assert not ((st.plots > 0) | st.square)[st.outside].any(), "plot or square beyond the growth limit"
+    if getattr(st, "reserved", None) is not None:
+        assert not (st.plots > 0)[st.reserved].any(), "plot on a reserved cell"
 
 
 def same(a, b):

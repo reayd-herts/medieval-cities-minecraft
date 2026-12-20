@@ -457,6 +457,9 @@ def build(m, P, pl, settings=None, rng=None):
                 else:
                     put(x, sy, z, "water")
                     m.column_air(x, z, sy + 1, sy + 3)
+    if q > 1:                                              # MSCAI-36: the arcade at bpm > 1
+        pl["summary"]["arcade"] = build_arcade(m, P, pl, s, put, stone, near)
+        return written
     piers, since = set(), s["arch_spacing"]
     for i, (x, z, y) in enumerate(path):
         a = y - int(g[x, z])
@@ -489,6 +492,227 @@ def build(m, P, pl, settings=None, rng=None):
                         put(x, y - 3, z, "stone_brick_stairs", STAIRS[d] + 4)
                     break
     return written
+
+
+# MSCAI-36 (bpm > 1): the arcade in metres, after Segovia and the Pont du Gard: piers every PIER_EVERY along each
+# straight run of the route (and at every bend and end), PIER thick, round arches between them; the structure
+# HALF_W either side of the line (3.5 m across), the lower tier one more metre across with piers 1 m thicker; two
+# tiers where the channel stands more than TWO_TIER above the ground, the upper tier UPPER high; a clear STRIP
+# either side of the raised line (no plots) so the arches are seen from the streets.
+PIER_EVERY, PIER, HALF_W, TWO_TIER, UPPER, STRIP = 5.5, 1.5, 1.5, 15, 6.5, 6
+
+
+def legs(path):
+    """Direction (dx, dz) of each cell of a 4-connected path and the index of the straight run it is on."""
+    n = len(path)
+    d = [(path[min(i + 1, n - 1)][0] - path[max(min(i + 1, n - 1) - 1, 0)][0],
+          path[min(i + 1, n - 1)][1] - path[max(min(i + 1, n - 1) - 1, 0)][1]) for i in range(n)]
+    leg = np.cumsum([0] + [int(d[i] != d[i - 1]) for i in range(1, n)])
+    return d, leg
+
+
+def runs_of(flags):
+    """(start, length) of each run of True in a list."""
+    out, a = [], None
+    for i, f in enumerate(list(flags) + [False]):
+        if f and a is None:
+            a = i
+        elif not f and a is not None:
+            out.append((a, i - a))
+            a = None
+    return out
+
+
+def arcade_layout(path, g, near, s):
+    """MSCAI-36: piers and arch openings along the route (bpm > 1). Per cell: "upper"/"lower" opening (start, length)
+    or None for a pier, and whether the cell has two tiers. Openings lie between piers on one straight run; a run is
+    opened only where its crown stands at least 1 m above the ground. Returns {"cells": [...], "summary": {...}}."""
+    q = s["bpm"]
+    n = len(path)
+    P_, T = int(round(PIER_EVERY * q)), int(round(PIER * q))
+    a = np.array([y - g[x, z] for x, z, y in path])
+    two = a > TWO_TIER * q
+    d, leg = legs(path)
+    raised = a >= 1
+    upper, lower = [None] * n, [None] * n
+    piers = []
+    for lg in np.unique(leg):
+        idx = np.flatnonzero(leg == lg)
+        i0, m = int(idx[0]), len(idx)
+        pu = [(k % P_) < T or k >= m - T for k in range(m)]
+        pl_ = [((k + q // 2) % P_) < T + q or k >= m - T - q // 2 for k in range(m)]   # lower piers 1 m thicker
+        piers += [i0 + k for k in range(m) if (k % P_) == 0]
+        for pat, out, tier in ((pu, upper, "upper"), (pl_, lower, "lower")):
+            for b, ln in runs_of([not f for f in pat]):
+                cells = [i0 + k for k in range(b, b + ln)]
+                if not all(raised[c] for c in cells) or (tier == "lower" and not any(two[c] for c in cells)):
+                    continue
+                for c in cells:
+                    out[c] = (i0 + b, ln)
+    yv = np.array([y for _, _, y in path])
+    arches = {"upper": set(), "lower": set()}
+    for tier, out in (("upper", upper), ("lower", lower)):
+        for c in range(n):
+            if out[c] is None:
+                continue
+            b, ln = out[c]
+            if tier == "upper" and two[c]:
+                top = yv[c] - 3
+                floor = yv[c] - int(UPPER * q)
+            elif tier == "upper":
+                top, floor = yv[c] - 3, g[path[c][0], path[c][1]]
+            else:
+                top, floor = yv[c] - int(UPPER * q) - 2, g[path[c][0], path[c][1]]
+            if c == b + ln // 2 and top - floor >= 2 * q:
+                arches[tier].add(b)
+    sp = np.diff(sorted(piers))
+    summary = {"arches": len(arches["upper"]) + len(arches["lower"]), "arches_upper": len(arches["upper"]),
+               "arches_lower": len(arches["lower"]),
+               "pier_spacing_m": float(np.median(sp[sp <= P_]) / q) if (sp <= P_).any() else 0.0,
+               "two_tier_cells": int((two & raised).sum())}
+    return {"cells": list(zip(upper, lower, two.tolist())), "dirs": d, "summary": summary}
+
+
+def strip(pl, q):
+    """MSCAI-36: cells within STRIP m of the raised arcade's outer face (reserved from plots before they are cut)."""
+    from scipy.ndimage import distance_transform_edt
+    g = pl["ground"]
+    raised = np.zeros(g.shape, dtype=bool)
+    for x, z, y in pl["route"] or ():
+        raised[x, z] |= y - g[x, z] >= 1
+    if not raised.any():
+        return raised
+    return distance_transform_edt(~raised) <= (STRIP + HALF_W + 1) * q
+
+
+def build_arcade(m, P, pl, s, put, stone, near):
+    """MSCAI-36 (bpm > 1): the raised channel as an arcade (arcade_layout) 3.5 m across: piers and round arches of
+    stone, a ring of smooth-stone voussoirs over each arch with upside-down stairs where the curve steps, the specus
+    on top (water 1.5 m wide between walls, covered with slabs); below it a second, wider tier where the channel
+    stands over TWO_TIER m. A street under the arcade gets a flat-topped opening up to the deck. Cells at or below
+    the ground stay a covered conduit (as before). Returns arcade_layout's summary."""
+    q = s["bpm"]
+    st = P["state"]
+    L = st.L
+    path, g = pl["route"], pl["ground"]
+    W, D = g.shape
+    n = len(path)
+    lay = arcade_layout(path, g, near, s)
+    k1 = int(HALF_W * q)                      # upper tier: 2 k1 + 1 cells across
+    k2 = k1 + q // 2 + 1                      # lower tier
+    w = q // 2                                # the water: 2 w + 1 cells across
+    busy = st.wall | st.tower | getattr(st, "church", np.zeros_like(st.wall)) | (st.plots > 0)
+    base = lambda x, z: int(L["h"][x, z]) + 1 if L["water"][x, z] else int(g[x, z]) + 1  # noqa: E731
+
+    def top(op, i, crown):
+        """Highest open level (float) of opening op = (start, length) at path index i under a crown at `crown`."""
+        b, ln = op
+        r = ln / 2
+        u = abs((i - b) + 0.5 - r) + 0.5             # the column's outer edge: a round curve, not a flat top
+        return crown - r + np.sqrt(max(r * r - u * u, 0.0))
+
+    def ok(c):
+        return 0 <= c[0] < W and 0 <= c[1] < D and not busy[c]
+
+    for i, (x, z, y) in enumerate(path):
+        if y - g[x, z] <= 0:
+            put(x, y - 1, z, "stonebrick", stone())
+            put(x, y, z, "water")
+            put(x, y + 1, z, "stonebrick", 0)          # covered conduit
+            continue
+        up, lo, two = lay["cells"][i]
+        dx, dz = lay["dirs"][i]
+        px, pz = -dz, dx
+        corner = 0 < i < n - 1 and lay["dirs"][i - 1] != lay["dirs"][i]
+        yd = y - int(UPPER * q)                          # top of the lower tier's deck (two tiers)
+        cu, cl = y - 3, yd - 2                           # crowns: highest open level of each tier
+        spans = []                                       # (lowest, highest float, opening, crown)
+        if not corner and up is not None:
+            spans.append(("u", up, cu))
+        if not corner and two and lo is not None:
+            spans.append(("l", lo, cl))
+        for j in range(-k2, k2 + 1):
+            wide = abs(j) > k1
+            if wide and not two:
+                continue
+            hi = yd - 1 if wide else y - 1
+            cols = [(x + px * j + dx * h, z + pz * j + dz * h) for h in (range(-k2, k2 + 1) if corner else (0,))]
+            for c in filter(ok, cols):
+                b0 = base(*c)
+                open_ = []
+                for t_, op, crown in spans:
+                    if t_ == "u" and wide:
+                        continue
+                    lo_ = yd + 1 if (t_ == "u" and two) else b0
+                    open_.append((lo_, top(op, i, crown), op, crown))
+                if near[c]:                              # a street under the arcade: open up to the deck
+                    open_ = [(b0, (cl if (two and wide) else cu), None, None)]
+                for yy in range(b0, hi + 1):
+                    if not any(a <= yy <= t for a, t, _, _ in open_):
+                        put(c[0], yy, c[1], "stonebrick", stone())
+                for a, t, op, crown in open_:            # voussoirs, one metre deep, and the haunch stairs
+                    if op is None or t < a:
+                        continue
+                    tt = int(np.floor(t))
+                    for yy in range(tt + 1, min(tt + q, hi) + 1):
+                        put(c[0], yy, c[1], "double_stone_slab", 0)
+                    b, ln = op
+                    inward = 1 if (i - b) + 0.5 < ln / 2 else -1
+                    if 0 <= i + inward - b < ln and np.floor(top(op, i + inward, crown)) > tt and tt + 1 <= hi:
+                        tall = (-dx * inward, -dz * inward)           # tall side toward the pier
+                        put(c[0], tt + 1, c[1], "stone_brick_stairs", STAIRS[tall] + 4)
+                if two and abs(j) == k2 and not corner:              # a string course along the lower tier's top
+                    put(c[0], yd, c[1], "stone_slab", 0)
+    for i, (x, z, y) in enumerate(path):                         # the specus last: water, walls, cover slabs
+        if y - g[x, z] <= 0:
+            continue
+        dx, dz = lay["dirs"][i]
+        px, pz = -dz, dx
+        for j in range(-k1, k1 + 1):
+            c = (x + px * j, z + pz * j)
+            if not ok(c):
+                continue
+            if abs(j) <= w:
+                put(c[0], y - 1, c[1], "stonebrick", stone())
+                put(c[0], y, c[1], "water")
+                m.column_air(c[0], c[1], y + 1, y + 1)
+                put(c[0], y + 2, c[1], "stone_slab", 0)
+            elif abs(j) == w + 1:
+                if (c[0], y, c[1]) not in m.blocks or m.blocks[(c[0], y, c[1])][0] != "water":
+                    put(c[0], y, c[1], "stonebrick", stone())
+                    put(c[0], y + 1, c[1], "stonebrick", stone())
+                put(c[0], y + 2, c[1], "stone_slab", 0)
+            else:
+                put(c[0], y, c[1], "stone_slab", 0)
+    pl["summary"].update(view(path, g, lay, q, W, D))
+    return lay["summary"]
+
+
+def view(path, g, lay, q, W, D):
+    """MSCAI-36: a camera for the screenshots: square to the middle of the straight run with the most arches, 1.75 m
+    over the ground, far enough back (1.2 times the arcade's height, at least 30 m) to see it whole; the box of the
+    run (drawn with a margin as the window, so houses beyond the strip do not hide it). {} when no run has arches."""
+    _, leg = legs(path)
+    count = {}
+    for i, (up, _, _) in enumerate(lay["cells"]):
+        if up is not None and i == up[0]:
+            count[leg[i]] = count.get(leg[i], 0) + 1
+    if not count:
+        return {}
+    best = max(count, key=count.get)
+    idx = np.flatnonzero(leg == best)
+    i = int(idx[len(idx) // 2])
+    x, z, y = path[i]
+    dx, dz = lay["dirs"][i]
+    h = y - int(g[x, z])
+    R = max(30 * q, int(1.2 * h))
+    for sgn in (1, -1):
+        cx, cz = int(np.clip(x - dz * R * sgn, 0, W - 1)), int(np.clip(z + dx * R * sgn, 0, D - 1))
+        if abs(cx - x) + abs(cz - z) >= R // 2:
+            break
+    xs, zs = [path[k][0] for k in idx], [path[k][1] for k in idx]
+    return {"view": [cx, int(g[cx, cz]) + 1 + int(1.75 * q), cz, int(x), int(g[x, z]) + h // 2, int(z)],
+            "view_box": [min(xs), max(xs) + 1, min(zs), max(zs) + 1]}
 
 
 def outer_wall_busy(m, P):
