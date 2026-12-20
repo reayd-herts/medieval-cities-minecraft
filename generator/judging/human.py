@@ -1074,11 +1074,12 @@ def r4_candidates(name, rng, data=None):
     return out, (meta, a, stage, h, q)
 
 
-def round4_elements(res=RES, pages=PAGES, maps=R4_MAPS, data=None):
+def round4_elements(res=RES, pages=PAGES, maps=R4_MAPS, data=None, set_name="round4_elements"):
     """Blind set "round4_elements" from the 2x builds of Barcelona (their viewer exports): about 6 each of bridges,
     squares, walls and gates, old-town and later-town streets, the aqueduct (raised channel), the cathedral and
     churches, Roman buildings (temple, forum, domus) and city views. The card pictures are drawn in flat colours
-    (block_picture.oblique; textured ones locally with block_picture.py cards round4_elements)."""
+    (block_picture.oblique; textured ones locally with block_picture.py cards round4_elements).
+    set_name "round5_elements" (MSCAI-36): the same kinds and sampler, from the rebuilt exports."""
     from block_picture import export_items, oblique
     rng = np.random.default_rng(SEED + 34)
     cand, built = [], {}
@@ -1089,7 +1090,7 @@ def round4_elements(res=RES, pages=PAGES, maps=R4_MAPS, data=None):
     rows = [{"type": k, "map": n, "seed": 0, "x0": int(x0), "x1": int(x1), "z0": int(z0), "z1": int(z1), "what": w}
             for k, n, x0, x1, z0, z1, w in cand]
     rows = shuffle_ids(rows, rng, "e")
-    out = Path(pages) / "round4_elements"
+    out = Path(pages) / set_name
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*"):
         f.unlink()
@@ -1107,10 +1108,10 @@ def round4_elements(res=RES, pages=PAGES, maps=R4_MAPS, data=None):
         items, _ = export_items(out / f"{r['id']}.json")
         items = [t for t in items if t[1] >= ground - 4 * q]
         oblique(items, scale=max(2, 600 // max(1, m2["W"])), yaw=(-1, -1)).save(out / f"{r['id']}.png", optimize=True)
-    (out / "index.json").write_text(json.dumps({"set": "round4_elements", "city": CITY, "version": version(rows),
+    (out / "index.json").write_text(json.dumps({"set": set_name, "city": CITY, "version": version(rows),
                                                 "items": [{"id": r["id"], "type": r["type"]} for r in sorted(
                                                     rows, key=lambda r: R4_KINDS.index(r["type"]))]}))
-    write(Path(res) / sample_name("round4_elements"), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
+    write(Path(res) / sample_name(set_name), rows, ["id", "type", "map", "seed", "x0", "x1", "z0", "z1",
                                                               "what"])
     print(f"{len(rows)} items -> {out}: " + ", ".join(f"{k} {sum(r['type'] == k for r in rows)}" for k in R4_KINDS))
     return rows
@@ -1159,7 +1160,7 @@ def main(argv=None):
     a.add_argument("cmd", choices=["sample", "fit", "evolve", "feedback", "compare", "sample-elements", "elements",
                                        "photos", "reexport", "round3-houses", "round3-elements",
                                        "round3-report-houses", "round3-report-elements", "round4-elements",
-                                       "round4-report-elements"])
+                                       "round4-report-elements", "round5-elements", "round5-report-elements"])
     a.add_argument("--ratings", help="ratings CSV (id,type,likeness,quality[,best_worst],note); default results/human_ratings_barcelona_<round>.csv")
     a.add_argument("--results", default=str(RES), help="folder for every output (default results/)")
     a.add_argument("--pages", default=str(PAGES), help="folder for the rating page's sets (default tools/viewer/rate/)")
@@ -1177,6 +1178,8 @@ def main(argv=None):
         return round3_elements(res, pages)
     if o.cmd == "round4-elements":
         return round4_elements(res, pages)
+    if o.cmd == "round5-elements":                  # MSCAI-36: round 4's sampler on the rebuilt exports
+        return round4_elements(res, pages, set_name="round5_elements")
     if "-report-" in o.cmd:                         # roundN-report-KIND -> set roundN_KIND
         return round3_report(res, o.cmd.replace("-report-", "_"), o.ratings)
     if o.cmd == "sample":
