@@ -1067,14 +1067,15 @@ below applies at bpm > 1 only; bpm 1 and compact builds and their hashes are unc
   | map | church gaps, m | wall inside med / min, m | wall outside med / min, m | arches | pier spacing, m | plots | Roman share |
   |---|---|---|---|---|---|---|---|
   | m1024_06 before | 0 / 3 / 3 | 18.2 / 0 | 8.6 / 4 | 23 | 6.0 | 1184 | 0.544 |
-  | m1024_06 after | 9.5 / 9.5 / 9.5 | 11.5 / 9 | 22.8 / 16 | 35 (18 + 17) | 5.5 | 1127 | 0.524 |
+  | m1024_06 after | 9.5 / 9.5 / 9.5 | 11.5 / 9 | 22.7 / 16 | 41 (23 + 18) | 5.5 | 1131 | 0.529 |
   | m1024_10 before | 3 / 3 / 3 | 7.3 / 0 | 8.5 / 4 | 31 | 6.0 | 1085 | 0.615 |
   | m1024_10 after | 9.5 / 9.5 | 11.5 / 9 | 22.5 / 16 | 36 (23 + 13) | 5.5 | 1058 | 0.514 |
   | m1024_12 before | 1.1 / 3 | 19.3 / 0 | 8.5 / 4 | 43 | 6.0 | 1170 | 0.566 |
-  | m1024_12 after | 9.5 / 9.5 | 11.5 / 9 | 22.5 / 16 | 118 (65 + 53) | 4.5 | 1061 | 0.517 |
+  | m1024_12 after | 9.5 / 9.5 | 11.5 / 9 | 22.6 / 16 | 132 (73 + 59) | 5.5 | 1058 | 0.524 |
 
   The "before" arches are MSCAI-34's: piers every 6 m but 0.5 m wide under a flat lintel. Pier spacing is the median
-  distance between consecutive piers, bends included (m1024_12's route has many bends). Plots inside the wall rose
+  distance between consecutive piers, bends included. At bpm 2 the route is first straightened into long runs
+  (`aqueduct.straighten`): a staircase route on the grid leaves no straight run for an arch. Plots inside the wall rose
   (the plots are re-cut round the reserved land instead of removed after), the Roman share is still about one half.
 - **Tests** (`tests/test_open_space.py`): fast, the arcade layout (piers at most 6 m apart, arches, two tiers above
   15 m) and the round arch profile; slow, Barcelona `m1024_06` laid out at bpm 2: pier spacing, arches, two tiers
@@ -1082,4 +1083,5 @@ below applies at bpm > 1 only; bpm 1 and compact builds and their hashes are unc
   the margin; every precinct level (largest step 1 block); no plot within the intervallum or the pomerium.
 - **Limits.** Plans are checked at plot level (plots are where houses are built); in the built 06 the nearest house
   block is 8.0–8.7 m from a church (cornices and balconies). The bridges (rated 2.5) are unchanged. The wall-outside
-  view on hilly maps can stand in a cutting beside a tower.
+  view stands on the open strip 8 m out from the towers, 5 m up, looking along the wall. A precinct piece cut off
+  from the street network (by water, the wall or a landmark) is left as open ground.
