@@ -1,0 +1,139 @@
+{
+ "set": "round4_elements",
+ "n": 54,
+ "types": {
+  "aqueduct": {
+   "all": {
+    "likeness": {
+     "median": 2.0,
+     "mean": 2.0
+    },
+    "quality": {
+     "median": 2.0,
+     "mean": 2.0
+    },
+    "n": 6
+   },
+   "notes": [
+    "e01: Needs to have more arches",
+    "e06: more arches",
+    "e12: more arches"
+   ]
+  },
+  "bridge": {
+   "all": {
+    "likeness": {
+     "median": 2.5,
+     "mean": 2.17
+    },
+    "quality": {
+     "median": 2.5,
+     "mean": 2.17
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "church": {
+   "all": {
+    "likeness": {
+     "median": 4.0,
+     "mean": 4.0
+    },
+    "quality": {
+     "median": 4.0,
+     "mean": 4.0
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "city": {
+   "all": {
+    "likeness": {
+     "median": 4.0,
+     "mean": 4.0
+    },
+    "quality": {
+     "median": 4.0,
+     "mean": 4.0
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "later_street": {
+   "all": {
+    "likeness": {
+     "median": 6.0,
+     "mean": 5.17
+    },
+    "quality": {
+     "median": 6.0,
+     "mean": 5.17
+    },
+    "n": 6
+   },
+   "notes": [
+    "e15: there woun't be building so close to a church, they usually have more space beside them"
+   ]
+  },
+  "old_street": {
+   "all": {
+    "likeness": {
+     "median": 6.0,
+     "mean": 5.33
+    },
+    "quality": {
+     "median": 6.0,
+     "mean": 5.33
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "roman": {
+   "all": {
+    "likeness": {
+     "median": 6.0,
+     "mean": 6.0
+    },
+    "quality": {
+     "median": 6.0,
+     "mean": 6.0
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "square": {
+   "all": {
+    "likeness": {
+     "median": 6.0,
+     "mean": 6.0
+    },
+    "quality": {
+     "median": 6.0,
+     "mean": 6.0
+    },
+    "n": 6
+   },
+   "notes": []
+  },
+  "wall": {
+   "all": {
+    "likeness": {
+     "median": 4.5,
+     "mean": 4.5
+    },
+    "quality": {
+     "median": 4.5,
+     "mean": 4.5
+    },
+    "n": 6
+   },
+   "notes": []
+  }
+ },
+ "overall_notes": "# Overall notes, Barcelona, set round4_elements\n\n## aqueduct\n\nMore arches\n\n## church\n\nLook great, but there should be some more space around the church. They should have some flat land around them.\n\n## city\n\nLooks good but there should be some space between the walls and the buildings. In real life buildsing are not built right up against the walls."
+}
