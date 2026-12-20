@@ -234,7 +234,8 @@ def replay(P2, P0, P1, pre):
         if hasattr(s1, k):
             setattr(st, k, getattr(s1, k))
     masks = np.logical_or.reduce([L["mask"] for L in st.landmarks]) if st.landmarks else np.zeros_like(pre)
-    st.precinct = pre & ~masks & ~st.street        # (st.church holds the precincts too: the aqueduct keeps off them)
+    st.precinct = pre & ~masks & ~st.street & ~st.square   # existing squares (the forum) keep their own label
+    # (st.church holds the precincts too: the aqueduct keeps off them)
     st.square |= st.precinct
     st.plots[masks | pre] = 0
     st.courtyard &= ~(masks | pre)
