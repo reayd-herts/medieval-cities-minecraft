@@ -12,9 +12,10 @@ A genome met again (an elite carried over) reuses its file. index.json holds, pe
 the shown house's own scores on its plot, the genome and the file name.
 
 Plans come from evolve_2x.plan (cache generator/cache/plans_2x/, planned when missing: about 4 GB and 2-5 minutes
-each; --verify needs the six training plans of each city). The plans must be the ones the search ran on: the
-planner changed after the committed searches, and a plan made now has other plots (checked on barcelona m1024_06
-seed 0), so a set whose first plot differs from the record is skipped and reported (its earlier index entry kept).
+each; --verify needs the six training plans of each city). The plans must be the ones the search ran on. The
+committed searches ran on plans cached before the MSCAI-36 planner changes were merged; a plan made now is the same
+in every run but has other plots (barcelona m1024_06 seed 0: first training plot 621, recorded 716), so a set whose
+first plot differs from the record is skipped and reported (its earlier index entry kept).
 """
 
 import argparse
