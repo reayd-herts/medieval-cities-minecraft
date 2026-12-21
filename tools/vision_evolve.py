@@ -195,6 +195,73 @@ class ClaudeJudge:
                     "suggestion": ""}
 
 
+class CodeJudge:
+    """The same judge through Claude Code with the student's subscription (CLAUDE_CODE_OAUTH_TOKEN, from
+    `claude setup-token`): the photographs and the house's pictures are written to a folder and `claude -p` reads them
+    with its Read tool, then answers with the same structured verdict (--json-schema). Untested beyond a local call:
+    image input in print mode is not documented. ANTHROPIC_API_KEY is removed from its environment, so the
+    subscription is used."""
+
+    name = "claude-code"
+
+    def __init__(self, photos, max_calls=80, model="opus", work=None):
+        import shutil
+        import tempfile
+        self.claude = shutil.which("claude")
+        if not self.claude:
+            raise SystemExit("claude (Claude Code) is not installed: npm install -g @anthropic-ai/claude-code")
+        self.max_calls, self.calls, self.model = max_calls, 0, model
+        self.dir = Path(work or tempfile.mkdtemp(prefix="vision_judge_"))
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.photos = []
+        for i, (p, data) in enumerate(photos, 1):
+            (self.dir / f"photo_{i}.jpg").write_bytes(data)
+            self.photos.append((f"photo_{i}.jpg", p["caption"]))
+
+    def prompt(self):
+        lines = [INTRO, ""] + [f"- {f}: {c}." for f, c in self.photos]
+        return "\n".join(lines + ["", HOUSE, "- house_front.png: the front elevation.",
+                                   "- house_view.png: the view from above at an angle.", "",
+                                   "Open all six images in this folder with the Read tool before you answer. " + ASK])
+
+    def __call__(self, front_png, view_png):
+        import os
+        import subprocess
+        if self.calls >= self.max_calls:
+            raise CallCap(self.max_calls)
+        self.calls += 1
+        (self.dir / "house_front.png").write_bytes(front_png)
+        (self.dir / "house_view.png").write_bytes(view_png)
+        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+        cmd = [self.claude, "-p", self.prompt(), "--model", self.model, "--output-format", "json",
+               "--json-schema", json.dumps(VERDICT), "--system-prompt", SYSTEM, "--allowedTools", "Read",
+               "--max-turns", "12", "--strict-mcp-config", "--setting-sources", ""]
+        try:
+            r = subprocess.run(cmd, cwd=self.dir, env=env, capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError("claude -p took over 10 minutes") from e
+        try:
+            d = json.loads(r.stdout)
+        except ValueError as e:
+            raise RuntimeError(f"claude -p failed (exit {r.returncode}): {(r.stderr or r.stdout)[-500:]}") from e
+        u = d.get("usage") or {}
+        tokens = {"input": u.get("input_tokens", 0), "output": u.get("output_tokens", 0),
+                  "cache_write": u.get("cache_creation_input_tokens", 0),
+                  "cache_read": u.get("cache_read_input_tokens", 0)}
+        out = {"tokens": tokens, "model": f"claude-code:{self.model}", "request_id": d.get("session_id", "")}
+        if d.get("is_error"):
+            msg = str(d.get("result") or d.get("subtype"))
+            if any(w in msg.lower() for w in ("limit", "auth", "login", "credit")):
+                raise RuntimeError(f"Claude Code: {msg[:300]}")
+            return {**out, "score": None, "reason": f"no verdict ({msg[:200]})", "suggestion": ""}
+        v = d.get("structured_output")
+        try:
+            return {**out, "score": round(min(max(float(v["score"]), 0.0), 10.0), 2), "reason": str(v["reason"]),
+                    "suggestion": str(v["suggestion"])}
+        except (TypeError, ValueError, KeyError):
+            return {**out, "score": None, "reason": "no verdict (no structured answer)", "suggestion": ""}
+
+
 class FakeJudge:
     """Dry run: no network. A smooth made-up preference (balconies near 0.6, storeys near 3.5 m) plus noise, so
     the loop, the files and the page can be checked; it never looks at the pictures."""
@@ -377,20 +444,24 @@ def main(argv=None):
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--max-calls", type=int, default=80, help="hard cap on API calls (noise check included)")
     a.add_argument("--dry-run", action="store_true", help="fake judge, no network")
+    a.add_argument("--judge", choices=["api", "claude-code"], default="api",
+                   help="api: Anthropic API (ANTHROPIC_API_KEY); claude-code: claude -p with the subscription token")
     a.add_argument("--out", help="results folder (default results/vision_run_<date>)")
     o = a.parse_args(argv)
     day = datetime.date.today().isoformat()
     out = Path(o.out) if o.out else ROOT / "results" / f"vision_{'dry_run' if o.dry_run else 'run'}_{day}"
     out.mkdir(parents=True, exist_ok=True)
     photos = reference_photos()
-    judge = FakeJudge(o.seed, o.max_calls) if o.dry_run else ClaudeJudge(photos, o.max_calls)
+    judge = (FakeJudge(o.seed, o.max_calls) if o.dry_run else CodeJudge(photos, o.max_calls) if o.judge == "claude-code"
+             else ClaudeJudge(photos, o.max_calls))
     ctx, genes, start = setup()
     print(f"{CITY} {STYLE}: plot {ctx.pid} on {MAP} (plan seed {PLAN_SEED}), {ctx.info['floors']} floors; "
           f"judge {judge.name}; {o.generations} generations x {o.population}; at most {o.max_calls} calls", flush=True)
     run = search(ctx, genes, start, judge, out, o.generations, o.population, o.seed,
                  log=lambda s: print(s, flush=True))
     meta = {"city": CITY, "style": STYLE, "map": MAP, "plan_seed": PLAN_SEED, "plot": int(ctx.pid), "bpm": 2,
-            "judge": judge.name, "model": MODEL if judge.name == "claude" else "fake", "effort": EFFORT,
+            "judge": judge.name, "effort": EFFORT,
+            "model": {"claude": MODEL, "claude-code": "claude-code:opus"}.get(judge.name, "fake"),
             "generations_asked": o.generations, "population": o.population, "seed": o.seed, "elites": 2,
             "max_calls": o.max_calls, "date": day, "results": str(out.relative_to(ROOT)) if out.is_relative_to(ROOT)
             else str(out), "photos": [{k: p[k] for k in ("file", "caption", "author", "licence", "source")}

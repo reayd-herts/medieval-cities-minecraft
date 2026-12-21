@@ -1,7 +1,8 @@
 name: Vision judge (one house)
 # MSCAI-40: evolves one house (Barcelona later_town, bpm 2, one plot) with Claude as the fitness judge
 # (tools/vision_evolve.py) and uploads the results as the artifact "vision-run". Run by hand (Actions tab).
-# Needs the repository secret ANTHROPIC_API_KEY. A run of 10 generations x 6 makes about 45 model calls
+# judge claude-code (default): Claude Code with the subscription, secret CLAUDE_CODE_OAUTH_TOKEN (claude setup-token);
+# judge api: the Anthropic API, secret ANTHROPIC_API_KEY. A run of 10 generations x 6 makes about 45 model calls
 # (at most max_calls), roughly US$1-2. Nothing is committed: the viewer workflow fetches the newest
 # successful vision-run artifact for tools/viewer/vision.html.
 on:
@@ -15,6 +16,11 @@ on:
         description: Houses per generation
         type: number
         default: 6
+      judge:
+        description: "claude-code (subscription token) or api (API key)"
+        type: choice
+        options: [claude-code, api]
+        default: claude-code
       max_calls:
         description: Hard cap on model calls (noise check included)
         type: number
@@ -28,13 +34,17 @@ jobs:
     runs-on: ubuntu-latest       # the m1024_06 plan needs about 4 GB and 3 minutes (the plan cache is not in Git)
     timeout-minutes: 60
     steps:
-      - name: Check the API key secret
+      - name: Check the secret
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JUDGE: ${{ inputs.judge }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::The repository secret ANTHROPIC_API_KEY is not set. Add it under Settings > Secrets and variables > Actions, then run again."
-            exit 1
+          if [ "$JUDGE" = api ] && [ "$HAS_KEY" != true ]; then
+            echo "::error::Secret ANTHROPIC_API_KEY is not set (Settings > Secrets and variables > Actions)."; exit 1
+          fi
+          if [ "$JUDGE" = claude-code ] && [ "$HAS_TOKEN" != true ]; then
+            echo "::error::Secret CLAUDE_CODE_OAUTH_TOKEN is not set: run 'claude setup-token' and add it (Settings > Secrets and variables > Actions)."; exit 1
           fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,15 +52,19 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - if: ${{ inputs.judge == 'claude-code' }}
+        run: npm install -g @anthropic-ai/claude-code
       - name: Evolve one house with the vision judge
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ inputs.judge == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.judge == 'claude-code' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          JUDGE: ${{ inputs.judge }}
           GENERATIONS: ${{ inputs.generations }}
           POPULATION: ${{ inputs.population }}
           MAX_CALLS: ${{ inputs.max_calls }}
         run: |
           python tools/vision_evolve.py --generations "$GENERATIONS" --population "$POPULATION" \
-            --max-calls "$MAX_CALLS" --out results/vision_run
+            --max-calls "$MAX_CALLS" --judge "$JUDGE" --out results/vision_run
           cat tools/viewer/data/vision/index.json | python -c "import json, sys; d = json.load(sys.stdin); print(json.dumps({k: d[k] for k in ('noise', 'usage', 'stopped')}, indent=1))" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()             # an API error stops the run early: what was judged is kept
