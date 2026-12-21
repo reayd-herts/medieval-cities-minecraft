@@ -53,7 +53,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - if: ${{ inputs.judge == 'claude-code' }}
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code
       - name: Evolve one house with the vision judge
         env:
           ANTHROPIC_API_KEY: ${{ inputs.judge == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -63,6 +63,11 @@ jobs:
           POPULATION: ${{ inputs.population }}
           MAX_CALLS: ${{ inputs.max_calls }}
         run: |
+          # a token copied from a wrapped terminal line can carry line breaks or spaces: remove them
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            CLAUDE_CODE_OAUTH_TOKEN=$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]'); export CLAUDE_CODE_OAUTH_TOKEN
+            echo "token: ${#CLAUDE_CODE_OAUTH_TOKEN} characters, starts ${CLAUDE_CODE_OAUTH_TOKEN:0:14}"
+          fi
           python tools/vision_evolve.py --generations "$GENERATIONS" --population "$POPULATION" \
             --max-calls "$MAX_CALLS" --judge "$JUDGE" --out results/vision_run
           cat tools/viewer/data/vision/index.json | python -c "import json, sys; d = json.load(sys.stdin); print(json.dumps({k: d[k] for k in ('noise', 'usage', 'stopped')}, indent=1))" >> "$GITHUB_STEP_SUMMARY"
