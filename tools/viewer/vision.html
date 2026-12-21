@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Vision judge: one house over generations</title>
+<style>
+  :root { --surface: #ffffff; --text: #191919; --text2: #666666; --grid: #e6e6e6;
+          --s1: #257de0; --s2: #f47230; --s3: #00b894; }
+  body { margin: 0 auto; max-width: 1100px; padding: 16px; font: 15px/1.45 system-ui, sans-serif; color: var(--text); background: var(--surface); }
+  nav a { margin-right: 14px; }
+  .banner { padding: 8px 12px; border: 2px solid #f2a600; background: #fff8e5; border-radius: 4px; margin: 10px 0; }
+  .banner.none { border-color: #999; background: #f4f4f4; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  figure { margin: 0; }
+  .photos img { width: 100%; height: 170px; object-fit: cover; display: block; border-radius: 3px; }
+  figcaption { font-size: 12px; color: var(--text2); }
+  #chart { position: relative; max-width: 760px; }
+  #chart svg { width: 100%; height: auto; display: block; }
+  #chart .axis text { fill: var(--text2); font-size: 12px; }
+  #chart .label { font-size: 12px; fill: var(--text); }
+  #tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #ccc; border-radius: 4px;
+         padding: 6px 8px; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.12); display: none; white-space: nowrap; }
+  #tip i { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin-right: 5px; }
+  .legend span { margin-right: 16px; font-size: 13px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+  .controls { display: flex; gap: 12px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  .controls input[type=range] { width: 300px; }
+  button { font: inherit; padding: 4px 14px; }
+  .house { display: grid; grid-template-columns: auto auto 1fr; gap: 16px; align-items: start; }
+  .house img { max-height: 420px; max-width: 280px; image-rendering: pixelated; border: 1px solid #ddd; background: #c4d8e8; }
+  dl { margin: 0; } dt { font-weight: 600; margin-top: 6px; } dd { margin: 0; }
+  table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  td, th { border: 1px solid #ccc; padding: 3px 7px; text-align: right; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: 8px; font-size: 13px; }
+  @media (max-width: 760px) { .house { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav><a href="gallery.html">Results gallery</a> <a href="index.html">Watch a city being built (3D)</a></nav>
+<h1>Vision judge: one house over generations</h1>
+<div id="status" role="status"></div>
+
+<h2>What is judged, and how</h2>
+<p>One house (Barcelona, later town, 2 blocks per metre, on one plot) is built from a list of settings: floors,
+storey heights, window spacing, balconies, shop front, cornice and so on. Each house is drawn twice in flat block
+colours, a front elevation and a view from above at an angle. A vision-language model (Claude) is shown the four
+reference photographs below and then the two drawings, and asked how closely the house resembles the style of the
+photographs: proportions, storeys, windows and balconies, wall colour, roof line and cornice. It answers with a
+score from 0 to 10, a short reason and one suggested change.</p>
+<p>The fitness of a house is the model's score times the gate of the program judges (door reachable, street still
+walkable, little earth moved; 1 when all three are met), so a broken house cannot win. The program panel's own score
+(panel v2, 0-10) is shown beside it for comparison; it is not used in the search. Each generation keeps the two best
+houses and fills the rest with crossed and mutated copies; a house already judged keeps its first score. The
+suggestion is recorded only: the search does not read it.</p>
+
+<h2>Reference photographs</h2>
+<div id="photos" class="photos"></div>
+
+<h2>Scores per generation</h2>
+<div class="legend" aria-hidden="true">
+  <span><i style="background:var(--s1)"></i>Best house: vision score</span>
+  <span><i style="background:var(--s2)"></i>Mean vision score of the generation</span>
+  <span><i style="background:var(--s3)"></i>Best house: panel v2 score</span>
+</div>
+<div id="chart"><div id="tip"></div></div>
+<details><summary>The scores as a table</summary><div id="table"></div></details>
+
+<h2>The best house of each generation</h2>
+<div class="controls">
+  <button id="play" type="button">Play</button>
+  <label for="gen">Generation <output id="genout">0</output></label>
+  <input id="gen" type="range" min="0" max="0" value="0">
+</div>
+<div class="house">
+  <figure><img id="front" alt=""><figcaption>Front elevation</figcaption></figure>
+  <figure><img id="view" alt=""><figcaption>View from the street side, from above</figcaption></figure>
+  <dl id="verdict" aria-live="polite"></dl>
+</div>
+
+<h2>Noise check</h2>
+<p>Before the search, the starting house is judged three times. The spread shows how much the score varies for the
+same pictures; differences between houses smaller than this are not meaningful.</p>
+<div id="noise"></div>
+
+<details><summary>The prompt sent to the model</summary><pre id="prompt"></pre></details>
+<p id="meta"></p>
+<script src="vision.js"></script>
+</body>
+</html>
