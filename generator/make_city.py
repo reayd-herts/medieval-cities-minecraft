@@ -34,9 +34,32 @@ from build import save
 from city import check as check_plan, image, plan
 from city_build import for_build
 from gotic_build import build, check
-from style import build_settings, style_builds
+from style import build_settings, palette_blocks, style_builds
 
 HERE = Path(__file__).resolve().parent
+RESULTS = HERE.parent / "results"
+
+
+def best_genome(city, style):
+    """The best final genome of the 2x search (judging/evolve_2x.py) for a city's style: of the three seeds, the one
+    whose last generation scored highest on the training plots."""
+    import csv
+    sfx = f"_v2_{style}" + ("" if city == "barcelona" else f"_{city}") + "_2x"
+    rows = list(csv.DictReader((RESULTS / f"evolution_seeds{sfx}.csv").open()))
+    last = max(int(r["generation"]) for r in rows)
+    r = max((r for r in rows if int(r["generation"]) == last), key=lambda r: float(r["best"]))
+    return {k: v for k, v in json.loads(r["genome"]).items() if k != "floors"}   # floors: the city plan's
+
+
+def evolved_builds(C, styles, city):
+    """Stage 1 into stage 2: each style's build settings with its best evolved genome over them (elements.settings,
+    the same conversion the search used). The genome's lengths are in bpm-2 blocks, so only at bpm 2.
+    ponytail: one genome per style, so every house of a style has the same balconies, bays and wall block (as the
+    search judged it); a population or per-house mutation would give variety if wanted."""
+    from judging.elements import settings
+    assert C["build"].get("bpm", 1) == 2, "the evolved genomes are in bpm-2 blocks"
+    return {name: settings(best_genome(city, name), base=b, palette=palette_blocks(C["styles"][name]))
+            for name, b in styles.items()}
 
 
 def plan_for(city, name, seed, scale="real", bpm=None, reserved=None):
@@ -85,7 +108,7 @@ def layout(city, name, seed, scale="real", bpm=None):
     return P, p, C
 
 
-def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real", bpm=None):
+def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real", bpm=None, evolved=False):
     """Plan and build; returns (plan, model, summary). wall_h/tower_h override the pack's build settings.
     bpm (MSCAI-31): blocks per metre at real scale (None: the pack's real_scale "bpm", 1)."""
     P, p, C = layout(city, name, seed, scale, bpm)
@@ -96,6 +119,9 @@ def make(city, name, seed, furnish=True, wall_h=None, tower_h=None, scale="real"
     wall = ow if ow.pop("enabled", False) else None
     aqs = None if C.get("aqueduct") is None else {"town": "roman", **C["aqueduct"]}   # MSCAI-20: Roman by default
     styles = style_builds(C) if scale == "real" else None      # MSCAI-29: two design sets, real scale only
+    if evolved:                                                # the evolved house settings (stage 1)
+        assert styles, "--evolved needs --scale real"
+        styles = evolved_builds(C, styles, city)
     m = build(for_build(P, p), seed, furnish=furnish, settings=C.get("build"), wall=wall, aqueduct=aqs, styles=styles)
     st = P["state"]
     check(m, st)
@@ -216,6 +242,8 @@ def main(argv=None):
                    help="Roman wall height in blocks over the ground (default: the pack's build wall_h)")
     a.add_argument("--tower-height", type=int, metavar="N",
                    help="Roman wall tower height in blocks (default: the pack's build tower_h)")
+    a.add_argument("--evolved", action="store_true",
+                   help="houses from the best evolved genome of each style (results/evolution_seeds_v2_*_2x.csv)")
     a.add_argument("--figure", action="store_true", help="plan figure only, to docs/img/roman_first_[<city>_]<map>.png")
     a.add_argument("--figure-scale", action="store_true",
                    help="plan at compact and real scale -> docs/img/scale_before_after_<city>_<map>.png")
@@ -241,9 +269,9 @@ def main(argv=None):
         print(out)
         return
     P, m, summary = make(o.city, o.map, o.seed, not o.no_furniture, o.wall_height, o.tower_height, o.scale,
-                         **({"bpm": o.bpm} if o.bpm else {}))
+                         **({"bpm": o.bpm} if o.bpm else {}), evolved=o.evolved)
     out = save(m, P, f"make_{o.city}_{o.map}_s{o.seed}" + ("_compact" if o.scale == "compact" else "")
-               + (f"_bpm{o.bpm}" if o.bpm and o.bpm != 1 else ""))
+               + (f"_bpm{o.bpm}" if o.bpm and o.bpm != 1 else "") + ("_evolved" if o.evolved else ""))
     np.save(out / "plots.npy", P["state"].plots)
     info = json.loads((out / "build.json").read_text())
     info.update(summary=summary, aqueduct=m.log.get("aqueduct"), outer_wall=m.log.get("outer_wall"))
