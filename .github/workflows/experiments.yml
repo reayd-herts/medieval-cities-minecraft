@@ -1,0 +1,121 @@
+name: House experiments at 2 blocks per metre
+# MSCAI-39: runs judging/evolve_2x.py in the cloud (Actions tab, "Run workflow"). Nothing is committed or pushed:
+# the results, figures and the evolution page's data come back as artifacts to download and compare.
+#   plans (4 jobs, one per city): the upsampled test maps (x2_*, from the committed maps) and every plan the
+#     experiments use (one at a time, about 4 GB and 2-5 minutes each for a 1024 map), uploaded once for the jobs below
+#   evolve (8 jobs, one per city and design set): the search (3 seeds, 20 generations, population 12, 6 training
+#     plots) and the unseen test (E1/E3), which is part of `evolve`; a plan missing from the cache is made there
+#   report (1 job): E2 cross-city check per design set, the E5 report and figures, tools/export_evolution.py
+# GitHub's runners have 4 cores, 16 GB and a 6-hour limit per job. Local timings: a city's plans about 40 minutes
+# (two at a time), one genome on the six training plots under a second, so a set's search and test under an hour.
+# Not yet run on GitHub.
+# The plans are made with the current planner. The committed searches ran on plans cached before the MSCAI-36
+# planner changes (church precincts and wall strips reserved before plots at bpm > 1) were merged, so a run here
+# repeats the method on other plots and its numbers are not expected to equal the committed results.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        city: [barcelona, florence, split, london]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Upsampled test maps (x2_*)
+        run: python generator/judging/evolve_2x.py maps
+      - name: Plans (training and test maps, one at a time; a failed plan is logged and cached as failed)
+        run: python generator/judging/evolve_2x.py plans ${{ matrix.city }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plans-${{ matrix.city }}
+          path: generator/cache/plans_2x/
+          retention-days: 3
+
+  evolve:
+    needs: plans
+    if: ${{ !cancelled() }}      # without a city's plans the search makes them itself
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        city: [barcelona, florence, split, london]
+        style: [old_town, later_town]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: plans-${{ matrix.city }}
+          path: generator/cache/plans_2x
+      - run: python generator/judging/evolve_2x.py maps
+      - name: Search and unseen test
+        run: python generator/judging/evolve_2x.py evolve ${{ matrix.city }} ${{ matrix.style }}
+      - name: This set's file suffix
+        id: sfx
+        run: echo "sfx=_v2_${{ matrix.style }}$([ ${{ matrix.city }} = barcelona ] || echo _${{ matrix.city }})_2x" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.city }}-${{ matrix.style }}
+          path: results/*${{ steps.sfx.outputs.sfx }}.*     # only this set's files, not the committed copies of the others
+          retention-days: 14
+
+  report:
+    needs: evolve
+    if: ${{ !cancelled() }}      # report whatever finished; a failed set keeps its committed (older) files
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: plans-*
+          path: generator/cache/plans_2x
+          merge-multiple: true
+      - run: python generator/judging/evolve_2x.py maps
+      - name: E2 cross-city check (per design set, as the committed cross_city_2x_<style> files)
+        run: |
+          python generator/judging/evolve_2x.py cross barcelona old_town --one-style
+          python generator/judging/evolve_2x.py cross barcelona later_town --one-style
+      - name: E5 report and figures
+        run: python generator/judging/evolve_2x.py report
+      - name: Evolution page data (best house of every generation; checks generation 19 against the record)
+        run: python tools/export_evolution.py --verify
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: experiments-2x
+          path: |
+            results/
+            docs/img/experiments_2x_unseen.png
+            docs/img/cross_city_2x.png
+            tools/viewer/data/evolution/
+          retention-days: 30

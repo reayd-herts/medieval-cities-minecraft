@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Watch the house search (genetic algorithm)</title>
+<style>
+  :root { --surface: #ffffff; --text: #191919; --text2: #666666; --grid: #e4e4e4; --best: #257de0; --mean: #f47230; --start: #8a8a8a; }
+  body { margin: 0 auto; max-width: 1200px; padding: 12px 16px 40px; font: 15px/1.45 system-ui, sans-serif; color: var(--text); background: var(--surface); }
+  nav a { margin-right: 14px; }
+  h1 { font-size: 22px; margin: 8px 0; }
+  h2 { font-size: 17px; margin: 18px 0 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0; }
+  select, button { font: inherit; padding: 3px 8px; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #b5852f; outline-offset: 2px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+  #chart { width: 100%; height: auto; display: block; touch-action: none; }
+  #chart text { font: 12px system-ui, sans-serif; fill: var(--text2); }
+  #chart .lbl { fill: var(--text); }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text2); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  #tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 5px 8px; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+  #tip b { font-variant-numeric: tabular-nums; }
+  .chartbox { position: relative; }
+  #view { position: relative; height: 380px; background: #b9d3e8; border-radius: 4px; overflow: hidden; }
+  #view canvas { width: 100%; height: 100%; display: block; }
+  #view img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+  #view .hint { position: absolute; left: 8px; bottom: 6px; font-size: 12px; color: #223; background: rgba(255,255,255,.7); padding: 1px 6px; border-radius: 3px; }
+  .gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  #slider { flex: 1; min-width: 200px; }
+  #genlabel { font-weight: bold; min-width: 9em; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { border-bottom: 1px solid #e4e4e4; padding: 3px 7px; text-align: left; font-variant-numeric: tabular-nums; }
+  td.num { text-align: right; }
+  tr.changed td { background: #fff3d6; font-weight: 600; }
+  tr.total td { border-top: 2px solid #bbb; font-weight: 600; }
+  .muted { color: var(--text2); font-size: 13px; }
+  .explain { max-width: 900px; }
+  .explain li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Watch a city being built (3D)</a> <a href="gallery.html">Gallery of results</a> <a href="rate.html">Rate the houses</a></nav>
+<h1>Watch the house search (genetic algorithm)</h1>
+<p class="muted">Each search looks for one set of house settings (a genome) that scores well on six training plots. Pick a design set and
+a search seed, then move through the generations to see the best house of each generation and how the judges scored it.</p>
+
+<div class="controls">
+  <label>Design set <select id="set"></select></label>
+  <label>Search seed <select id="seed"></select></label>
+  <label id="texrow" hidden><input id="tex" type="checkbox" checked> Textures (off: flat colours)</label>
+</div>
+
+<div class="cols">
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">Panel score per generation</h2>
+    <div class="legend" aria-hidden="true"><span><i style="border-color: var(--best)"></i>best house</span>
+      <span><i style="border-color: var(--mean)"></i>population mean</span>
+      <span><i style="border-color: var(--start); border-top-style: dashed"></i>starting house (the style's default settings)</span></div>
+    <div class="chartbox">
+      <svg id="chart" viewBox="0 0 560 320" role="img" aria-labelledby="chart-title"><title id="chart-title">Panel score per generation</title></svg>
+      <div id="tip" role="status"></div>
+    </div>
+    <p class="muted">Scores are means over the six training plots, as recorded by the search. Click the chart to pick a generation.</p>
+  </section>
+  <section aria-labelledby="h-house">
+    <h2 id="h-house">Best house of the generation</h2>
+    <div id="view"><span class="hint">Drag: rotate. Right-drag: pan. Wheel: zoom.</span></div>
+    <p class="muted" id="plotnote"></p>
+  </section>
+</div>
+
+<div class="gen">
+  <button id="play" aria-pressed="false">Play</button>
+  <label for="slider">Generation</label>
+  <input id="slider" type="range" min="0" max="19" step="1" value="0">
+  <span id="genlabel" aria-live="polite"></span>
+</div>
+
+<div class="cols">
+  <section aria-labelledby="h-judges">
+    <h2 id="h-judges">What the judges said</h2>
+    <table id="judges"><thead><tr><th scope="col">Judge</th><th scope="col">Kind</th>
+      <th scope="col" class="num">Six training plots (mean)</th><th scope="col" class="num">Shown plot</th></tr></thead><tbody></tbody></table>
+    <p class="muted">The six-plot panel score is the mean of each plot's panel score, as the search recorded it. Its gate factor and
+    quality mean are worked out from the averaged judge scores, so their product is close to it but not always equal.</p>
+  </section>
+  <section aria-labelledby="h-genome">
+    <h2 id="h-genome">House settings (genome)</h2>
+    <p class="muted">Rows marked “changed” differ from the previous generation's best house.</p>
+    <table id="genome"><thead><tr><th scope="col">Setting</th><th scope="col">This generation</th><th scope="col">Previous</th><th scope="col">Note</th></tr></thead><tbody></tbody></table>
+  </section>
+</div>
+
+<section class="explain" aria-labelledby="h-how">
+  <h2 id="h-how">How a house is judged</h2>
+  <p>A house is built alone on its plot with the street around it, then measured by a panel of program judges. Each judge gives a score
+  from 0 to 10. No person and no language model scores the houses in the search; the judges compare measurements of the blocks with the
+  city's own data (floor counts, storey heights, window spacing, balcony share, the colours in the photographs).</p>
+  <ul>
+    <li><b>Gates</b> (door, walk, earth) check that the house works: a door reachable from the street, the street in front still walkable,
+      little earth cut or filled. They are not averaged; each multiplies the score by its value / 10, so the <b>gate factor</b> is
+      door/10 × walk/10 × earth/10. A sensible house has a factor near 1; a broken one is pulled down.</li>
+    <li><b>Quality judges</b> are averaged: proportion (floors, storey heights), rhythm (window spacing and variety), features (balconies,
+      shop fronts, shutters), light (street lighting from the house's lamps), colour (closeness to the photographs' palette), detail
+      (share of the façade with small blocks such as frames and sills) and, for the old town only, old town (floors, few balconies,
+      arched doorway, small windows). A judge that cannot score (likeness has no vision model) is left out.</li>
+    <li><b>Panel score</b> = gate factor × mean of the quality judges. The search uses the mean of this score over the six training plots.</li>
+  </ul>
+  <h2>How the search works</h2>
+  <ul>
+    <li>Population of <b>12</b> genomes, <b>20</b> generations (numbered 0 to 19), <b>3</b> search seeds (0, 1, 2) per design set.</li>
+    <li>Generation 0 is 12 random genomes. Each later generation keeps the <b>2</b> best unchanged (elites) and fills the other 10 with
+      children: two parents from the better half, a uniform crossover (each setting from one parent or the other), then each setting
+      changed at random with probability 0.3.</li>
+    <li>Fitness is the panel score averaged over <b>6</b> training plots (maps m1024_06 and m1024_08, plan seeds 0 to 2), each house
+      keeping its plot's planned number of floors. Because the elites are kept, the best score never falls.</li>
+    <li>The house shown here is the generation's best genome built on the first training plot only, so its own score (the “shown plot”
+      column) differs from the six-plot mean. The starting house is the style's default settings.</li>
+  </ul>
+</section>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="evolution.js"></script>
+</body>
+</html>

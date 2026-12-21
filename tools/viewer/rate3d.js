@@ -1,5 +1,5 @@
 // 3D view of one rating item (rate.js loads this only when "3D" is pressed): the item's blocks and its terrain.
-// viewer(container) -> {show(path | null), textures(on), textured}; textured: an atlas was found; throws when WebGL is missing (the page then shows the picture).
+// viewer(container) -> {show(path | null, keepView), textures(on), textured}; keepView: leave the camera where it is (evolution.html Play); textured: an atlas was found; throws when WebGL is missing (the page then shows the picture).
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { blockMeshes, loadAtlas, loadExport, setTextures, setTiles, tex, texturise } from './blocks.js';
@@ -75,16 +75,17 @@ export function viewer(view) {
   return {
     get textured() { return !!tex.atlas; },
     textures(on) { setTextures(on); dirty = true; },
-    async show(path) {
+    async show(path, keepView = false) {
       const mine = ++token;
       renderer.domElement.style.display = path ? 'block' : 'none';
       if (!path) return;
       const [{ meta, a }] = await Promise.all([loadExport(path), loadAtlas()]);
       if (mine !== token) return;                 // another item was opened while this one loaded
       if (group) { scene.remove(group); group.traverse((o) => { o.material?.dispose(); if (o.geometry !== box) o.geometry?.dispose(); }); }
+      const first = !group;
       group = build(meta, a);
       scene.add(group);
-      frame(meta, a);
+      if (first || !keepView) frame(meta, a);
       resize();
     },
   };
