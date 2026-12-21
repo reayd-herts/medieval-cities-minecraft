@@ -12,7 +12,9 @@ A genome met again (an elite carried over) reuses its file. index.json holds, pe
 the shown house's own scores on its plot, the genome and the file name.
 
 Plans come from evolve_2x.plan (cache generator/cache/plans_2x/, planned when missing: about 4 GB and 2-5 minutes
-each; --verify needs the six training plans of each city).
+each; --verify needs the six training plans of each city). The plans must be the ones the search ran on: the
+planner changed after the committed searches, and a plan made now has other plots (checked on barcelona m1024_06
+seed 0), so a set whose first plot differs from the record is skipped and reported (its earlier index entry kept).
 """
 
 import argparse
@@ -109,7 +111,12 @@ def main(argv=None):
     sets = {d["key"]: d for d in old}
     bad = []
     for c, s in todo:
-        sets[f"{c}_{s}"] = export_set(c, s, o.out)
+        try:
+            sets[f"{c}_{s}"] = export_set(c, s, o.out)
+        except AssertionError as e:          # plans made by a later planner than the search's: the plot differs
+            print(f"skipped: {e}", flush=True)
+            bad.append((c, s, str(e)))
+            continue
         if o.verify:
             bad += [(c, s, *v) for v in verify(c, s) if not v[3]]
     order = [f"{c}_{s}" for c in E.CITIES for s in STYLES]

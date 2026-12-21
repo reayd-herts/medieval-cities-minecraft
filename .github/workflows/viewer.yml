@@ -2,6 +2,9 @@ name: Build cities and publish the viewer
 # Builds every city at 2 blocks per metre on the seven 1024 maps (one job per city and map), then
 # publishes tools/viewer with the exports to GitHub Pages. Run by hand (Actions tab) or on a v* tag.
 # The exports are not committed: the site is rebuilt from the code. Flat colours only (no Minecraft textures).
+# MSCAI-39: the evolution page (tools/viewer/evolution.html) uses the committed tools/viewer/data/evolution/ (1.8 MB),
+# written by tools/export_evolution.py from the plans the searches ran on; it is not rebuilt here, because a plan made
+# by the current planner has other plots (checked: barcelona m1024_06 seed 0). The upload of "." publishes it.
 on:
   workflow_dispatch:
   push:
