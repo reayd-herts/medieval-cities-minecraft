@@ -4,6 +4,7 @@ matplotlib==3.11.2
 pillow==13.0.0
 scipy==1.17.1   # Wilcoxon tests (judging/page5.py)
 pygame==2.6.1   # demo.py only
+anthropic==2.23.0   # tools/vision_evolve.py only (the vision judge; the dry run and the tests do not need it)
 pytest
 ruff
 # Renders: Chunky 2.4.6 (Java path tracer, GPL), not a pip package. Needs Java 11+;
