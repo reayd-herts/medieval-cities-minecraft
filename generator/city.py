@@ -395,6 +395,16 @@ def connect(st):
             r = road_real(st, path, st.w.link_w) if st.w.straight_bridges else road_w(L, path, st.w.link_w, 2)
             st.street |= r & ~st.wall & ~st.tower
             st.segs.append((path[0], path[-1]))
+    if st.w.bpm > 1:        # MSCAI-36: a piece no link reaches (florence m1024_11, at the map's edge) and the ground
+        lab, sizes, _ = label(st.street | st.square)            # round it are left as open ground, no houses
+        cut = (lab > 0) & (lab != int(sizes.argmax()) + 1)
+        if cut.any():
+            st.street &= ~cut
+            st.square &= ~cut
+            flab, _, _ = label(~st.street & ~st.square & ~L["water"] & ~st.walled)
+            near = np.setdiff1d(flab[touching(cut)], [0])
+            st.outside = (st.outside if getattr(st, "outside", None) is not None else cut) | cut | np.isin(flab, near)
+            st.segs = [sg for sg in st.segs if st.street[(sg[0][0] + sg[1][0]) // 2, (sg[0][1] + sg[1][1]) // 2]]
 
 
 def subdivide(st, rng, p):
