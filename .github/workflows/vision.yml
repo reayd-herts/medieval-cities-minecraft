@@ -1,0 +1,63 @@
+name: Vision judge (one house)
+# MSCAI-40: evolves one house (Barcelona later_town, bpm 2, one plot) with Claude as the fitness judge
+# (tools/vision_evolve.py) and uploads the results as the artifact "vision-run". Run by hand (Actions tab).
+# Needs the repository secret ANTHROPIC_API_KEY. A run of 10 generations x 6 makes about 45 model calls
+# (at most max_calls), roughly US$1-2. Nothing is committed: the viewer workflow fetches the newest
+# successful vision-run artifact for tools/viewer/vision.html.
+on:
+  workflow_dispatch:
+    inputs:
+      generations:
+        description: Generations
+        type: number
+        default: 10
+      population:
+        description: Houses per generation
+        type: number
+        default: 6
+      max_calls:
+        description: Hard cap on model calls (noise check included)
+        type: number
+        default: 80
+
+permissions:
+  contents: read
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest       # the m1024_06 plan needs about 4 GB and 3 minutes (the plan cache is not in Git)
+    timeout-minutes: 60
+    steps:
+      - name: Check the API key secret
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::The repository secret ANTHROPIC_API_KEY is not set. Add it under Settings > Secrets and variables > Actions, then run again."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Evolve one house with the vision judge
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GENERATIONS: ${{ inputs.generations }}
+          POPULATION: ${{ inputs.population }}
+          MAX_CALLS: ${{ inputs.max_calls }}
+        run: |
+          python tools/vision_evolve.py --generations "$GENERATIONS" --population "$POPULATION" \
+            --max-calls "$MAX_CALLS" --out results/vision_run
+          cat tools/viewer/data/vision/index.json | python -c "import json, sys; d = json.load(sys.stdin); print(json.dumps({k: d[k] for k in ('noise', 'usage', 'stopped')}, indent=1))" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()             # an API error stops the run early: what was judged is kept
+        with:
+          name: vision-run
+          path: |
+            results/vision_run/
+            tools/viewer/data/vision/
+          if-no-files-found: warn
+          retention-days: 90

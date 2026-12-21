@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read                # the publish job reads the newest vision-run artifact (vision.yml)
   pages: write
   id-token: write
 
@@ -62,6 +63,16 @@ jobs:
           pattern: build-*
           path: tools/viewer/data
           merge-multiple: true
+      - name: Add the newest vision run, if there is one (tools/viewer/vision.html)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          id=$(gh run list --workflow vision.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$id" ]; then echo "No successful vision run: vision.html says so."; exit 0; fi
+          gh run download "$id" --name vision-run --dir "$RUNNER_TEMP/vision-run"
+          rm -rf tools/viewer/data/vision && cp -r "$RUNNER_TEMP/vision-run/tools/viewer/data/vision" tools/viewer/data/
       - name: Merge the builds into the viewer index
         run: python tools/export_viewer.py --merge
       - uses: actions/configure-pages@v5
