@@ -21,13 +21,15 @@ def test_loop_with_fake_judge(tmp_path):
                        prof=citypack.profile("barcelona", scale="real", bpm=2), build=S,
                        targets=C["styles"]["later_town"]["house_targets"])
     start = default_genome_v2(ctx)
-    judge = V.FakeJudge(max_calls=10)
+    judge = V.FakeJudge(max_calls=9)
     run = V.search(ctx, genes_for(C["styles"]["later_town"]), start, judge, tmp_path, generations=3, population=4,
                    log=lambda s: None)
     assert len(run["noise"]) == 3 and {h["genome"] == start for h in run["noise"]} == {True}
     assert any(h["genome"] == start for h in run["generations"][0])
     # elites are not judged again; the cap stops the run and keeps what was judged
-    assert judge.calls == 10 and run["stopped"] == "API call cap reached (10 calls)"
+    assert judge.calls == 9 and run["stopped"] == "API call cap reached (9 calls)"
+    assert run["usage"]["calls"] == judge.calls and run["partial_generation"]    # every call counted, none lost
+    assert run["generations"][0][[h["genome"] for h in run["generations"][0]].index(start)]["judged_before"]
     best = [g[0]["fitness"] for g in run["generations"]]
     assert best == sorted(best)                                   # elites carried over: the best never falls
     for h in run["generations"][0]:

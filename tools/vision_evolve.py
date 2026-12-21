@@ -57,7 +57,8 @@ PRICE = {"input": 4.0, "output": 20.0, "cache_write": 5.0, "cache_read": 0.20}  
 SYSTEM = """You judge how closely a house built in Minecraft resembles the architecture in a set of reference \
 photographs. The house is drawn with plain coloured blocks, two blocks to the metre, without textures, so judge \
 the architecture and not the drawing: ignore the blockiness, the flat colours, the missing people, trees and \
-street furniture, and fine ornament that blocks cannot show.
+street furniture, and fine ornament that blocks cannot show. The side walls without windows are party walls: in \
+the street they are hidden by the neighbouring houses, so do not count them against the house.
 
 Compare these points:
 - proportions: height against width, the height of the ground floor and of each storey;
@@ -74,6 +75,9 @@ the house that would bring it closer to the photographs."""
 INTRO = "Reference photographs: nineteenth-century apartment façades in the later town of Barcelona."
 HOUSE = ("The house to judge. First its front elevation, seen straight on from the street; then a view from above "
          "at an angle, from the street side.")
+VERDICT = {"type": "object", "properties": {"score": {"type": "number"}, "reason": {"type": "string"},
+                                          "suggestion": {"type": "string"}},
+           "required": ["score", "reason", "suggestion"], "additionalProperties": False}   # 0-10: clamped in code
 ASK = "How closely does this house resemble the architectural style of the reference photographs?"
 
 
@@ -91,10 +95,11 @@ def fit(im, long_side=LONG_SIDE):
 
 
 def pictures(e):
-    """(front elevation, oblique view) of the house alone: its plot cells and the street row in front of it."""
+    """(front elevation, oblique view) of the house alone: its plot cells and the street row in front of it, above
+    street level (the earth filled under a house on a slope is left out)."""
     own = set(map(tuple, e.cells.tolist()))
     dx, dz = front(e)
-    keep = lambda x, y, z: (x, z) in own or ((x - dx, z - dz) in own and y > e.base)  # noqa: E731
+    keep = lambda x, y, z: y >= e.base and ((x, z) in own or ((x - dx, z - dz) in own and y > e.base))  # noqa: E731
     elev = elevation(e.m.blocks, (dx, dz), keep=keep)
     near = {k: v for k, v in e.m.blocks.items() if keep(*k)}
     view = oblique(near, scale=8, yaw=(dx or 1, dz or 1))   # seen from the street side (block_picture.oblique)
@@ -135,14 +140,8 @@ class ClaudeJudge:
 
     def __init__(self, photos, max_calls=80):
         import anthropic  # only here: the dry run and the tests need no SDK
-        from pydantic import BaseModel
 
-        class Verdict(BaseModel):
-            score: float
-            reason: str
-            suggestion: str
-
-        self.anthropic, self.Verdict = anthropic, Verdict
+        self.anthropic = anthropic
         self.client = anthropic.Anthropic()        # ANTHROPIC_API_KEY from the environment
         self.max_calls, self.calls = max_calls, 0
         blocks = [{"type": "text", "text": INTRO}]
@@ -163,11 +162,11 @@ class ClaudeJudge:
             {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64(view_png)}},
             {"type": "text", "text": ASK}]
         try:
-            r = self.client.beta.messages.parse(
-                model=MODEL, max_tokens=16000, system=SYSTEM,
-                thinking={"type": "adaptive"}, output_config={"effort": EFFORT},
+            r = self.client.beta.messages.create(
+                model=MODEL, max_tokens=16000, system=SYSTEM, thinking={"type": "adaptive"},
+                output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": VERDICT}},
                 betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-                output_format=self.Verdict, messages=[{"role": "user", "content": content}])
+                messages=[{"role": "user", "content": content}])
         except a.AuthenticationError as e:
             raise RuntimeError(f"authentication failed (check the ANTHROPIC_API_KEY secret): {e.message}") from e
         except a.PermissionDeniedError as e:
@@ -183,13 +182,17 @@ class ClaudeJudge:
         u = r.usage
         tokens = {"input": u.input_tokens, "output": u.output_tokens,
                   "cache_write": u.cache_creation_input_tokens or 0, "cache_read": u.cache_read_input_tokens or 0}
-        v = r.parsed_output
-        if r.stop_reason == "refusal" or v is None:
-            why = r.stop_details.category if r.stop_reason == "refusal" and r.stop_details else r.stop_reason
-            return {"score": None, "reason": f"no verdict ({why})", "suggestion": "", "tokens": tokens,
-                    "model": r.model, "request_id": r._request_id}
-        return {"score": round(min(max(float(v.score), 0.0), 10.0), 2), "reason": v.reason,
-                "suggestion": v.suggestion, "tokens": tokens, "model": r.model, "request_id": r._request_id}
+        out = {"tokens": tokens, "model": r.model, "request_id": r._request_id}
+        if r.stop_reason == "refusal":           # check before reading content (empty on a refusal)
+            why = r.stop_details.category if r.stop_details else None
+            return {**out, "score": None, "reason": f"no verdict (refused: {why})", "suggestion": ""}
+        try:                                     # max_tokens can cut the JSON short
+            v = json.loads(next(b.text for b in r.content if b.type == "text"))
+            return {**out, "score": round(min(max(float(v["score"]), 0.0), 10.0), 2), "reason": str(v["reason"]),
+                    "suggestion": str(v["suggestion"])}
+        except (StopIteration, ValueError, KeyError, TypeError):
+            return {**out, "score": None, "reason": f"no verdict (unreadable answer, stop reason {r.stop_reason})",
+                    "suggestion": ""}
 
 
 class FakeJudge:
@@ -251,11 +254,13 @@ def search(ctx, genes, start, judge, out, generations=10, population=6, seed=0, 
     pics = out / "pictures"
     pics.mkdir(parents=True, exist_ok=True)
     run = {"noise": [], "generations": [], "stopped": None}
-    cache = {}
+    cache, houses = {}, []
     try:
         for i in range(noise_repeats):
             run["noise"].append(assess(ctx, start, judge, pics))
             log(f"noise check {i + 1}/{noise_repeats}: vision {run['noise'][-1]['vision']}")
+        if run["noise"]:                         # generation 0 reuses the first noise verdict (no fourth call)
+            cache[json.dumps(start, sort_keys=True)] = run["noise"][0]
         rng = np.random.default_rng(seed)
         op = RandomMutation(genes=genes)
         pop = [start] + op.propose([(start, 0.0, {})], population - 1, rng, ctx.profile)
@@ -272,28 +277,28 @@ def search(ctx, genes, start, judge, out, generations=10, population=6, seed=0, 
             b = houses[0]
             log(f"generation {gen}: best fitness {b['fitness']:.2f} (vision {b['vision']}, gate {b['gate']:.2f}, "
                 f"panel v2 {b['panel']:.2f}), mean {np.mean([h['fitness'] for h in houses]):.2f}; {b['reason']}")
+            houses = []
             if gen < generations - 1:
-                parents = [(h["genome"], h["fitness"], {}) for h in houses]
-                pop = [h["genome"] for h in houses[:elites]] + op.propose(parents, population - elites, rng,
-                                                                          ctx.profile)
+                parents = [(h["genome"], h["fitness"], {}) for h in run["generations"][-1]]
+                pop = [h["genome"] for h in run["generations"][-1][:elites]] + op.propose(
+                    parents, population - elites, rng, ctx.profile)
     except CallCap as e:
         run["stopped"] = str(e)
-    except RuntimeError as e:                    # an API failure: keep what was judged
+    except RuntimeError as e:                    # an API failure (ClaudeJudge): keep what was judged
         run["stopped"] = f"API error: {e}"
+    except Exception as e:                       # anything else: keep what was judged, then fail
+        run["stopped"] = f"error: {type(e).__name__}: {e}"
+    if houses:                                   # a generation cut short: its judged houses are kept, marked
+        run["partial_generation"] = sorted(houses, key=lambda h: -h["fitness"])
+    run["usage"] = usage(run["noise"] + [h for h in cache.values() if not any(h is n for n in run["noise"])])
     return run
 
 
-def usage(run):
-    seen, tot = set(), {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
-    houses = run["noise"] + [h for g in run["generations"] for h in g if not h["judged_before"]]
-    for h in houses:
-        if h["request_id"] and h["request_id"] in seen:
-            continue
-        seen.add(h["request_id"])
-        for k in tot:
-            tot[k] += h["tokens"][k]
-    cost = sum(tot[k] * PRICE[k] for k in tot) / 1e6
-    return {"calls": len(houses), "tokens": tot, "cost_usd": round(cost, 4), "price_per_mtok": PRICE}
+def usage(judged):
+    """Calls, tokens and estimated cost of every house judged (each one call)."""
+    tot = {k: sum(h["tokens"][k] for h in judged) for k in ("input", "output", "cache_write", "cache_read")}
+    return {"calls": len(judged), "tokens": tot, "cost_usd": round(sum(tot[k] * PRICE[k] for k in tot) / 1e6, 4),
+            "price_per_mtok": PRICE}
 
 
 # ---------------------------------------------------------------- outputs
@@ -302,6 +307,8 @@ def summary_rows(run):
     rows = [{"generation": -1, "rank": i, **flat(h)} for i, h in enumerate(run["noise"])]
     for gen, houses in enumerate(run["generations"]):
         rows += [{"generation": gen, "rank": i, **flat(h)} for i, h in enumerate(houses)]
+    cut = run.get("partial_generation", [])   # the generation the stop cut short
+    rows += [{"generation": len(run["generations"]), "rank": i, **flat(h), "partial": True} for i, h in enumerate(cut)]
     return rows
 
 
@@ -316,7 +323,7 @@ def flat(h):
 def write(run, meta, out, viewer=VIEWER):
     rows = summary_rows(run)
     with (out / "summary.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, list(rows[0]) if rows else ["generation"])
+        w = csv.DictWriter(f, [*rows[0], "partial"] if rows else ["generation"], restval=False)
         w.writeheader()
         w.writerows(rows)
     (out / "run.json").write_text(json.dumps({**meta, **run}, indent=1))
@@ -335,7 +342,8 @@ def write(run, meta, out, viewer=VIEWER):
     index = {**meta, "noise": {"scores": noise, "mean": mean_or_none(noise),
                                "sd": round(float(np.std(noise, ddof=1)), 3) if len(noise) > 1 else None,
                                "start": short(run["noise"][0]) if run["noise"] else None},
-             "generations": gens, "stopped": run["stopped"]}
+             "generations": gens, "stopped": run["stopped"], "usage": run["usage"],
+             "partial_generation_houses": len(run.get("partial_generation", []))}
     (viewer / "index.json").write_text(json.dumps(index, indent=1))
 
 
@@ -387,15 +395,15 @@ def main(argv=None):
             "max_calls": o.max_calls, "date": day, "results": str(out.relative_to(ROOT)) if out.is_relative_to(ROOT)
             else str(out), "photos": [{k: p[k] for k in ("file", "caption", "author", "licence", "source")}
                                       for p, _ in photos],
-            "prompt": {"system": SYSTEM, "intro": INTRO, "house": HOUSE, "ask": ASK}, "usage": usage(run)}
+            "prompt": {"system": SYSTEM, "intro": INTRO, "house": HOUSE, "ask": ASK}}
     write(run, meta, out)
-    u = meta["usage"]
+    u = run["usage"]
     print(f"calls {u['calls']}; tokens {u['tokens']}; estimated cost US${u['cost_usd']:.2f} "
           f"(Opus 5.5: $4 in, $20 out, $5 cache write, $0.20 cache read per million)")
     print(f"-> {out}, {VIEWER}")
     if run["stopped"]:
         print(f"stopped early: {run['stopped']}")
-        return 1 if run["stopped"].startswith("API error") else 0
+        return 0 if run["stopped"].startswith("API call cap") else 1
     return 0
 
 
