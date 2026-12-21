@@ -66,7 +66,8 @@ jobs:
           # a token copied from a wrapped terminal line can carry line breaks or spaces: remove them
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
             CLAUDE_CODE_OAUTH_TOKEN=$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]'); export CLAUDE_CODE_OAUTH_TOKEN
-            echo "token: ${#CLAUDE_CODE_OAUTH_TOKEN} characters, starts ${CLAUDE_CODE_OAUTH_TOKEN:0:14}"
+            case "$CLAUDE_CODE_OAUTH_TOKEN" in sk-ant-oat01-*) ;; *)
+              echo "::error::CLAUDE_CODE_OAUTH_TOKEN does not look like a 'claude setup-token' token (it should start sk-ant-oat01-). Make a new one and replace the secret."; exit 1;; esac
           fi
           python tools/vision_evolve.py --generations "$GENERATIONS" --population "$POPULATION" \
             --max-calls "$MAX_CALLS" --judge "$JUDGE" --out results/vision_run
