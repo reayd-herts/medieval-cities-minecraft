@@ -1,0 +1,72 @@
+name: Build cities and publish the viewer
+# Builds every city at 2 blocks per metre on the seven 1024 maps (one job per city and map), then
+# publishes tools/viewer with the exports to GitHub Pages. Run by hand (Actions tab) or on a v* tag.
+# The exports are not committed: the site is rebuilt from the code. Flat colours only (no Minecraft textures).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest       # 4 cores, 16 GB: the m1024_08 builds need 15-18 GB and may fail
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        city: [barcelona, florence, split, london]
+        map: [m1024_01, m1024_06, m1024_07, m1024_08, m1024_10, m1024_11, m1024_12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build and export
+        run: python tools/export_viewer.py --bpm2 ${{ matrix.city }} ${{ matrix.map }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.city }}-${{ matrix.map }}
+          path: |
+            tools/viewer/data/${{ matrix.city }}_${{ matrix.map }}_s0.*
+            tools/viewer/data/entries/${{ matrix.city }}_${{ matrix.map }}_s0.json
+            tools/viewer/data/thumbs/${{ matrix.city }}_${{ matrix.map }}.png
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}      # publish whatever built (a failed 08 map is left out)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: build-*
+          path: tools/viewer/data
+          merge-multiple: true
+      - name: Merge the builds into the viewer index
+        run: python tools/export_viewer.py --merge
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

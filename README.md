@@ -1,7 +1,7 @@
 # Procedurally Generated Medieval Cities in Minecraft
 
 [![CI](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/ci.yml/badge.svg)](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/ci.yml)
-[![Viewer](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/pages/pages-build-deployment/badge.svg)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
+[![Viewer](https://github.com/reayd-herts/medieval-cities-minecraft/actions/workflows/viewer.yml/badge.svg)](https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
 ![Map data: ODbL](https://img.shields.io/badge/map%20data-OpenStreetMap%20ODbL-7ebc6f)
@@ -90,6 +90,8 @@ Code: to be decided by the author. Photographs: Wikimedia Commons, under the lic
 ## Watch a city being built
 
 Online: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/ (pick a city and a map at the top; `#florence/gdmc23_04` in the address opens Florence on gdmc23_04, `#florence` alone opens it on gotic256) and the results gallery: https://reayd-herts.github.io/medieval-cities-minecraft/tools/viewer/gallery.html
+
+The online viewer is built by GitHub Actions (`.github/workflows/viewer.yml`): one job per city and map builds the city at 2 blocks per metre on the seven 1024 maps and exports it, and a last job publishes the viewer with those exports to GitHub Pages (flat colours; Minecraft textures are local only). Run it from the Actions tab or by pushing a `v*` tag. The 2x exports are not committed.
 
 A browser viewer plays a generated city back block by block (the Roman town first: earthworks, streets, wall, houses; then the medieval city filling the map, squares, bridges, the aqueduct and street furniture), with a free camera and a gallery of all result figures. No Minecraft needed.
 
