@@ -1,0 +1,529 @@
+{
+ "city": "barcelona",
+ "n": 46,
+ "kinds": {
+  "bridge": {
+   "n": 8,
+   "measure": "span (cells)",
+   "rated": 8,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e01",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_09",
+     "value": 25.0,
+     "note": ""
+    },
+    {
+     "id": "e05",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 17.0,
+     "note": ""
+    },
+    {
+     "id": "e25",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  },
+  "square": {
+   "n": 8,
+   "measure": "area (cells)",
+   "rated": 8,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e02",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 647.0,
+     "note": ""
+    },
+    {
+     "id": "e03",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_09",
+     "value": 507.0,
+     "note": ""
+    },
+    {
+     "id": "e11",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 554.0,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  },
+  "wall": {
+   "n": 8,
+   "measure": "height (blocks)",
+   "rated": 8,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 2.0,
+    "counts": {
+     "1": 0,
+     "2": 8,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 2.0,
+    "counts": {
+     "1": 0,
+     "2": 8,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 2.0,
+    "counts": {
+     "1": 0,
+     "2": 8,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e06",
+     "likeness": 2,
+     "quality": 2,
+     "map": "gdmc22v_01",
+     "value": 25.0,
+     "note": ""
+    },
+    {
+     "id": "e08",
+     "likeness": 2,
+     "quality": 2,
+     "map": "gdmc22v_03",
+     "value": 25.0,
+     "note": ""
+    },
+    {
+     "id": "e10",
+     "likeness": 2,
+     "quality": 2,
+     "map": "gdmc21v_a",
+     "value": 25.0,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  },
+  "street": {
+   "n": 8,
+   "measure": "width (cells)",
+   "rated": 8,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 3.0,
+    "counts": {
+     "1": 0,
+     "2": 0,
+     "3": 8,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 3.0,
+    "counts": {
+     "1": 0,
+     "2": 0,
+     "3": 8,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 3.0,
+    "counts": {
+     "1": 0,
+     "2": 0,
+     "3": 8,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e04",
+     "likeness": 3,
+     "quality": 3,
+     "map": "gdmc22v_03",
+     "value": 5.0,
+     "note": ""
+    },
+    {
+     "id": "e20",
+     "likeness": 3,
+     "quality": 3,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": ""
+    },
+    {
+     "id": "e22",
+     "likeness": 3,
+     "quality": 3,
+     "map": "gdmc22v_01",
+     "value": 4.7,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  },
+  "aqueduct": {
+   "n": 8,
+   "measure": "height above ground (blocks)",
+   "rated": 8,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e07",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 3.0,
+     "note": ""
+    },
+    {
+     "id": "e13",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc21v_a",
+     "value": 4.0,
+     "note": ""
+    },
+    {
+     "id": "e18",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc22v_03",
+     "value": 3.0,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  },
+  "city": {
+   "n": 6,
+   "measure": "built share of the map",
+   "rated": 6,
+   "best": 0,
+   "worst": 0,
+   "no_ranking": true,
+   "ranking": {
+    "median": 1.0,
+    "counts": {
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "likeness": {
+    "median": 1.0,
+    "counts": {
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "quality": {
+    "median": 1.0,
+    "counts": {
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0
+    },
+    "spearman_with_measure": {
+     "rho": null,
+     "ci95": null,
+     "note": "constant"
+    }
+   },
+   "notes": [],
+   "lowest": [
+    {
+     "id": "e09",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_09",
+     "value": 0.679,
+     "note": ""
+    },
+    {
+     "id": "e12",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_05",
+     "value": 0.729,
+     "note": ""
+    },
+    {
+     "id": "e14",
+     "likeness": 1,
+     "quality": 1,
+     "map": "gdmc24_c",
+     "value": 0.862,
+     "note": ""
+    }
+   ],
+   "best_ids": []
+  }
+ },
+ "overall_notes": "# Overall notes, Barcelona, set elements\n\n## all\n\nmeh, its ok.\n\n## square\n\nCan only be built on flat land.\n\n## wall\n\nUneven. not consistent\n\n## street\n\nCould be a bit wider\n\n## aqueduct\n\nThey should run on ar hes abocve the ground\n\n## city\n\nNo churches. contains modern buildings."
+}
